@@ -3,7 +3,7 @@ import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
-	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
+	resolve: { conditions: ['browser'] },
 	plugins: [
 		sveltekit({
 			compilerOptions: {
