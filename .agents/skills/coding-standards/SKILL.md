@@ -23,7 +23,7 @@ The terms **MUST**, **MUST NOT**, **SHOULD**, and **MAY** are normative: MUST an
 - Use descriptive names. Do not use unexplained names such as `x`, `tmp`, `data1`, `val`, or `handleData` outside short, conventional scopes such as loop indexes.
 - Use `const` by default. Use `let` only when reassignment is required. Do not use `var`.
 - Keep business rules in one authoritative module. Do not copy the same validation, permission check, calculation, or transformation into multiple routes or components.
-- Separate presentation, business logic, and data access according to `architecture.md`.
+- Separate presentation, business logic, and data access according to `/agents/skills/architecture/SKILL.md`.
 - Do not put unrelated features in the same module.
 - Do not add a dependency when the existing TypeScript, SvelteKit, or project utilities can solve the problem without unnecessary complexity.
 - Keep changes focused. Do not reformat, rename, or rewrite unrelated code as part of a feature or bug fix.
@@ -108,7 +108,7 @@ Additional naming rules:
 
 ## 5. File organisation and code placement
 
-- Place files according to the module boundaries and directory structure defined in `architecture.md`.
+- Place files according to the module boundaries and directory structure defined in `/agents/skills/architecture/SKILL.md`.
 - Use SvelteKit's required route filenames and route locations. Do not create alternative route entry points that bypass the framework conventions.
 - Keep route-specific page rendering and route loading/action logic in the relevant route modules.
 - Place reusable UI components in the shared component location defined by the architecture. Do not duplicate a shared component across features.
@@ -264,7 +264,7 @@ A code change is complete only when all applicable items are satisfied.
 
 - [ ] The implementation maps to an approved OpenSpec task and satisfies its acceptance scenarios.
 - [ ] No behavior outside the approved requirement has been introduced.
-- [ ] Names, file placement, and module boundaries follow this document and `architecture.md`.
+- [ ] Names, file placement, and module boundaries follow this document and `/agents/skills/architecture/SKILL.md`.
 - [ ] TypeScript strict checks pass without avoidable `any`, non-null assertions, unsafe casts, or suppressed errors.
 - [ ] Server-only code and secrets are not exposed to browser code.
 - [ ] User input is validated on the server, and authorization is enforced by RLS.
