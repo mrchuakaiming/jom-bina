@@ -362,7 +362,7 @@ A feature MAY be used by multiple routes, and a route MAY use components from mu
 | Test file | `<module-name>.test.ts` | `mission-rules.test.ts` |
 | SvelteKit route | Framework-defined name | `+page.server.ts` |
 
-General TypeScript naming conventions, variable naming, and class naming MUST follow `coding-standards.md`.
+General TypeScript naming conventions, variable naming, and class naming MUST follow `.agents/skills/coding-standards/SKILL.md`.
 
 ---
 
@@ -614,7 +614,7 @@ However, mocked Supabase tests MUST NOT be treated as proof that actual RLS poli
 - Tests SHOULD verify observable behaviour rather than implementation details.
 - Every acceptance scenario that can be tested automatically SHOULD have corresponding automated test coverage.
 
-Detailed testing requirements are defined in `coding-standards.md`.
+Detailed testing requirements are defined in `.agents/skills/coding-standards/SKILL.md`.
 
 ---
 
