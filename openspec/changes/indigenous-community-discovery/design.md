@@ -4,6 +4,16 @@
 
 The repository is greenfield (one initial commit, README only), so there is no existing application, schema, or deployment pipeline to preserve. The 7-day hackathon and the requirement for a demo-ready MVP constrain the approach: favour a single SvelteKit application with Supabase-managed data and auth over a distributed architecture. Motivation and scope are in `proposal.md`; observable behavior is in the six capability specs under `specs/`.
 
+## Tech Stack
+
+| Technology | Why it was chosen |
+|---|---|
+| **SvelteKit** | Gives routing, server rendering, form actions, and deployment-ready structure in one framework. It keeps the project simple for a 7-day hackathon because we do not need to connect a separate frontend and backend. |
+| **TypeScript** | Catches common mistakes early and makes shared data shapes clearer across pages, Supabase queries, and tests. The learning curve is manageable for a small team and the setup is already standard in SvelteKit. |
+| **Supabase** | Provides the database, sign-in, and image storage we need in one hosted service. This avoids building a custom backend and keeps setup simple through a managed dashboard and SQL migrations. |
+| **Vercel** | Connects directly to the GitHub repo and deploys SvelteKit with little configuration. Preview deployments make it easy to test each change before sharing the demo. |
+| **Vitest** | Has a simple setup with SvelteKit and supports both unit and component tests. Tests stay fast and deterministic by mocking Supabase instead of calling a live service. |
+
 ## Goals / Non-Goals
 
 **Goals:**
