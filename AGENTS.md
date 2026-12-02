@@ -4,7 +4,7 @@ This repository uses Spec-Driven Development (SDD) with OpenSpec. Any AI agent w
 
 ## SDD skills
 
-Project skills live in `.agents/skills/` (canonical) and are mirrored in `.opencode/skills/` for OpenCode compatibility. Read the relevant `SKILL.md` before starting work.
+Project skills live in `.agents/skills/`. Read the relevant `SKILL.md` before starting work.
 
 | Skill | Use when | Path |
 |---|---|---|
