@@ -1,41 +1,55 @@
 # Proposal
 
-## Why
+## Problem Statement
 
-Indigenous communities in Malaysia have rich, living cultures that are often hard for the general public to discover, understand, and support; existing information is scattered and rarely presented from the communities' own perspective. In this 7-day hackathon we need a focused MVP that lets the public explore communities and take small, meaningful actions, while giving community representatives a simple way to share their own stories and activities.
+- **The general public** needs an easy way to discover Malaysia’s indigenous communities, their celebrations, and ways to support them, because information is scattered and often not told from the communities’ own perspective.
+- **Indigenous community representatives** need a simple way to share their own community stories, festivals, products, and activities, so that people can learn from accurate information and take respectful, meaningful action.
 
-## What Changes
+## Project Goal
 
-- **Goal**: Build a Malaysia-first discovery website that connects the general public with indigenous communities through culture, celebrations, support, and learning — delivered as a demo-ready MVP within 7 days.
-- **Project overview**: A SvelteKit website backed by Supabase with two user groups:
-  - **General public**: browse community profiles, explore a festive-season calendar, collect digital stamps through a "learning passport", browse a mock marketplace, and join donation/NGO activities.
-  - **Indigenous community representatives**: sign in as community stewards and manage their own community's profile and contributions (festivals, products, and activities).
-- Introduce a searchable community directory with profile pages describing location, culture, language, and how to visit or contact the community.
-- Add a festive seasons calendar that marks special dates and explains how each community celebrates them.
-- Add a gamified "learning passport" where visitors complete missions and collect digital stamps.
-- Add a **mock** marketplace showcasing traditional clothes, accessories, souvenirs, and preserved food; product browsing only, with no real checkout or payments.
-- Add donation drive / NGO activity posts that public users can join or express interest in.
-- Add role-aware accounts so steward edits are limited to their own community and visitor progress is persisted.
-- Out of scope for this MVP: real payments and fulfilment, direct messaging, verified government records, nationwide coverage of all communities, and native mobile apps.
+Create awareness and appreciation of Malaysia’s indigenous cultures by giving the public a welcoming place to learn, celebrate, and support communities, while giving community representatives control over how their culture and activities are presented.
 
-## Capabilities
+## Project Summary
 
-### New Capabilities
+We will build a demo-ready web app in 7 days for two user groups:
 
-- `identity-and-roles`: Sign-in and role handling for the two user groups — general public visitors and community stewards scoped to a single community — including persisted visitor progress and authorization for steward edits.
-- `community-directory`: Public browsing, search, and filtering of Malaysia indigenous community profiles, plus a detail page for each community.
-- `festival-calendar`: Seasonal celebration and holiday entries with dates, descriptions, and "how it is celebrated" notes, filterable by community and month.
-- `learning-passport`: Missions and digital stamps earned by public users, with per-user progress and a visible passport view.
-- `marketplace`: Mock product listings attributed to a community (traditional clothing/accessories, souvenirs, preserved food) with browsing and no real transactions.
-- `donation-drives`: Donation drive and NGO activity posts with details and a join/interest action recorded for signed-in public users.
+- **General public:** browse community profiles, view a festive seasons calendar, earn digital stamps in a learning passport, browse a mock marketplace, and join donation or NGO activities.
+- **Indigenous community representatives (stewards):** sign in and manage only their own community’s profile, festivals, products, and activities.
 
-### Modified Capabilities
+**What is to be built:**
 
-- None. This is a greenfield project with no existing specs.
+- A SvelteKit + TypeScript website deployed on Vercel.
+- Supabase for sign-in, database, and image storage.
+- A community directory with search and detail pages.
+- A festival calendar with dates and “how it is celebrated” notes.
+- A gamified learning passport with missions and digital stamps.
+- A mock marketplace for souvenirs, preserved food, traditional clothes, and accessories. No real payments or checkout.
+- Donation drive / NGO activity posts with a join or interest action.
+- Seeded demo data so the app looks populated during the hackathon demo.
 
-## Impact
+## Relevant Documents
 
-- New SvelteKit application (TypeScript) with routes for the directory, community detail pages, festival calendar, learning passport, marketplace, donation drives, and sign-in/steward area.
-- New Supabase project: Postgres tables for communities, profiles/roles, festivals, passport missions and stamps, marketplace products, donation activities and joins; Supabase Auth and storage for images.
-- New Vitest test suite covering requirement-level behavior and key UI logic.
-- Deployment to Vercel with environment-based Supabase configuration; seed data for a small set of Malaysia indigenous communities so the demo is populated.
+- @openspec/changes/indigenous-community-discovery/design.md — technical design and architecture decisions.
+- @openspec/changes/indigenous-community-discovery/tasks.md — implementation tasks and verification steps.
+- @openspec/changes/indigenous-community-discovery/specs/identity-and-roles/spec.md — sign-in, roles, and permissions.
+- @openspec/changes/indigenous-community-discovery/specs/community-directory/spec.md — community browsing and profiles.
+- @openspec/changes/indigenous-community-discovery/specs/festival-calendar/spec.md — festival calendar behavior.
+- @openspec/changes/indigenous-community-discovery/specs/learning-passport/spec.md — missions and digital stamps.
+- @openspec/changes/indigenous-community-discovery/specs/marketplace/spec.md — mock marketplace behavior.
+- @openspec/changes/indigenous-community-discovery/specs/donation-drives/spec.md — donation drives and join actions.
+- @README.md — project setup and demo instructions.
+- @AGENTS.md — project working rules and SDD skills.
+
+## Definition of Done
+
+The project is done when:
+
+- [ ] The two user groups can complete their main flows: public users can browse, learn, collect stamps, browse mock products, and join activities; stewards can sign in and manage only their own community content.
+- [ ] All six capabilities in the OpenSpec specs are implemented and match their acceptance scenarios.
+- [ ] The app has seeded demo data for a small set of Malaysian indigenous communities.
+- [ ] No real payment or checkout happens in the marketplace; it remains mock-only.
+- [ ] Steward permissions are enforced so one community cannot edit another community’s content.
+- [ ] `npm run check`, `npm test`, and `npm run build` pass.
+- [ ] A Vercel preview deployment loads the main routes without console errors.
+- [ ] README documents setup, environment variables, seed/demo steps, and demo accounts.
+- [ ] The OpenSpec change tasks are completed and verified.
