@@ -1,7 +1,8 @@
 CREATE TYPE public.user_role AS ENUM ('visitor', 'steward');
 
 ALTER TABLE public.user_profiles
-  DROP CONSTRAINT user_profiles_role_check;
+  DROP CONSTRAINT user_profiles_role_check,
+  DROP CONSTRAINT user_profiles_community_scope_check;
 
 ALTER TABLE public.user_profiles
   ALTER COLUMN role DROP DEFAULT;
@@ -12,6 +13,13 @@ ALTER TABLE public.user_profiles
 
 ALTER TABLE public.user_profiles
   ALTER COLUMN role SET DEFAULT 'visitor'::public.user_role;
+
+ALTER TABLE public.user_profiles
+  ADD CONSTRAINT user_profiles_community_scope_check
+  CHECK (
+    (role = 'visitor'::public.user_role AND community_id IS NULL)
+    OR (role = 'steward'::public.user_role AND community_id IS NOT NULL)
+  );
 
 GRANT USAGE ON TYPE public.user_role TO anon, authenticated;
 
