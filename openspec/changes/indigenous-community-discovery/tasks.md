@@ -4,8 +4,8 @@
 
 - [x] 1.1 Scaffold a SvelteKit + TypeScript project with Vitest, `@testing-library/svelte`, and `adapter-vercel`; verify `npm run check` and `npm test` pass on the starter app
 - [x] 1.2 Install and configure `supabase-js` and `@supabase/ssr` with typed public env variables; verify `npm run build` succeeds with placeholder Supabase values
-- [ ] 1.3 Create the initial SQL migration for `communities`, `user_profiles`, `festivals`, `products`, `activities`, `activity_joins`, `missions`, and `mission_stamps`; verify it applies cleanly to a fresh Supabase project
-- [ ] 1.4 Add enums, indexes, public-image Storage bucket, and RLS policies for visitor reads, steward-scoped writes, and owner-only joins/stamps; verify the migration contains all policies and authorization helper unit tests pass
+- [x] 1.3 Create the initial SQL migration for `communities`, `user_profiles`, `festivals`, `products`, `activities`, `activity_joins`, `missions`, and `mission_stamps`; verify it applies cleanly to a fresh Supabase project
+- [x] 1.4 Add enums, indexes, public-image Storage bucket, and RLS policies for visitor reads, steward-scoped writes, and owner-only joins/stamps; verify the migration contains all policies and authorization helper unit tests pass
 - [ ] 1.5 Write seed SQL for 3–5 Malaysian communities, festivals, products, activities, missions, and demo visitor/steward accounts; verify every public route renders seeded content after seeding
 - [ ] 1.6 Configure the Vercel project and preview/production environment variables for Supabase; verify a preview deployment loads the home page and directory
 - [ ] 1.7 Document local setup, env vars, migration/seed commands, and demo credentials in README; verify a fresh-clone run follows the instructions without manual fixes
