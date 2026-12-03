@@ -17,7 +17,7 @@ export default defineConfig({
 	test: {
 		environment: 'jsdom',
 		expect: { requireAssertions: true },
-		include: ['src/**/*.{test,spec}.{js,ts}'],
+		include: ['src/**/*.{test,spec}.{js,ts}', 'tests/**/*.test.ts'],
 		exclude: ['node_modules/**', 'src/lib/server/**']
 	}
 });
