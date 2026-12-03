@@ -41,6 +41,7 @@ The repository is greenfield (one initial commit, README only), so there is no e
 - **Magic-link email sign-in.** Simplest credential-free path for both groups. Demo/test accounts and a documented local sign-in link are kept for judges when email delivery is unavailable.
 - **Mock marketplace data model.** Products carry a `price_label` (display text) and no checkout, payment, or inventory tables. Alternative considered: integrating a payment provider; rejected as out of scope and risky within 7 days.
 - **Seeded content with a documented sample scope.** A small set of Malaysian communities, festivals, products, activities, and missions ships as SQL seed data; steward edits override seeded text. Images are stored in a public Supabase Storage bucket with stable paths.
+- **Public community images use a dedicated `public-images` bucket.** Bucket uploads are limited to JPEG, PNG, and WebP files up to 5 MiB. Object paths begin with the owning community UUID so Storage policies can restrict stewards to their linked community. Public image URLs are readable without sign-in; uploads, updates, and deletions require the linked steward.
 - **Vitest with mocked Supabase.** Unit tests cover filters, seasonal-date labelling, mission stamp logic, and RLS helper predicates; component tests cover key UI states. No live database is required for the test suite.
 
 ## Risks / Trade-offs
