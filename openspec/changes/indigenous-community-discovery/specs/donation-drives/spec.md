@@ -2,76 +2,110 @@
 
 ## Purpose
 
-Lets community and NGO partners publish donation drives and activities so the public can learn about them and record interest or participation.
+Lets verified NGO organisation accounts publish donation drives and lets signed-in users discover them and record participation.
 
 ## ADDED Requirements
 
-### Requirement: Activity listing
+### Requirement: Donation drive listing
 
-The system SHALL display published donation drives and NGO activities with a title, organizer, community, date or location, and summary.
+The system SHALL display published donation drives with their title, organising NGO, community, date or location, and summary.
 
-#### Scenario: Open the activities page
+#### Scenario: Open the donation drives page
 
-- **GIVEN** at least one published activity
-- **WHEN** a user opens the donation drives page
-- **THEN** the system lists activities with the required fields
+- **GIVEN** at least one published donation drive
+- **WHEN** a person opens the donation drives page
+- **THEN** the system lists the drives with the required fields
 
-#### Scenario: No published activities
+#### Scenario: No published donation drives
 
-- **GIVEN** no activities are published
+- **GIVEN** no donation drives are published
 - **WHEN** the page is opened
 - **THEN** the system shows an empty state instead of a blank page
 
-### Requirement: Activity detail
+### Requirement: Donation drive detail
 
-The system SHALL show each activity's goal, how contributions or participation help, and instructions for joining.
+The system SHALL show each donation drive's goal, how participation helps, and instructions for joining.
 
-#### Scenario: View an activity
+#### Scenario: View a donation drive
 
-- **GIVEN** a published activity
-- **WHEN** the user opens its detail view
+- **GIVEN** a published donation drive
+- **WHEN** a person opens its detail view
 - **THEN** the system displays the goal, impact explanation, and joining instructions
 
-#### Scenario: Activity with no location
+#### Scenario: Donation drive with no physical location
 
-- **GIVEN** an online activity without a physical location
+- **GIVEN** an online donation drive without a physical location
 - **WHEN** its detail view is opened
 - **THEN** the system shows it as online without a location error
 
 ### Requirement: Join action
 
-The system SHALL record a signed-in visitor's interest or participation for an activity and reflect that state in the UI.
+The system SHALL record a signed-in user's participation in a donation drive and reflect that state in the UI.
 
-#### Scenario: Join an activity
+#### Scenario: User joins a donation drive
 
-- **GIVEN** a signed-in visitor viewing an activity
+- **GIVEN** a signed-in `user` viewing a published donation drive
 - **WHEN** they activate the join control
-- **THEN** the system stores the join and displays the activity as joined
+- **THEN** the system stores the participation and displays the drive as joined
 
-#### Scenario: Join again
+#### Scenario: User joins again
 
-- **GIVEN** a visitor who already joined an activity
+- **GIVEN** a user who already joined a donation drive
 - **WHEN** they activate the join control again
-- **THEN** the system keeps a single join record and does not create a duplicate
+- **THEN** the system keeps a single participation record and does not create a duplicate
 
-#### Scenario: Join without sign-in
+#### Scenario: User joins without signing in
 
-- **GIVEN** an unsigned-in visitor
+- **GIVEN** an unsigned-in person
 - **WHEN** they activate the join control
-- **THEN** the system prompts sign-in and does not record a join
+- **THEN** the system prompts sign-in and does not record participation
 
-### Requirement: Steward activity contributions
+### Requirement: NGO donation drive submission
 
-The system SHALL allow community stewards to create and edit activities for their own community.
+The system SHALL allow an `ngo` account to create and edit donation drives for its linked organisation; submitted drives SHALL remain pending until an admin verifies them.
 
-#### Scenario: Steward creates an activity
+#### Scenario: NGO creates a donation drive
 
-- **GIVEN** a steward linked to Community A
-- **WHEN** they save a new activity for Community A
-- **THEN** the activity becomes visible on the donation drives page
+- **GIVEN** an `ngo` account linked to Organisation A
+- **WHEN** it submits a new donation drive for Organisation A
+- **THEN** the system stores the drive as pending and does not publish it
 
-#### Scenario: Steward creates activity for another community
+#### Scenario: NGO edits its own donation drive
 
-- **GIVEN** a steward linked to Community A
-- **WHEN** they try to save an activity for Community B
-- **THEN** the system rejects the activity
+- **GIVEN** an `ngo` account linked to Organisation A
+- **WHEN** it edits a donation drive belonging to Organisation A
+- **THEN** the system stores the edit as pending verification
+
+#### Scenario: NGO edits another organisation's donation drive
+
+- **GIVEN** an `ngo` account linked to Organisation A
+- **WHEN** it attempts to edit a donation drive belonging to Organisation B
+- **THEN** the system rejects the attempt and leaves Organisation B's drive unchanged
+
+#### Scenario: Non-NGO submits a donation drive
+
+- **GIVEN** a signed-in account without the `ngo` role
+- **WHEN** it attempts to create a donation drive
+- **THEN** the system rejects the attempt
+
+### Requirement: Admin donation drive verification
+
+The system SHALL allow only an `admin` to approve or reject a submitted donation drive; only approved drives SHALL appear publicly.
+
+#### Scenario: Admin approves a donation drive
+
+- **GIVEN** a pending donation drive
+- **WHEN** an `admin` approves it
+- **THEN** the system publishes the drive on the donation drives page
+
+#### Scenario: Admin rejects a donation drive
+
+- **GIVEN** a pending donation drive
+- **WHEN** an `admin` rejects it
+- **THEN** the system keeps the drive unpublished
+
+#### Scenario: Non-admin verifies a donation drive
+
+- **GIVEN** a signed-in account without the `admin` role
+- **WHEN** it attempts to approve or reject a donation drive
+- **THEN** the system rejects the attempt and records no verification decision
