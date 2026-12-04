@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 <!--
   @file Home page introducing the Warisan platform.
 -->
@@ -15,7 +14,3 @@
 		collect learning stamps, explore a mock marketplace, and support donation drives.
 	</p>
 </section>
-=======
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
->>>>>>> Stashed changes
