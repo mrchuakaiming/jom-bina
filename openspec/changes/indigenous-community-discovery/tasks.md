@@ -13,7 +13,7 @@
 
 ## 2. Shared UI and identity (identity-and-roles)
 
-- [ ] 2.1 Build the responsive app shell with header, navigation, footer, and shared styles; verify a layout component test passes
+- [x] 2.1 Build the responsive app shell with header, navigation, footer, and shared styles; verify a layout component test passes
 - [ ] 2.2 Implement sign-in page, magic-link request, `/auth/callback`, and sign-out; verify a browser flow signs in and an expired-link error test passes
 - [ ] 2.3 Bootstrap `user_profiles` on first login with the `user` role and load seeded stewards, NGO accounts, and admins with their linked scope; verify unit tests cover all four role cases
 - [ ] 2.4 Add a reusable protected-action gate with return URL for passport, stamp, join, steward, NGO, and admin actions; verify an unsigned-in attempt prompts sign-in and records nothing
