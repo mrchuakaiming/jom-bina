@@ -1,8 +1,8 @@
-<<<<<<< Updated upstream
 /**
  * Server hooks that attach a request-scoped Supabase client and safe session lookup.
  */
 import { redirect, type RequestEvent } from '@sveltejs/kit';
+import { buildSignInRedirect } from './lib/server/redirect';
 import { createClient } from './lib/supabase/server';
 
 /* -------------------------------------------------------------------------- */
@@ -55,8 +55,7 @@ export const handle = async ({
 	const isInternalAsset = pathname.startsWith('/_app') || pathname === '/favicon.png';
 
 	if (!session && !isAuthRoute && !isInternalAsset) {
-		const redirectTo = encodeURIComponent(`${pathname}${event.url.search}`);
-		throw redirect(303, `/auth/sign-in?redirectTo=${redirectTo}`);
+		throw redirect(303, buildSignInRedirect(pathname, event.url.search));
 	}
 
 	if (session && (pathname === '/auth/sign-in' || pathname === '/auth/register')) {
@@ -69,17 +68,3 @@ export const handle = async ({
 		}
 	});
 };
-=======
-import type { Handle } from '@sveltejs/kit/hooks';
-import { createClient } from './lib/supabase/server';
-
-export const handle: Handle = async ({ event, resolve }) => {
-	event.locals.supabase = createClient(event.cookies);
-
-	return resolve(event, {
-		filterSerializedResponseHeaders(name) {
-			return name === 'content-range' || name === 'x-supabase-api-version';
-		}
-	});
-};
->>>>>>> Stashed changes
