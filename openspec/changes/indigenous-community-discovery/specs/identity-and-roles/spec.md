@@ -106,37 +106,43 @@ The system SHALL allow only `admin` accounts to verify steward applications, NGO
 - **WHEN** it attempts to verify an application, donation drive, or mission
 - **THEN** the system rejects the attempt and records no verification decision
 
-### Requirement: Email sign-in
+### Requirement: Email and password registration and sign-in
 
-The system SHALL support email-based sign-in for all four user groups.
+The system SHALL allow people to register and sign in with an email address and password for all four user groups.
+
+#### Scenario: Successful registration
+
+- **GIVEN** a person who wants to use the website
+- **WHEN** they register with their name, email address, and password
+- **THEN** the system creates their sign-in account in Supabase Auth and lets them continue into the website
 
 #### Scenario: Successful sign-in
 
-- **GIVEN** a person with access to their email inbox
-- **WHEN** they request a sign-in link and open it
+- **GIVEN** a person who already has a registered account
+- **WHEN** they sign in with their email address and password
 - **THEN** the system signs them in with their existing role and scope
 
-#### Scenario: Invalid sign-in link
+#### Scenario: Invalid sign-in details
 
-- **GIVEN** a sign-in link that has expired or was already used
-- **WHEN** the person opens it
+- **GIVEN** a person enters an email address or password that does not match a registered account
+- **WHEN** they try to sign in
 - **THEN** the system shows a clear error and does not grant access
 
-### Requirement: Public browsing without an account
+### Requirement: Sign-in required to use the website
 
-The system SHALL allow unauthenticated people to view public discovery content.
+The system SHALL require visitors to register and sign in before using the website.
 
-#### Scenario: Unauthenticated person browses public pages
-
-- **GIVEN** an unsigned-in person
-- **WHEN** they open the directory, community profiles, festival calendar, marketplace, or donation drives
-- **THEN** the system displays the content without requiring sign-in
-
-#### Scenario: Protected action without an account
+#### Scenario: Unauthenticated person opens the website
 
 - **GIVEN** an unsigned-in person
-- **WHEN** they try to open a personal passport, earn a stamp, join a donation drive, or manage content
-- **THEN** the system prompts them to sign in and records no action
+- **WHEN** they try to open any page except the sign-in or registration pages
+- **THEN** the system redirects them to the sign-in page
+
+#### Scenario: Authenticated person uses the website
+
+- **GIVEN** a signed-in person
+- **WHEN** they open a page in the website
+- **THEN** the system allows them to continue
 
 ### Requirement: Role-scoped writes
 
