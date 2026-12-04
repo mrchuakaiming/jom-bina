@@ -1,0 +1,67 @@
+/**
+ * Shared global styles for the Warisan app shell and base page elements.
+ */
+
+:root {
+	--color-bg: #f7f4ee;
+	--color-surface: #fffdfa;
+	--color-text: #1f2933;
+	--color-muted: #52606d;
+	--color-accent: #0f766e;
+	--color-accent-strong: #115e59;
+	--color-border: #d9d2c4;
+	--color-focus: #1d4ed8;
+	--max-width: 72rem;
+	--radius: 0.75rem;
+	--shadow: 0 1px 2px rgba(31, 41, 51, 0.06);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+	line-height: 1.5;
+	color: var(--color-text);
+	background: var(--color-bg);
+}
+
+a {
+	color: var(--color-accent-strong);
+}
+
+a:hover {
+	color: var(--color-accent);
+}
+
+a:focus-visible,
+button:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+main {
+	width: min(100% - 2rem, var(--max-width));
+	margin: 0 auto;
+	padding: 2rem 0 3rem;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.2;
+	margin-top: 0;
+}
+
+p {
+	margin-top: 0;
+}
