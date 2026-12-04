@@ -8,7 +8,7 @@ Provides an authenticated, mock-only storefront where registered users discover 
 
 ### Requirement: Authenticated marketplace access
 
-The system SHALL allow only signed-in users with registered accounts to access marketplace listings, filters, and product details. The system SHALL enforce this restriction in both route handling and underlying product data access; hiding marketplace links SHALL NOT count as enforcement. An unauthenticated request to any marketplace route SHALL redirect the user to sign-in or present a sign-in prompt. After successful sign-in, the system SHALL send the user to the marketplace root. If sign-in fails or is cancelled, the system SHALL NOT display marketplace product data.
+The system SHALL restrict marketplace listings, filters, and product details to signed-in registered users. Route handling and data access SHALL enforce this restriction; hiding marketplace links SHALL NOT count as enforcement.
 
 #### Scenario: Signed-in user opens marketplace
 
