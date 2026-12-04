@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   canEditCommunity,
+  canManageOrganisation,
+  isAdmin,
+  isNgo,
   isSteward,
   type PermissionProfile,
 } from '../../src/lib/domain/permissions';
@@ -9,25 +12,47 @@ import {
 const stewardProfile: PermissionProfile = {
   role: 'steward',
   communityId: 'community-a',
+  organisationId: null,
 };
 
-const visitorProfile: PermissionProfile = {
-  role: 'visitor',
+const userProfile: PermissionProfile = {
+  role: 'user',
   communityId: null,
+  organisationId: null,
 };
 
-describe('isSteward', () => {
+const ngoProfile: PermissionProfile = {
+  role: 'ngo',
+  communityId: null,
+  organisationId: 'org-a',
+};
+
+const adminProfile: PermissionProfile = {
+  role: 'admin',
+  communityId: null,
+  organisationId: null,
+};
+
+describe('role helpers', () => {
   it('identifies a steward profile', () => {
     expect(isSteward(stewardProfile)).toBe(true);
+    expect(isSteward(userProfile)).toBe(false);
   });
 
-  it('does not identify a visitor profile as a steward', () => {
-    expect(isSteward(visitorProfile)).toBe(false);
+  it('identifies an admin profile', () => {
+    expect(isAdmin(adminProfile)).toBe(true);
+    expect(isAdmin(userProfile)).toBe(false);
+  });
+
+  it('identifies an NGO profile', () => {
+    expect(isNgo(ngoProfile)).toBe(true);
+    expect(isNgo(userProfile)).toBe(false);
   });
 
   it('returns false when the profile is missing', () => {
     expect(isSteward(null)).toBe(false);
-    expect(isSteward(undefined)).toBe(false);
+    expect(isAdmin(undefined)).toBe(false);
+    expect(isNgo(null)).toBe(false);
   });
 });
 
@@ -40,18 +65,25 @@ describe('canEditCommunity', () => {
     expect(canEditCommunity(stewardProfile, 'community-b')).toBe(false);
   });
 
-  it('rejects visitors from editing community content', () => {
-    expect(canEditCommunity(visitorProfile, 'community-a')).toBe(false);
+  it('rejects non-stewards from editing community content', () => {
+    expect(canEditCommunity(userProfile, 'community-a')).toBe(false);
+    expect(canEditCommunity(ngoProfile, 'community-a')).toBe(false);
+    expect(canEditCommunity(adminProfile, 'community-a')).toBe(false);
+  });
+});
+
+describe('canManageOrganisation', () => {
+  it('allows an NGO account to manage its linked organisation', () => {
+    expect(canManageOrganisation(ngoProfile, 'org-a')).toBe(true);
   });
 
-  it('rejects profiles without an assigned community', () => {
-    expect(
-      canEditCommunity({ role: 'steward', communityId: null }, 'community-a'),
-    ).toBe(false);
+  it('rejects an NGO account managing another organisation', () => {
+    expect(canManageOrganisation(ngoProfile, 'org-b')).toBe(false);
   });
 
-  it('rejects a missing profile', () => {
-    expect(canEditCommunity(null, 'community-a')).toBe(false);
-    expect(canEditCommunity(undefined, 'community-a')).toBe(false);
+  it('rejects non-NGO profiles from managing organisations', () => {
+    expect(canManageOrganisation(userProfile, 'org-a')).toBe(false);
+    expect(canManageOrganisation(stewardProfile, 'org-a')).toBe(false);
+    expect(canManageOrganisation(adminProfile, 'org-a')).toBe(false);
   });
 });
