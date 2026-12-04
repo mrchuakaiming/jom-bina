@@ -1,6 +1,6 @@
 # Proposal
 
-## Problem Statement
+## Why
 
 - **The general public** needs an easy way to discover Malaysia’s indigenous communities, their celebrations, and ways to support them, because information is scattered and often not told from the communities’ own perspective.
 - **Indigenous community representatives** need a simple way to share their own community stories, festivals, products, and activities, so that people can learn from accurate information and take respectful, meaningful action.
@@ -8,6 +8,14 @@
 ## Project Goal
 
 Create awareness and appreciation of Malaysia’s indigenous cultures by giving the public a welcoming place to learn, celebrate, and support communities, while giving community representatives and NGO organisers control over how community culture and activities are presented.
+
+## What Changes
+
+- Adds four-role sign-in and verification: `user`, `steward`, `ngo`, and `admin`.
+- Adds community, festival, passport, marketplace, and donation-drive discovery and management flows.
+- Requires admin approval before steward missions, NGO applications, and NGO donation drives become public.
+- Adds in-app donation-drive participation, duplicate prevention, withdrawal, and persisted participation state.
+- Keeps the marketplace and donation-drive participation demo-oriented: no real payment or checkout.
 
 ## Project Summary
 
@@ -64,3 +72,25 @@ The project is done when:
 - [ ] A Vercel preview deployment loads the main routes without console errors.
 - [ ] README documents setup, environment variables, seed/demo steps, and demo accounts for each role.
 - [ ] The OpenSpec change tasks are completed and verified.
+
+## Capabilities
+
+### New Capabilities
+
+- `identity-and-roles`: Four-role authentication, applications for steward/NGO access, admin verification, and role-scoped authorization.
+- `community-directory`: Searchable community profiles and steward-maintained community information.
+- `festival-calendar`: Festival discovery, filtering, approximate date handling, and steward-maintained festival entries.
+- `learning-passport`: Verified missions, personal QR codes, steward award scans, and persisted digital stamps.
+- `marketplace`: Mock community product discovery with no real payment or checkout.
+- `donation-drives`: Admin-verified NGO donation drives and in-app user participation with join and withdrawal.
+
+### Modified Capabilities
+
+- None. This change introduces six capabilities in a repository that currently has no main specifications under `openspec/specs/`.
+
+## Impact
+
+- A new SvelteKit route and feature structure for public discovery and protected role actions.
+- Supabase auth profiles, role applications, organisation scope, verification states, joins, and RLS policies.
+- Supabase Storage and seeded demo data for all public capabilities.
+- Vitest unit/component coverage for role authorization, submission verification, join/withdraw behavior, and public UI states.

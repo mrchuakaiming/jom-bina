@@ -33,10 +33,23 @@ The system SHALL show each donation drive's goal, how participation helps, and i
 - **THEN** the system displays the goal, impact explanation, and joining instructions
 
 #### Scenario: Donation drive with no physical location
-
 - **GIVEN** an online donation drive without a physical location
 - **WHEN** its detail view is opened
 - **THEN** the system shows it as online without a location error
+
+### Requirement: Donation drive submission validation
+
+The system SHALL require a title, organising NGO, community, summary, goal, impact explanation, joining instructions, and either an event date or a location before accepting a donation drive.
+
+#### Scenario: Valid donation drive submission
+- **GIVEN** an approved NGO account submits a donation drive with all required fields
+- **WHEN** it submits the drive
+- **THEN** the system stores the drive as pending verification
+
+#### Scenario: Missing required donation drive field
+- **GIVEN** an approved NGO account submits a donation drive with a required field missing
+- **WHEN** it submits the drive
+- **THEN** the system rejects the submission and identifies the missing field
 
 ### Requirement: Join action
 
@@ -59,6 +72,18 @@ The system SHALL record a signed-in user's participation in a donation drive and
 - **GIVEN** an unsigned-in person
 - **WHEN** they activate the join control
 - **THEN** the system prompts sign-in and does not record participation
+
+#### Scenario: User withdraws participation
+
+- **GIVEN** a signed-in user who joined a donation drive
+- **WHEN** they activate the withdraw control
+- **THEN** the system removes that user's participation record and displays the drive as not joined
+
+#### Scenario: Another user's participation is protected
+
+- **GIVEN** a signed-in user viewing donation drive participation
+- **WHEN** they attempt to change another user's participation record
+- **THEN** the system rejects the attempt and leaves the other user's record unchanged
 
 ### Requirement: NGO donation drive submission
 
