@@ -7,14 +7,25 @@
 
 ## Project Goal
 
-Create awareness and appreciation of Malaysia’s indigenous cultures by giving the public a welcoming place to learn, celebrate, and support communities, while giving community representatives control over how their culture and activities are presented.
+Create awareness and appreciation of Malaysia’s indigenous cultures by giving the public a welcoming place to learn, celebrate, and support communities, while giving community representatives and NGO organisers control over how community culture and activities are presented.
 
 ## Project Summary
 
-We will build a demo-ready web app in 7 days for two user groups:
+We will build a demo-ready web app in 7 days for four user groups:
 
-- **General public:** browse community profiles, view a festive seasons calendar, earn digital stamps in a learning passport, browse a mock marketplace, and join donation or NGO activities.
-- **Indigenous community representatives (stewards):** sign in and manage only their own community’s profile, festivals, products, and activities.
+- **Users:** browse community profiles, view a festive seasons calendar, earn digital stamps in a learning passport, browse a mock marketplace, and join NGO donation drives.
+- **Stewards:** use all user features and manage only their own community’s profile, festivals, products, and learning-passport missions; they verify mission completion by scanning a user’s account QR code to award a digital stamp.
+- **NGO organisation accounts:** organisation accounts, not individual personal accounts, that create donation drives for their organisation.
+- **Admins:** verify steward applications, NGO applications, NGO donation drives, and steward-created missions, and keep public information accurate.
+
+## User Groups and Roles
+
+| Role | User group | Main scope |
+|---|---|---|
+| `user` | Users | Browse public content; view their own learning passport; complete missions for stamps; join NGO donation drives; view the calendar and open festival details. |
+| `steward` | Stewards | All user features plus managing their own community’s content, creating missions, and scanning a user’s QR code to award a mission stamp. |
+| `ngo` | NGO organisation accounts | Organisation-scoped accounts that create and manage donation drives for their organisation. They do not receive personal learning passports. |
+| `admin` | Admins | Verify steward applications, NGO applications, NGO donation drives, and steward-created missions; keep public information accurate. |
 
 **What is to be built:**
 
@@ -22,9 +33,9 @@ We will build a demo-ready web app in 7 days for two user groups:
 - Supabase for sign-in, database, and image storage.
 - A community directory with search and detail pages.
 - A festival calendar with dates and “how it is celebrated” notes.
-- A gamified learning passport with missions and digital stamps.
+- A gamified learning passport where stewards create missions and award digital stamps by scanning a user’s QR code.
 - A mock marketplace for souvenirs, preserved food, traditional clothes, and accessories. No real payments or checkout.
-- Donation drive / NGO activity posts with a join or interest action.
+- NGO-created donation drives with a join or interest action, verified by an admin before publication.
 - Seeded demo data so the app looks populated during the hackathon demo.
 
 ## Relevant Documents
@@ -44,12 +55,12 @@ We will build a demo-ready web app in 7 days for two user groups:
 
 The project is done when:
 
-- [ ] The two user groups can complete their main flows: public users can browse, learn, collect stamps, browse mock products, and join activities; stewards can sign in and manage only their own community content.
+- [ ] The four user groups can complete their main flows: users can browse, learn, collect stamps through steward QR verification, browse mock products, and join donation drives; stewards can create missions and verify completion for their own community; NGO accounts can create donation drives; admins can verify applications, drives, and missions.
 - [ ] All six capabilities in the OpenSpec specs are implemented and match their acceptance scenarios.
 - [ ] The app has seeded demo data for a small set of Malaysian indigenous communities.
 - [ ] No real payment or checkout happens in the marketplace; it remains mock-only.
-- [ ] Steward permissions are enforced so one community cannot edit another community’s content.
+- [ ] Role permissions are enforced: stewards cannot edit another community, NGO accounts cannot manage another organisation, and only admins can verify applications, drives, and missions.
 - [ ] `npm run check`, `npm test`, and `npm run build` pass.
 - [ ] A Vercel preview deployment loads the main routes without console errors.
-- [ ] README documents setup, environment variables, seed/demo steps, and demo accounts.
+- [ ] README documents setup, environment variables, seed/demo steps, and demo accounts for each role.
 - [ ] The OpenSpec change tasks are completed and verified.
