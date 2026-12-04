@@ -56,6 +56,9 @@ The current migrations are applied in this order:
    festival, product, activity, join, mission, and stamp tables.
 2. `20261203145507_add_role_enum_indexes_storage_and_rls.sql` — adds the role
    enum, indexes, public image bucket, and Row Level Security policies.
+3. `20261204182842_reconcile_four_role_model.sql` — reconciles the schema for
+   the four-role model, adding organisations, applications, verification
+   states, user QR tokens, and updated access policies.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -122,9 +125,11 @@ They all use the same demo password:
 
 **Password:** `JomBinaDemo2026!`
 
-| Role | Email | Community scope |
+| Role | Email | Scope |
 | --- | --- | --- |
-| Visitor | `demo.visitor@jom-bina.test` | No community scope |
+| User | `demo.user@jom-bina.test` | Personal account, no community or organisation scope |
+| Admin | `demo.admin@jom-bina.test` | Platform-wide verification access |
+| NGO | `demo.ngo@jom-bina.test` | Jom Bina Demo NGO |
 | Steward | `steward.mahmeri@jom-bina.test` | Mah Meri |
 | Steward | `steward.semai@jom-bina.test` | Semai |
 | Steward | `steward.temuan@jom-bina.test` | Temuan |
