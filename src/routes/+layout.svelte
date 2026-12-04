@@ -1,12 +1,25 @@
 <script lang="ts">
+	/**
+	 * Root layout that loads shared styles and wraps every page in the app shell.
+	 */
+	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import AppShell from '#lib/components/layout/AppShell.svelte';
 	import type { LayoutProps } from './$types';
+
+	/* -------------------------------------------------------------------------- */
+	/* Props                                                                      */
+	/* -------------------------------------------------------------------------- */
 
 	let { children }: LayoutProps = $props();
 </script>
 
+<!-- UI --------------------------------------------------------------------- -->
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<title>Warisan</title>
 </svelte:head>
 
-{@render children()}
+<AppShell>
+	{@render children()}
+</AppShell>
