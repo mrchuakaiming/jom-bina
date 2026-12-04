@@ -1,14 +1,15 @@
-/** The role and community scope required for application permission checks. */
+/** Supported application roles. */
+export type UserRole = 'user' | 'steward' | 'ngo' | 'admin';
+
+/** The role and scope required for application permission checks. */
 export type PermissionProfile = {
-  role: 'visitor' | 'steward';
+  role: UserRole;
   communityId: string | null;
+  organisationId?: string | null;
 };
 
 /**
  * Returns whether the profile belongs to a community steward.
- *
- * @param profile - The authenticated user's profile, or null when no profile exists.
- * @returns True only when the profile has the steward role.
  */
 export function isSteward(
   profile: PermissionProfile | null | undefined,
@@ -17,11 +18,21 @@ export function isSteward(
 }
 
 /**
+ * Returns whether the profile belongs to a platform admin.
+ */
+export function isAdmin(profile: PermissionProfile | null | undefined): boolean {
+  return profile?.role === 'admin';
+}
+
+/**
+ * Returns whether the profile belongs to an NGO organisation account.
+ */
+export function isNgo(profile: PermissionProfile | null | undefined): boolean {
+  return profile?.role === 'ngo';
+}
+
+/**
  * Returns whether a profile can edit content belonging to the specified community.
- *
- * @param profile - The authenticated user's profile, or null when no profile exists.
- * @param communityId - The community that owns the content.
- * @returns True only when the profile is a steward linked to that community.
  */
 export function canEditCommunity(
   profile: PermissionProfile | null | undefined,
@@ -32,5 +43,20 @@ export function canEditCommunity(
     profile !== undefined &&
     isSteward(profile) &&
     profile.communityId === communityId
+  );
+}
+
+/**
+ * Returns whether a profile can manage content for the specified organisation.
+ */
+export function canManageOrganisation(
+  profile: PermissionProfile | null | undefined,
+  organisationId: string,
+): boolean {
+  return (
+    profile !== null &&
+    profile !== undefined &&
+    isNgo(profile) &&
+    profile.organisationId === organisationId
   );
 }
