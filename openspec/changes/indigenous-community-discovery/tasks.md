@@ -9,15 +9,16 @@
 - [x] 1.5 Write seed SQL for 3–5 Malaysian communities, festivals, products, activities, missions, and demo visitor/steward accounts; verify every public route renders seeded content after seeding
 - [x] 1.6 Configure the Vercel project and preview/production environment variables for Supabase; verify a preview deployment loads the home page and directory
 - [x] 1.7 Document local setup, env vars, migration/seed commands, and demo credentials in README; verify a fresh-clone run follows the instructions without manual fixes
+- [ ] 1.8 Reconcile schema, RLS policies, seed data, and setup docs for the four-role model (`user`, `steward`, `ngo`, `admin`), including role applications, organisation scope, mission/drive verification states, and user QR verification support; verify migrations, seeds, and authorization tests cover the updated model
 
 ## 2. Shared UI and identity (identity-and-roles)
 
 - [ ] 2.1 Build the responsive app shell with header, navigation, footer, and shared styles; verify a layout component test passes
 - [ ] 2.2 Implement sign-in page, magic-link request, `/auth/callback`, and sign-out; verify a browser flow signs in and an expired-link error test passes
-- [ ] 2.3 Bootstrap `user_profiles` on first login with the `visitor` role and load seeded stewards with their linked community; verify unit tests cover both role cases
-- [ ] 2.4 Add a reusable protected-action gate with return URL for stamp, join, and steward actions; verify an unsigned-in attempt prompts sign-in and records nothing
-- [ ] 2.5 Add Vitest coverage for `isSteward` and `canEditCommunity(profile, communityId)` predicates; verify all cases including cross-community denial pass
-- [ ] 2.6 Document the two user journeys and demo credentials in README; verify the documented flows match the implemented UI labels
+- [ ] 2.3 Bootstrap `user_profiles` on first login with the `user` role and load seeded stewards, NGO accounts, and admins with their linked scope; verify unit tests cover all four role cases
+- [ ] 2.4 Add a reusable protected-action gate with return URL for passport, stamp, join, steward, NGO, and admin actions; verify an unsigned-in attempt prompts sign-in and records nothing
+- [ ] 2.5 Add Vitest coverage for role and scope predicates, including `isSteward`, `canEditCommunity(profile, communityId)`, NGO organisation scope, and admin-only verification checks; verify cross-scope denial cases pass
+- [ ] 2.6 Document the four user journeys and demo credentials in README; verify the documented flows match the implemented UI labels
 
 ## 3. Community directory (community-directory)
 
@@ -39,12 +40,12 @@
 
 ## 5. Learning passport (learning-passport)
 
-- [ ] 5.1 Implement `/passport` with mission catalog items showing criteria and stamp labels; verify seeded missions render with earned/unearned states
-- [ ] 5.2 Implement mission completion actions for the defined exploration actions and insert stamps for signed-in visitors; verify unit tests cover awarded and not-yet-earned states
-- [ ] 5.3 Enforce one stamp per mission using the primary key/upsert and verify a repeated completion action creates no duplicate
-- [ ] 5.4 Implement the passport progress view with earned/unearned stamps, earn dates, and progress count; verify component tests cover a new visitor and a returning visitor
-- [ ] 5.5 Wire the protected-action gate to unsigned-in mission completion; verify the sign-in prompt appears and no stamp is recorded
-- [ ] 5.6 Document mission criteria in README; verify a demo run earns a stamp using the documented steps
+- [ ] 5.1 Implement `/passport` with admin-verified mission catalog items showing criteria, linked community, and stamp labels; verify seeded published missions render with earned/unearned states
+- [ ] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
+- [ ] 5.3 Implement admin mission verification so only approved missions appear in the catalog; verify approve/reject actions and non-admin rejection
+- [ ] 5.4 Implement a personal user passport QR code and steward QR scan flow that awards a mission stamp for a published mission; verify valid scan awards a stamp and invalid/unpublished cases are rejected
+- [ ] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
+- [ ] 5.6 Wire the protected-action gate to unsigned-in passport/QR access and document mission criteria and verification flow in README; verify sign-in prompt appears and docs match the demo flow
 
 ## 6. Marketplace mock (marketplace)
 
@@ -57,20 +58,20 @@
 
 ## 7. Donation drives (donation-drives)
 
-- [ ] 7.1 Implement `/activities` with title, organizer, community, date/location, and summary, plus an empty state; verify seeded activities render with those fields
-- [ ] 7.2 Implement `/activities/[id]` with goal, impact explanation, joining instructions, and an online fallback; verify component tests cover physical and online activities
-- [ ] 7.3 Implement the join action that records a signed-in visitor and updates the UI to "Joined"; verify the browser flow and a persistence test after sign-out/sign-in
+- [ ] 7.1 Implement `/activities` with title, organising NGO, community, date/location, and summary, plus an empty state; verify seeded published donation drives render with those fields
+- [ ] 7.2 Implement `/activities/[id]` with goal, impact explanation, joining instructions, and an online fallback; verify component tests cover physical and online drives
+- [ ] 7.3 Implement the join action that records a signed-in user and updates the UI to "Joined"; verify the browser flow and a persistence test after sign-out/sign-in
 - [ ] 7.4 Enforce no duplicate joins and apply the protected-action gate for unsigned-in users; verify both scenarios in Vitest
-- [ ] 7.5 Implement steward activity create/edit scoped to their own community; verify own creation is visible publicly and cross-community creation is rejected
-- [ ] 7.6 Document the join flow and activity fields in README; verify a demo run matches the documented behavior
+- [ ] 7.5 Implement NGO donation drive create/edit scoped to their own organisation with pending admin verification; verify own submission, cross-organisation rejection, and non-NGO rejection
+- [ ] 7.6 Implement admin donation drive verification and document the join/verification flow in README; verify approve/reject behavior, non-admin rejection, and docs match the demo flow
 
 ## 8. Integration and demo readiness
 
 - [ ] 8.1 Run `npm run check`, `npm test`, and `npm run build`; verify all pass with no type errors or failing tests
 - [ ] 8.2 Smoke-test all public routes on the Vercel preview deployment; verify seeded content appears and the browser console has no errors
-- [ ] 8.3 Smoke-test visitor sign-in, stamp earning, activity joining, and persistence after sign-out/sign-in; verify each action succeeds on the preview deployment
-- [ ] 8.4 Smoke-test two steward accounts editing their own content and attempting cross-community edits; verify own saves appear publicly and cross-community saves are rejected
-- [ ] 8.5 Verify README setup steps, seed data, and demo credentials match the deployed preview
+- [ ] 8.3 Smoke-test user sign-in, QR-based stamp awarding, donation drive joining, and persistence after sign-out/sign-in; verify each action succeeds on the preview deployment
+- [ ] 8.4 Smoke-test steward, NGO, and admin role flows, including own-scope saves, cross-scope rejection, and admin verification; verify expected accepts/rejects on the preview deployment
+- [ ] 8.5 Verify README setup steps, seed data, and demo credentials for all four roles match the deployed preview
 - [ ] 8.6 Record a short demo walkthrough covering directory, calendar, passport, marketplace, and donation drives; verify the recording plays without errors
 
 ## Workflow follow-up
