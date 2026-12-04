@@ -11,7 +11,7 @@
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -20,6 +20,6 @@
 	<title>Warisan</title>
 </svelte:head>
 
-<AppShell>
+<AppShell isSignedIn={Boolean(data.session)}>
 	{@render children()}
 </AppShell>
