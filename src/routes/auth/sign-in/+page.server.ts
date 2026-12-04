@@ -4,17 +4,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-/* -------------------------------------------------------------------------- */
-/* Helpers                                                                    */
-/* -------------------------------------------------------------------------- */
-
-function getSafeRedirectPath(value: string | null): string {
-	if (!value || !value.startsWith('/') || value.startsWith('//')) {
-		return '/';
-	}
-
-	return value;
-}
+import { getSafeRedirectPath } from '#lib/server/redirect.js';
 
 /* -------------------------------------------------------------------------- */
 /* Load                                                                       */
