@@ -1,0 +1,490 @@
+-- Jom Bina demo seed data.
+--
+-- Run after applying every migration in Supabase SQL Editor or with a
+-- database-owner connection string:
+--   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
+--
+-- LOCAL/DEMO USE ONLY: never apply these shared credentials to production.
+-- DEMO-ONLY credentials (all demo accounts share this password):
+--   Password: JomBinaDemo2026!
+--   Visitor:  demo.visitor@jom-bina.test
+--   Stewards: steward.mahmeri@jom-bina.test
+--             steward.semai@jom-bina.test
+--             steward.temuan@jom-bina.test
+--             steward.jakun@jom-bina.test
+--
+-- These accounts and records are illustrative fixtures, not real community
+-- contacts, product offers, donation campaigns, or confirmed event notices.
+-- Confirm cultural descriptions, dates, permissions, and visit arrangements
+-- with the relevant community representatives before publishing them publicly.
+-- `image_path` stays NULL until community-approved images are supplied; page
+-- implementations should show a neutral placeholder instead of stock imagery.
+-- Supabase provides pgcrypto in the `extensions` schema for password hashing.
+
+INSERT INTO public.communities (
+  id,
+  name,
+  slug,
+  state,
+  short_description,
+  description,
+  language,
+  location,
+  cultural_notes,
+  contact_visit_guidance,
+  cultural_keywords,
+  image_path
+)
+VALUES
+  (
+    '10000000-0000-4000-8000-000000000001',
+    'Mah Meri',
+    'mah-meri',
+    'Selangor',
+    'Discover the Mah Meri community of Sungai Bumbun on Pulau Carey.',
+    'The Mah Meri are one of the Orang Asli communities of Selangor. This sample profile highlights the community’s presence at Sungai Bumbun on Pulau Carey and provides a starting point for learning about its living heritage. The profile is a demo record and should be reviewed by community representatives.',
+    'Mah Meri (Besisi)',
+    'Kampung Sungai Bumbun, Pulau Carey, Kuala Langat, Selangor',
+    'The Mah Meri Cultural Village in Sungai Bumbun presents crafts including masks and carved figures, and shares information about Hari Moyang. Do not treat this profile as permission to photograph, reproduce, or participate in cultural practices.',
+    'Contact the Mah Meri Cultural Village or the relevant community representative before planning a visit. Respect local guidance, consent, photography rules, and any restrictions on ceremonies or private spaces.',
+    ARRAY['Mah Meri', 'Pulau Carey', 'wood carving', 'craft', 'Hari Moyang'],
+    NULL
+  ),
+  (
+    '10000000-0000-4000-8000-000000000002',
+    'Semai',
+    'semai',
+    'Perak',
+    'Learn about Semai communities in the Titiwangsa range, including Pos Dipang.',
+    'The Semai are a Senoi Orang Asli community found across parts of the Titiwangsa range in Perak and Pahang. This sample profile uses Pos Dipang, Sahom, Kampar as a geographic reference point for a community arts and learning listing. It is illustrative and is not an official community profile.',
+    'Semai',
+    'Pos Dipang, Sahom, Kampar, Perak',
+    'JAKOA documents Semai cultural groups and performance traditions. This demo profile intentionally avoids presenting any particular song, dance, knowledge, or ceremony as open to visitors without the community’s permission.',
+    'Arrange any visit or programme through the relevant community representative and follow their direction on access, consent, photography, and appropriate participation.',
+    ARRAY['Semai', 'Senoi', 'Perak', 'Sahom', 'community arts'],
+    NULL
+  ),
+  (
+    '10000000-0000-4000-8000-000000000003',
+    'Temuan',
+    'temuan',
+    'Selangor',
+    'Explore a sample directory profile for the Temuan community in Selangor.',
+    'The Temuan are part of the Melayu Proto grouping of Orang Asli communities and live in several states, including Selangor. This demo entry uses Selangor as a broad regional reference; the specific village should be supplied by a local community representative. It is not intended to represent every Temuan community or replace community-authored information.',
+    'Temuan',
+    'Selangor (specific village to be confirmed)',
+    'This sample profile is a respectful introduction only. Specific customs, stories, knowledge, and community priorities should be supplied or approved by Temuan representatives rather than inferred from a general directory entry.',
+    'Contact the relevant village leadership or community organisation before visiting. Ask for permission before taking photographs, recording stories, or sharing community-supplied material.',
+    ARRAY['Temuan', 'Selangor', 'Melayu Proto'],
+    NULL
+  ),
+  (
+    '10000000-0000-4000-8000-000000000004',
+    'Jakun',
+    'jakun',
+    'Pahang',
+    'Discover a sample profile for Jakun communities in the southern peninsula.',
+    'The Jakun are one of the Orang Asli communities in the Melayu Proto grouping and are associated with the southern part of Peninsular Malaysia. This demo profile uses Pahang as a broad location and is intended to be refined with locally approved information.',
+    'Jakun',
+    'Southern Pahang',
+    'The profile is an introductory demo record. It does not describe restricted knowledge or imply that cultural activities, places, or resources are open to the public.',
+    'Coordinate with the relevant community representative before planning a visit or requesting an activity. Follow local guidance about access, consent, and the sharing of photographs or cultural material.',
+    ARRAY['Jakun', 'Pahang', 'Melayu Proto', 'southern peninsula'],
+    NULL
+  )
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  slug = EXCLUDED.slug,
+  state = EXCLUDED.state,
+  short_description = EXCLUDED.short_description,
+  description = EXCLUDED.description,
+  language = EXCLUDED.language,
+  location = EXCLUDED.location,
+  cultural_notes = EXCLUDED.cultural_notes,
+  contact_visit_guidance = EXCLUDED.contact_visit_guidance,
+  cultural_keywords = EXCLUDED.cultural_keywords,
+  image_path = EXCLUDED.image_path;
+
+-- Create confirmed demo email/password accounts. The password is hashed by
+-- PostgreSQL and is never stored as plain text in auth.users.
+WITH demo_accounts (
+  id,
+  email,
+  display_name,
+  role,
+  community_id
+) AS (
+  VALUES
+    (
+      '20000000-0000-4000-8000-000000000001'::uuid,
+      'demo.visitor@jom-bina.test',
+      'Jom Bina Demo Visitor',
+      'visitor'::public.user_role,
+      NULL::uuid
+    ),
+    (
+      '20000000-0000-4000-8000-000000000002'::uuid,
+      'steward.mahmeri@jom-bina.test',
+      'Mah Meri Demo Steward',
+      'steward'::public.user_role,
+      '10000000-0000-4000-8000-000000000001'::uuid
+    ),
+    (
+      '20000000-0000-4000-8000-000000000003'::uuid,
+      'steward.semai@jom-bina.test',
+      'Semai Demo Steward',
+      'steward'::public.user_role,
+      '10000000-0000-4000-8000-000000000002'::uuid
+    ),
+    (
+      '20000000-0000-4000-8000-000000000004'::uuid,
+      'steward.temuan@jom-bina.test',
+      'Temuan Demo Steward',
+      'steward'::public.user_role,
+      '10000000-0000-4000-8000-000000000003'::uuid
+    ),
+    (
+      '20000000-0000-4000-8000-000000000005'::uuid,
+      'steward.jakun@jom-bina.test',
+      'Jakun Demo Steward',
+      'steward'::public.user_role,
+      '10000000-0000-4000-8000-000000000004'::uuid
+    )
+), inserted_users AS (
+  INSERT INTO auth.users (
+    instance_id,
+    id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    created_at,
+    updated_at,
+    is_sso_user,
+    is_anonymous
+  )
+  SELECT
+    '00000000-0000-0000-0000-000000000000'::uuid,
+    demo_accounts.id,
+    'authenticated',
+    'authenticated',
+    demo_accounts.email,
+    extensions.crypt('JomBinaDemo2026!', extensions.gen_salt('bf')),
+    now(),
+    jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email')),
+    jsonb_build_object('display_name', demo_accounts.display_name),
+    now(),
+    now(),
+    false,
+    false
+  FROM demo_accounts
+  ON CONFLICT (id) DO UPDATE SET
+    email = EXCLUDED.email,
+    encrypted_password = EXCLUDED.encrypted_password,
+    email_confirmed_at = EXCLUDED.email_confirmed_at,
+    raw_app_meta_data = EXCLUDED.raw_app_meta_data,
+    raw_user_meta_data = EXCLUDED.raw_user_meta_data,
+    updated_at = EXCLUDED.updated_at
+  RETURNING id, email
+)
+INSERT INTO auth.identities (
+  provider_id,
+  user_id,
+  identity_data,
+  provider,
+  last_sign_in_at,
+  created_at,
+  updated_at
+)
+SELECT
+  inserted_users.id::text,
+  inserted_users.id,
+  jsonb_build_object(
+    'sub', inserted_users.id::text,
+    'email', inserted_users.email,
+    'email_verified', true
+  ),
+  'email',
+  NULL,
+  now(),
+  now()
+FROM inserted_users
+ON CONFLICT (provider_id, provider) DO UPDATE SET
+  user_id = EXCLUDED.user_id,
+  identity_data = EXCLUDED.identity_data,
+  updated_at = EXCLUDED.updated_at;
+
+-- Link one steward to each seeded community and keep the visitor unscoped.
+INSERT INTO public.user_profiles (id, role, community_id)
+VALUES
+  (
+    '20000000-0000-4000-8000-000000000001',
+    'visitor',
+    NULL
+  ),
+  (
+    '20000000-0000-4000-8000-000000000002',
+    'steward',
+    '10000000-0000-4000-8000-000000000001'
+  ),
+  (
+    '20000000-0000-4000-8000-000000000003',
+    'steward',
+    '10000000-0000-4000-8000-000000000002'
+  ),
+  (
+    '20000000-0000-4000-8000-000000000004',
+    'steward',
+    '10000000-0000-4000-8000-000000000003'
+  ),
+  (
+    '20000000-0000-4000-8000-000000000005',
+    'steward',
+    '10000000-0000-4000-8000-000000000004'
+  )
+ON CONFLICT (id) DO UPDATE SET
+  role = EXCLUDED.role,
+  community_id = EXCLUDED.community_id;
+
+INSERT INTO public.festivals (
+  id,
+  community_id,
+  name,
+  event_date,
+  season,
+  description,
+  how_it_is_celebrated,
+  image_path
+)
+VALUES
+  (
+    '30000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
+    'Hari Moyang (sample listing)',
+    NULL,
+    'Around March–April; confirm the annual date with organisers',
+    'Hari Moyang is associated with the Mah Meri community. This sample calendar record is provided for discovery only; dates and any public programme must be confirmed directly with the community and its authorised organisers.',
+    'The format and access arrangements are determined by the community. This listing does not describe private practices or invite visitors to ceremonies. Contact the Mah Meri Cultural Village or a community representative for approved public information.',
+    NULL
+  ),
+  (
+    '30000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002',
+    'Semai Community Arts Gathering (demo)',
+    '2027-05-22',
+    NULL,
+    'Illustrative calendar entry for a possible community-led arts gathering. This is not a confirmed event announcement, and the date is sample data only.',
+    'Any programme, performance, and visitor participation would be set by the community organisers. Confirm whether the event is taking place and what is open to the public before making plans.',
+    NULL
+  ),
+  (
+    '30000000-0000-4000-8000-000000000003',
+    '10000000-0000-4000-8000-000000000003',
+    'Temuan Heritage Sharing Day (demo)',
+    '2027-08-14',
+    NULL,
+    'Illustrative calendar entry for a community-led heritage sharing day. The title, date, and programme are fictional demo content and are not a public invitation.',
+    'The community would decide which information or activities, if any, are suitable to share with visitors. Confirm details and obtain permission from the organisers before attending.',
+    NULL
+  ),
+  (
+    '30000000-0000-4000-8000-000000000004',
+    '10000000-0000-4000-8000-000000000004',
+    'Jakun Community Heritage Day (demo)',
+    '2027-10-09',
+    NULL,
+    'Illustrative calendar entry for a community learning and heritage programme. The date and event are sample data only and have not been announced by a real organiser.',
+    'Any programme content and visitor access would require approval from the relevant community representatives. Do not assume that cultural knowledge or activities are open for recording or participation.',
+    NULL
+  )
+ON CONFLICT (id) DO UPDATE SET
+  community_id = EXCLUDED.community_id,
+  name = EXCLUDED.name,
+  event_date = EXCLUDED.event_date,
+  season = EXCLUDED.season,
+  description = EXCLUDED.description,
+  how_it_is_celebrated = EXCLUDED.how_it_is_celebrated,
+  image_path = EXCLUDED.image_path;
+
+INSERT INTO public.products (
+  id,
+  community_id,
+  name,
+  description,
+  community_story,
+  category,
+  price_label,
+  image_path
+)
+VALUES
+  (
+    '40000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
+    'Mah Meri Wood-carving (demo listing)',
+    'An illustrative catalogue entry inspired by the wood-carving and mask displays documented at the Mah Meri Cultural Village. No physical item is offered for sale.',
+    'The Mah Meri Cultural Village in Sungai Bumbun shares examples of community craft, including carved figures and masks. This sample listing is not an authenticated work and does not identify a maker or claim provenance.',
+    'Crafts',
+    'Demo only — not for sale',
+    NULL
+  ),
+  (
+    '40000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002',
+    'Semai Handcrafted Item (demo listing)',
+    'A placeholder product entry for a future community-approved craft listing. Materials, maker details, and availability must be supplied by the community.',
+    'This record demonstrates how a community story can appear beside a product. It is not a statement about a particular Semai maker or a real product currently available.',
+    'Crafts',
+    'Demo only — not for sale',
+    NULL
+  ),
+  (
+    '40000000-0000-4000-8000-000000000003',
+    '10000000-0000-4000-8000-000000000003',
+    'Temuan Community Craft (demo listing)',
+    'A placeholder product entry for a future community-approved item. The finished listing should include a community-approved image, maker attribution, materials, and availability.',
+    'This sample story is intentionally generic. Replace it with text reviewed and supplied by the Temuan maker or community representative before presenting it as a real product.',
+    'Crafts',
+    'Demo only — not for sale',
+    NULL
+  ),
+  (
+    '40000000-0000-4000-8000-000000000004',
+    '10000000-0000-4000-8000-000000000004',
+    'Jakun Community Craft (demo listing)',
+    'A placeholder product entry for a future community-approved item. No physical product, order, or payment is associated with this record.',
+    'This sample story shows the marketplace layout only. Add maker-approved details and provenance before treating any item as a genuine community product.',
+    'Crafts',
+    'Demo only — not for sale',
+    NULL
+  )
+ON CONFLICT (id) DO UPDATE SET
+  community_id = EXCLUDED.community_id,
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  community_story = EXCLUDED.community_story,
+  category = EXCLUDED.category,
+  price_label = EXCLUDED.price_label,
+  image_path = EXCLUDED.image_path;
+
+INSERT INTO public.activities (
+  id,
+  community_id,
+  title,
+  organizer,
+  summary,
+  goal,
+  impact_explanation,
+  joining_instructions,
+  event_date,
+  location
+)
+VALUES
+  (
+    '50000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
+    'Community-led Craft Documentation Fund (demo)',
+    'Mah Meri community partner (demo)',
+    'A sample drive showing how a community-led craft documentation activity could be presented.',
+    'Illustrative goal: support community-approved documentation materials and equipment.',
+    'Any real project should be planned and controlled by the community. This demo record does not collect money or represent an active fundraiser.',
+    'Demo only. Do not send money through this page. Contact an authorised community organisation for information about any real initiative.',
+    '2027-04-17',
+    'Sungai Bumbun, Pulau Carey, Selangor (sample location; confirm before visiting)'
+  ),
+  (
+    '50000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002',
+    'Community Nursery Support Drive (demo)',
+    'Semai community partner (demo)',
+    'A sample activity card for a community-led nursery or environmental learning initiative.',
+    'Illustrative goal: provide approved nursery supplies and learning materials.',
+    'A real project would define its needs and environmental priorities with the community. This entry is sample content only and is not soliciting donations.',
+    'Demo only. No donation is collected on this website. Confirm any real activity with its authorised organiser.',
+    '2027-06-12',
+    'Pos Dipang area, Perak (sample location; confirm with organiser)'
+  ),
+  (
+    '50000000-0000-4000-8000-000000000003',
+    '10000000-0000-4000-8000-000000000003',
+    'Temuan Language Learning Resources Drive (demo)',
+    'Temuan community partner (demo)',
+    'A sample activity card for preparing community-approved language learning resources.',
+    'Illustrative goal: prepare and maintain learning materials approved by Temuan language contributors.',
+    'Language resources should be created and shared under the direction of their contributors. This demo activity does not represent an existing campaign.',
+    'Demo only. No donation is collected on this website. Ask the relevant community organisation about any approved public programme.',
+    '2027-09-11',
+    'Selangor (sample location; confirm with organiser)'
+  ),
+  (
+    '50000000-0000-4000-8000-000000000004',
+    '10000000-0000-4000-8000-000000000004',
+    'Jakun Community Learning Materials Drive (demo)',
+    'Jakun community partner (demo)',
+    'A sample activity card for a community-led learning materials initiative.',
+    'Illustrative goal: provide resources selected by local educators and community organisers.',
+    'A real initiative should be scoped and managed by the community. This sample entry is not an active appeal for funds or supplies.',
+    'Demo only. No donation is collected on this website. Confirm details with an authorised local organiser before making arrangements.',
+    NULL,
+    NULL
+  )
+ON CONFLICT (id) DO UPDATE SET
+  community_id = EXCLUDED.community_id,
+  title = EXCLUDED.title,
+  organizer = EXCLUDED.organizer,
+  summary = EXCLUDED.summary,
+  goal = EXCLUDED.goal,
+  impact_explanation = EXCLUDED.impact_explanation,
+  joining_instructions = EXCLUDED.joining_instructions,
+  event_date = EXCLUDED.event_date,
+  location = EXCLUDED.location;
+
+INSERT INTO public.missions (
+  id,
+  title,
+  description,
+  completion_criteria,
+  required_action,
+  stamp_label
+)
+VALUES
+  (
+    '60000000-0000-4000-8000-000000000001',
+    'Meet a Community',
+    'Start your discovery by exploring a community profile.',
+    'Open a community profile from the directory.',
+    'view_community_profile',
+    'Community Explorer'
+  ),
+  (
+    '60000000-0000-4000-8000-000000000002',
+    'Discover a Festival',
+    'Learn about a festival or community calendar entry.',
+    'Open a festival detail page from the calendar.',
+    'view_festival',
+    'Festival Discoverer'
+  ),
+  (
+    '60000000-0000-4000-8000-000000000003',
+    'Explore the Marketplace',
+    'Browse an illustrative community product listing.',
+    'Open a product detail page in the marketplace.',
+    'view_product',
+    'Marketplace Explorer'
+  ),
+  (
+    '60000000-0000-4000-8000-000000000004',
+    'Find a Community Activity',
+    'Discover a community-led activity listing.',
+    'Open an activity detail page.',
+    'view_activity',
+    'Community Supporter'
+  )
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  description = EXCLUDED.description,
+  completion_criteria = EXCLUDED.completion_criteria,
+  required_action = EXCLUDED.required_action,
+  stamp_label = EXCLUDED.stamp_label;
