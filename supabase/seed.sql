@@ -7,7 +7,9 @@
 -- LOCAL/DEMO USE ONLY: never apply these shared credentials to production.
 -- DEMO-ONLY credentials (all demo accounts share this password):
 --   Password: JomBinaDemo2026!
---   Visitor:  demo.visitor@jom-bina.test
+--   User:     demo.user@jom-bina.test
+--   Admin:    demo.admin@jom-bina.test
+--   NGO:      demo.ngo@jom-bina.test
 --   Stewards: steward.mahmeri@jom-bina.test
 --             steward.semai@jom-bina.test
 --             steward.temuan@jom-bina.test
@@ -20,6 +22,26 @@
 -- `image_path` stays NULL until community-approved images are supplied; page
 -- implementations should show a neutral placeholder instead of stock imagery.
 -- Supabase provides pgcrypto in the `extensions` schema for password hashing.
+
+INSERT INTO public.organisations (
+  id,
+  name,
+  slug,
+  description,
+  contact_email
+)
+VALUES (
+  '70000000-0000-4000-8000-000000000001',
+  'Jom Bina Demo NGO',
+  'jom-bina-demo-ngo',
+  'Illustrative NGO organisation used for local demo donation drives.',
+  'demo.ngo@jom-bina.test'
+)
+ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  slug = EXCLUDED.slug,
+  description = EXCLUDED.description,
+  contact_email = EXCLUDED.contact_email;
 
 INSERT INTO public.communities (
   id,
@@ -112,43 +134,65 @@ WITH demo_accounts (
   email,
   display_name,
   role,
-  community_id
+  community_id,
+  organisation_id
 ) AS (
   VALUES
     (
       '20000000-0000-4000-8000-000000000001'::uuid,
-      'demo.visitor@jom-bina.test',
-      'Jom Bina Demo Visitor',
-      'visitor'::public.user_role,
+      'demo.user@jom-bina.test',
+      'Jom Bina Demo User',
+      'user'::public.user_role,
+      NULL::uuid,
       NULL::uuid
+    ),
+    (
+      '20000000-0000-4000-8000-000000000006'::uuid,
+      'demo.admin@jom-bina.test',
+      'Jom Bina Demo Admin',
+      'admin'::public.user_role,
+      NULL::uuid,
+      NULL::uuid
+    ),
+    (
+      '20000000-0000-4000-8000-000000000007'::uuid,
+      'demo.ngo@jom-bina.test',
+      'Jom Bina Demo NGO',
+      'ngo'::public.user_role,
+      NULL::uuid,
+      '70000000-0000-4000-8000-000000000001'::uuid
     ),
     (
       '20000000-0000-4000-8000-000000000002'::uuid,
       'steward.mahmeri@jom-bina.test',
       'Mah Meri Demo Steward',
       'steward'::public.user_role,
-      '10000000-0000-4000-8000-000000000001'::uuid
+      '10000000-0000-4000-8000-000000000001'::uuid,
+      NULL::uuid
     ),
     (
       '20000000-0000-4000-8000-000000000003'::uuid,
       'steward.semai@jom-bina.test',
       'Semai Demo Steward',
       'steward'::public.user_role,
-      '10000000-0000-4000-8000-000000000002'::uuid
+      '10000000-0000-4000-8000-000000000002'::uuid,
+      NULL::uuid
     ),
     (
       '20000000-0000-4000-8000-000000000004'::uuid,
       'steward.temuan@jom-bina.test',
       'Temuan Demo Steward',
       'steward'::public.user_role,
-      '10000000-0000-4000-8000-000000000003'::uuid
+      '10000000-0000-4000-8000-000000000003'::uuid,
+      NULL::uuid
     ),
     (
       '20000000-0000-4000-8000-000000000005'::uuid,
       'steward.jakun@jom-bina.test',
       'Jakun Demo Steward',
       'steward'::public.user_role,
-      '10000000-0000-4000-8000-000000000004'::uuid
+      '10000000-0000-4000-8000-000000000004'::uuid,
+      NULL::uuid
     )
 ), inserted_users AS (
   INSERT INTO auth.users (
@@ -217,37 +261,19 @@ ON CONFLICT (provider_id, provider) DO UPDATE SET
   identity_data = EXCLUDED.identity_data,
   updated_at = EXCLUDED.updated_at;
 
--- Link one steward to each seeded community and keep the visitor unscoped.
-INSERT INTO public.user_profiles (id, role, community_id)
+INSERT INTO public.user_profiles (id, role, community_id, organisation_id)
 VALUES
-  (
-    '20000000-0000-4000-8000-000000000001',
-    'visitor',
-    NULL
-  ),
-  (
-    '20000000-0000-4000-8000-000000000002',
-    'steward',
-    '10000000-0000-4000-8000-000000000001'
-  ),
-  (
-    '20000000-0000-4000-8000-000000000003',
-    'steward',
-    '10000000-0000-4000-8000-000000000002'
-  ),
-  (
-    '20000000-0000-4000-8000-000000000004',
-    'steward',
-    '10000000-0000-4000-8000-000000000003'
-  ),
-  (
-    '20000000-0000-4000-8000-000000000005',
-    'steward',
-    '10000000-0000-4000-8000-000000000004'
-  )
+  ('20000000-0000-4000-8000-000000000001', 'user', NULL, NULL),
+  ('20000000-0000-4000-8000-000000000006', 'admin', NULL, NULL),
+  ('20000000-0000-4000-8000-000000000007', 'ngo', NULL, '70000000-0000-4000-8000-000000000001'),
+  ('20000000-0000-4000-8000-000000000002', 'steward', '10000000-0000-4000-8000-000000000001', NULL),
+  ('20000000-0000-4000-8000-000000000003', 'steward', '10000000-0000-4000-8000-000000000002', NULL),
+  ('20000000-0000-4000-8000-000000000004', 'steward', '10000000-0000-4000-8000-000000000003', NULL),
+  ('20000000-0000-4000-8000-000000000005', 'steward', '10000000-0000-4000-8000-000000000004', NULL)
 ON CONFLICT (id) DO UPDATE SET
   role = EXCLUDED.role,
-  community_id = EXCLUDED.community_id;
+  community_id = EXCLUDED.community_id,
+  organisation_id = EXCLUDED.organisation_id;
 
 INSERT INTO public.festivals (
   id,
@@ -372,6 +398,7 @@ ON CONFLICT (id) DO UPDATE SET
 INSERT INTO public.activities (
   id,
   community_id,
+  organisation_id,
   title,
   organizer,
   summary,
@@ -379,59 +406,84 @@ INSERT INTO public.activities (
   impact_explanation,
   joining_instructions,
   event_date,
-  location
+  location,
+  status,
+  created_by,
+  reviewed_by,
+  reviewed_at
 )
 VALUES
   (
     '50000000-0000-4000-8000-000000000001',
     '10000000-0000-4000-8000-000000000001',
+    '70000000-0000-4000-8000-000000000001',
     'Community-led Craft Documentation Fund (demo)',
-    'Mah Meri community partner (demo)',
+    'Jom Bina Demo NGO',
     'A sample drive showing how a community-led craft documentation activity could be presented.',
     'Illustrative goal: support community-approved documentation materials and equipment.',
     'Any real project should be planned and controlled by the community. This demo record does not collect money or represent an active fundraiser.',
     'Demo only. Do not send money through this page. Contact an authorised community organisation for information about any real initiative.',
     '2027-04-17',
-    'Sungai Bumbun, Pulau Carey, Selangor (sample location; confirm before visiting)'
+    'Sungai Bumbun, Pulau Carey, Selangor (sample location; confirm before visiting)',
+    'approved',
+    '20000000-0000-4000-8000-000000000007',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   ),
   (
     '50000000-0000-4000-8000-000000000002',
     '10000000-0000-4000-8000-000000000002',
+    '70000000-0000-4000-8000-000000000001',
     'Community Nursery Support Drive (demo)',
-    'Semai community partner (demo)',
+    'Jom Bina Demo NGO',
     'A sample activity card for a community-led nursery or environmental learning initiative.',
     'Illustrative goal: provide approved nursery supplies and learning materials.',
     'A real project would define its needs and environmental priorities with the community. This entry is sample content only and is not soliciting donations.',
     'Demo only. No donation is collected on this website. Confirm any real activity with its authorised organiser.',
     '2027-06-12',
-    'Pos Dipang area, Perak (sample location; confirm with organiser)'
+    'Pos Dipang area, Perak (sample location; confirm with organiser)',
+    'approved',
+    '20000000-0000-4000-8000-000000000007',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   ),
   (
     '50000000-0000-4000-8000-000000000003',
     '10000000-0000-4000-8000-000000000003',
+    '70000000-0000-4000-8000-000000000001',
     'Temuan Language Learning Resources Drive (demo)',
-    'Temuan community partner (demo)',
+    'Jom Bina Demo NGO',
     'A sample activity card for preparing community-approved language learning resources.',
     'Illustrative goal: prepare and maintain learning materials approved by Temuan language contributors.',
     'Language resources should be created and shared under the direction of their contributors. This demo activity does not represent an existing campaign.',
     'Demo only. No donation is collected on this website. Ask the relevant community organisation about any approved public programme.',
     '2027-09-11',
-    'Selangor (sample location; confirm with organiser)'
+    'Selangor (sample location; confirm with organiser)',
+    'approved',
+    '20000000-0000-4000-8000-000000000007',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   ),
   (
     '50000000-0000-4000-8000-000000000004',
     '10000000-0000-4000-8000-000000000004',
+    '70000000-0000-4000-8000-000000000001',
     'Jakun Community Learning Materials Drive (demo)',
-    'Jakun community partner (demo)',
+    'Jom Bina Demo NGO',
     'A sample activity card for a community-led learning materials initiative.',
     'Illustrative goal: provide resources selected by local educators and community organisers.',
     'A real initiative should be scoped and managed by the community. This sample entry is not an active appeal for funds or supplies.',
     'Demo only. No donation is collected on this website. Confirm details with an authorised local organiser before making arrangements.',
     NULL,
-    NULL
+    NULL,
+    'approved',
+    '20000000-0000-4000-8000-000000000007',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   )
 ON CONFLICT (id) DO UPDATE SET
   community_id = EXCLUDED.community_id,
+  organisation_id = EXCLUDED.organisation_id,
   title = EXCLUDED.title,
   organizer = EXCLUDED.organizer,
   summary = EXCLUDED.summary,
@@ -439,52 +491,86 @@ ON CONFLICT (id) DO UPDATE SET
   impact_explanation = EXCLUDED.impact_explanation,
   joining_instructions = EXCLUDED.joining_instructions,
   event_date = EXCLUDED.event_date,
-  location = EXCLUDED.location;
+  location = EXCLUDED.location,
+  status = EXCLUDED.status,
+  created_by = EXCLUDED.created_by,
+  reviewed_by = EXCLUDED.reviewed_by,
+  reviewed_at = EXCLUDED.reviewed_at;
 
 INSERT INTO public.missions (
   id,
+  community_id,
   title,
   description,
   completion_criteria,
   required_action,
-  stamp_label
+  stamp_label,
+  status,
+  created_by,
+  reviewed_by,
+  reviewed_at
 )
 VALUES
   (
     '60000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
     'Meet a Community',
     'Start your discovery by exploring a community profile.',
-    'Open a community profile from the directory.',
+    'Open a community profile from the directory and confirm your visit with a steward.',
     'view_community_profile',
-    'Community Explorer'
+    'Community Explorer',
+    'approved',
+    '20000000-0000-4000-8000-000000000002',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   ),
   (
     '60000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002',
     'Discover a Festival',
     'Learn about a festival or community calendar entry.',
-    'Open a festival detail page from the calendar.',
+    'Open a festival detail page from the calendar and discuss it with a steward.',
     'view_festival',
-    'Festival Discoverer'
+    'Festival Discoverer',
+    'approved',
+    '20000000-0000-4000-8000-000000000003',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   ),
   (
     '60000000-0000-4000-8000-000000000003',
+    '10000000-0000-4000-8000-000000000003',
     'Explore the Marketplace',
     'Browse an illustrative community product listing.',
-    'Open a product detail page in the marketplace.',
+    'Open a product detail page in the marketplace and share what you learned with a steward.',
     'view_product',
-    'Marketplace Explorer'
+    'Marketplace Explorer',
+    'approved',
+    '20000000-0000-4000-8000-000000000004',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   ),
   (
     '60000000-0000-4000-8000-000000000004',
+    '10000000-0000-4000-8000-000000000004',
     'Find a Community Activity',
     'Discover a community-led activity listing.',
-    'Open an activity detail page.',
+    'Open an activity detail page and confirm participation with a steward.',
     'view_activity',
-    'Community Supporter'
+    'Community Supporter',
+    'approved',
+    '20000000-0000-4000-8000-000000000005',
+    '20000000-0000-4000-8000-000000000006',
+    now()
   )
 ON CONFLICT (id) DO UPDATE SET
+  community_id = EXCLUDED.community_id,
   title = EXCLUDED.title,
   description = EXCLUDED.description,
   completion_criteria = EXCLUDED.completion_criteria,
   required_action = EXCLUDED.required_action,
-  stamp_label = EXCLUDED.stamp_label;
+  stamp_label = EXCLUDED.stamp_label,
+  status = EXCLUDED.status,
+  created_by = EXCLUDED.created_by,
+  reviewed_by = EXCLUDED.reviewed_by,
+  reviewed_at = EXCLUDED.reviewed_at;
