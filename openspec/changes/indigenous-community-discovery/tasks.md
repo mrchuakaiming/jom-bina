@@ -9,7 +9,7 @@
 - [x] 1.5 Write seed SQL for 3–5 Malaysian communities, festivals, products, activities, missions, and demo visitor/steward accounts; verify every public route renders seeded content after seeding
 - [x] 1.6 Configure the Vercel project and preview/production environment variables for Supabase; verify a preview deployment loads the home page and directory
 - [x] 1.7 Document local setup, env vars, migration/seed commands, and demo credentials in README; verify a fresh-clone run follows the instructions without manual fixes
-- [ ] 1.8 Reconcile schema, RLS policies, seed data, and setup docs for the four-role model (`user`, `steward`, `ngo`, `admin`), including role applications, organisation scope, mission/drive verification states, and user QR verification support; verify migrations, seeds, and authorization tests cover the updated model
+- [x] 1.8 Reconcile schema, RLS policies, seed data, and setup docs for the four-role model (`user`, `steward`, `ngo`, `admin`), including role applications, organisation scope, mission/drive verification states, and user QR verification support; verify migrations, seeds, and authorization tests cover the updated model
 
 ## 2. Shared UI and identity (identity-and-roles)
 
