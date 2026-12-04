@@ -16,13 +16,14 @@
 
 	interface Props {
 		children: Snippet;
+		isSignedIn?: boolean;
 	}
 
 	/* -------------------------------------------------------------------------- */
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
 
-	let { children }: Props = $props();
+	let { children, isSignedIn = false }: Props = $props();
 
 	/* -------------------------------------------------------------------------- */
 	/* UI data                                                                    */
@@ -48,11 +49,18 @@
 			</a>
 			<nav class="site-nav" aria-label="Primary">
 				<ul class="site-nav__list">
-					{#each navLinks as navLink (navLink.href)}
+					{#if isSignedIn}
+						{#each navLinks as navLink (navLink.href)}
+							<li>
+								<a class="site-nav__link" href={navLink.href}>{navLink.label}</a>
+							</li>
+						{/each}
 						<li>
-							<a class="site-nav__link" href={navLink.href}>{navLink.label}</a>
+							<form method="POST" action="/auth/sign-out">
+								<button class="site-nav__button" type="submit">Sign out</button>
+							</form>
 						</li>
-					{/each}
+					{/if}
 				</ul>
 			</nav>
 		</div>
@@ -151,6 +159,21 @@
 
 	.site-nav__link:hover,
 	.site-nav__link:focus-visible {
+		text-decoration: underline;
+	}
+
+	.site-nav__button {
+		padding: 0.5rem 0.25rem;
+		border: 0;
+		background: none;
+		color: var(--color-accent-strong);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.site-nav__button:hover,
+	.site-nav__button:focus-visible {
 		text-decoration: underline;
 	}
 
