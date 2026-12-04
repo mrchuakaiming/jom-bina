@@ -41,7 +41,7 @@ describe('local setup documentation', () => {
     expect(supabaseConfig).toContain('[db.seed]');
     expect(supabaseConfig).toContain('enabled = true');
     expect(supabaseConfig).toContain('sql_paths = ["./seed.sql"]');
-    expect(seedFile).toContain('demo.visitor@jom-bina.test');
+    expect(seedFile).toContain('demo.user@jom-bina.test');
   });
 
   it('documents the same public environment variables used by the app', () => {
@@ -60,7 +60,7 @@ describe('local setup documentation', () => {
     const seedFile = readProjectFile('supabase/seed.sql');
     const demoEmails = [...new Set(seedFile.match(/[\w.-]+@jom-bina\.test/g) ?? [])];
 
-    expect(demoEmails).toHaveLength(5);
+    expect(demoEmails).toHaveLength(7);
     expect(readme).toContain('JomBinaDemo2026!');
     for (const email of demoEmails) {
       expect(readme).toContain(email);
