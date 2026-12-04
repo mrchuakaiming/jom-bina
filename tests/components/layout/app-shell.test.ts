@@ -32,12 +32,12 @@ describe('AppShell', () => {
 		expect(screen.getByText('Page content')).toBeTruthy();
 	});
 
-	it('shows the main navigation links', () => {
+	it('shows the main navigation links and sign-out only when signed in', () => {
 		const children = createRawSnippet(() => ({
 			render: () => '<p>Page content</p>'
 		}));
 
-		render(AppShell, { props: { children } });
+		render(AppShell, { props: { children, isSignedIn: true } });
 
 		expect(screen.getByRole('link', { name: 'Communities' }).getAttribute('href')).toBe(
 			'/communities'
@@ -50,5 +50,19 @@ describe('AppShell', () => {
 		expect(screen.getByRole('link', { name: 'Donation Drives' }).getAttribute('href')).toBe(
 			'/activities'
 		);
+		expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+	});
+
+	it('hides navigation links when the user is not signed in', () => {
+		const children = createRawSnippet(() => ({
+			render: () => '<p>Page content</p>'
+		}));
+
+		render(AppShell, { props: { children, isSignedIn: false } });
+
+		expect(screen.queryByRole('link', { name: 'Communities' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Register' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
 	});
 });
