@@ -6,8 +6,7 @@
 -- The first check runs as the database owner and verifies demo identities and
 -- expected seed records. The second check switches to `anon` to exercise the
 -- same public-read permissions used by signed-out visitors.
--- This checks database access, not SvelteKit page rendering. Public routes are
--- introduced by later OpenSpec tasks and still need a browser smoke test.
+-- This checks database access, not SvelteKit page rendering.
 
 BEGIN;
 
@@ -22,6 +21,10 @@ DECLARE
   identity_count integer;
   profile_count integer;
   steward_count integer;
+  user_count integer;
+  admin_count integer;
+  ngo_count integer;
+  organisation_count integer;
 BEGIN
   SELECT count(*) INTO community_count
   FROM public.communities
@@ -57,7 +60,7 @@ BEGIN
     '50000000-0000-4000-8000-000000000002',
     '50000000-0000-4000-8000-000000000003',
     '50000000-0000-4000-8000-000000000004'
-  );
+  ) AND status = 'approved';
 
   SELECT count(*) INTO mission_count
   FROM public.missions
@@ -66,7 +69,11 @@ BEGIN
     '60000000-0000-4000-8000-000000000002',
     '60000000-0000-4000-8000-000000000003',
     '60000000-0000-4000-8000-000000000004'
-  );
+  ) AND status = 'approved';
+
+  SELECT count(*) INTO organisation_count
+  FROM public.organisations
+  WHERE id = '70000000-0000-4000-8000-000000000001';
 
   SELECT count(*) INTO account_count
   FROM auth.users
@@ -75,7 +82,9 @@ BEGIN
     '20000000-0000-4000-8000-000000000002',
     '20000000-0000-4000-8000-000000000003',
     '20000000-0000-4000-8000-000000000004',
-    '20000000-0000-4000-8000-000000000005'
+    '20000000-0000-4000-8000-000000000005',
+    '20000000-0000-4000-8000-000000000006',
+    '20000000-0000-4000-8000-000000000007'
   );
 
   SELECT count(*) INTO identity_count
@@ -86,7 +95,9 @@ BEGIN
       '20000000-0000-4000-8000-000000000002',
       '20000000-0000-4000-8000-000000000003',
       '20000000-0000-4000-8000-000000000004',
-      '20000000-0000-4000-8000-000000000005'
+      '20000000-0000-4000-8000-000000000005',
+      '20000000-0000-4000-8000-000000000006',
+      '20000000-0000-4000-8000-000000000007'
     );
 
   SELECT count(*) INTO profile_count
@@ -96,8 +107,22 @@ BEGIN
     '20000000-0000-4000-8000-000000000002',
     '20000000-0000-4000-8000-000000000003',
     '20000000-0000-4000-8000-000000000004',
-    '20000000-0000-4000-8000-000000000005'
+    '20000000-0000-4000-8000-000000000005',
+    '20000000-0000-4000-8000-000000000006',
+    '20000000-0000-4000-8000-000000000007'
   );
+
+  SELECT count(*) INTO user_count
+  FROM public.user_profiles
+  WHERE role = 'user'::public.user_role;
+
+  SELECT count(*) INTO admin_count
+  FROM public.user_profiles
+  WHERE role = 'admin'::public.user_role;
+
+  SELECT count(*) INTO ngo_count
+  FROM public.user_profiles
+  WHERE role = 'ngo'::public.user_role;
 
   SELECT count(DISTINCT community_id) INTO steward_count
   FROM public.user_profiles
@@ -114,35 +139,33 @@ BEGIN
     OR product_count <> 4
     OR activity_count <> 4
     OR mission_count <> 4
-    OR account_count <> 5
-    OR identity_count <> 5
-    OR profile_count <> 5
+    OR organisation_count <> 1
+    OR account_count <> 7
+    OR identity_count <> 7
+    OR profile_count <> 7
+    OR user_count < 1
+    OR admin_count < 1
+    OR ngo_count < 1
     OR steward_count <> 4 THEN
     RAISE EXCEPTION
-      'Seed check failed: communities %, festivals %, products %, activities %, missions %, auth users %, email identities %, profiles %, stewards %',
+      'Seed check failed: communities %, festivals %, products %, activities %, missions %, organisations %, auth users %, identities %, profiles %, users %, admins %, ngos %, stewards %',
       community_count,
       festival_count,
       product_count,
       activity_count,
       mission_count,
+      organisation_count,
       account_count,
       identity_count,
       profile_count,
+      user_count,
+      admin_count,
+      ngo_count,
       steward_count;
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1
-    FROM public.user_profiles
-    WHERE id = '20000000-0000-4000-8000-000000000001'
-      AND role = 'visitor'::public.user_role
-      AND community_id IS NULL
-  ) THEN
-    RAISE EXCEPTION 'Demo visitor profile is missing or incorrectly scoped';
-  END IF;
-
   RAISE NOTICE
-    'Seed records verified: 4 communities, 4 festivals, 4 products, 4 activities, 4 missions, 1 visitor, and 4 stewards.';
+    'Seed records verified: 4 communities, 4 festivals, 4 products, 4 approved activities, 4 approved missions, 1 organisation, 1 user, 1 admin, 1 NGO, and 4 stewards.';
 END;
 $$;
 
@@ -216,7 +239,7 @@ BEGIN
   END IF;
 
   RAISE NOTICE
-    'Anonymous public reads verified: 4 communities, 4 festivals, 4 products, 4 activities, and 4 missions.';
+    'Anonymous public reads verified: 4 communities, 4 festivals, 4 products, 4 approved activities, and 4 approved missions.';
 END;
 $$;
 
