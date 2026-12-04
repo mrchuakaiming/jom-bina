@@ -5,18 +5,14 @@ import { redirect } from '@sveltejs/kit';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import type { RequestHandler } from './$types';
 
+import { getSafeRedirectPath } from '#lib/server/redirect.js';
+
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
 
-const DEFAULT_NEXT_PATH = '/';
-
 function getSafeNextPath(nextValue: string | null): string {
-	if (!nextValue || !nextValue.startsWith('/') || nextValue.startsWith('//')) {
-		return DEFAULT_NEXT_PATH;
-	}
-
-	return nextValue;
+	return getSafeRedirectPath(nextValue);
 }
 
 function isEmailOtpType(value: string | null): value is EmailOtpType {
