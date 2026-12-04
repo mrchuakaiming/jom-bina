@@ -139,9 +139,73 @@ These credentials are for disposable local/demo databases only. The seed
 contains illustrative profiles and demo catalogue records; it must not be
 used to create accounts or publish unreviewed cultural information in a
 production project. Replace the shared password before using any non-local
-environment. At this project stage, the sign-in UI is a later OpenSpec task, so
-the accounts exist in Supabase Auth even if the website does not yet expose a
-complete sign-in flow.
+environment.
+
+## User journeys
+
+The website currently implements registration, sign-in, and sign-out. Every
+page other than the sign-in and registration pages requires a signed-in
+account; unauthenticated visitors are redirected to **Sign in** with their
+original destination preserved in the address.
+
+### Regular user
+
+1. Open the website and select **Register**.
+2. Enter a **Name**, **Email address**, and **Password** (at least 8
+   characters), then choose **Create account**.
+3. Sign in from the **Sign in** page with the same email address and password.
+4. The home page ("Discover Indigenous cultures in Malaysia") shows the
+   signed-in app shell with navigation for **Communities**, **Calendar**,
+   **Passport**, **Marketplace**, and **Donation Drives**.
+5. First sign-in creates a `user_profiles` record with the `user` role
+   automatically; no community or organisation scope is assigned.
+6. Choose **Sign out** in the header to end the session.
+
+Demo account: `demo.user@jom-bina.test`.
+
+### Steward
+
+1. Sign in with a seeded steward account, for example
+   `steward.mahmeri@jom-bina.test` (Mah Meri community).
+2. The profile record loaded from the database carries the `steward` role and
+   the linked community, so steward actions are scoped to that one community.
+3. Community editing is currently a later OpenSpec task (task 3.5); stewards
+   can browse the signed-in app like regular users today.
+
+### NGO
+
+1. Sign in with `demo.ngo@jom-bina.test` (Jom Bina Demo NGO).
+2. The database profile carries the `ngo` role and the linked organisation, so
+   donation-drive management will be scoped to that organisation (task 7.5).
+3. NGO accounts can browse the signed-in app like regular users today.
+
+### Admin
+
+1. Sign in with `demo.admin@jom-bina.test`.
+2. The database profile carries the `admin` role, granting platform-wide
+   verification access for steward/NGO applications, missions, and donation
+   drives once those flows are implemented (tasks 5.3 and 7.6).
+3. Admins can browse the signed-in app like regular users today.
+
+## Authentication setup
+
+Authentication uses Supabase Auth email and password sessions through
+`@supabase/ssr`:
+
+- **Registration** (`/auth/register`): creates the Supabase Auth account with
+  the entered name stored in `full_name` user metadata.
+- **Sign-in** (`/auth/sign-in`): exchanges email and password for a cookie
+  session. If you arrive from a redirect, you are returned to the original
+  page after signing in.
+- **Sign-out** (`/auth/sign-out`): clears the session and returns to the home
+  page.
+- **Server-side session validation**: every request validates the session
+  against Supabase (`auth.getUser()`), and role/scope data is always read from
+  the `user_profiles` table, never from browser input.
+
+Row Level Security policies in `supabase/migrations/` enforce the same role
+and scope rules at the database boundary; the application checks are an
+additional layer, not a replacement.
 
 ## Environment variables
 
