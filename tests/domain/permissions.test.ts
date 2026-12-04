@@ -65,10 +65,25 @@ describe('canEditCommunity', () => {
     expect(canEditCommunity(stewardProfile, 'community-b')).toBe(false);
   });
 
+  it('rejects a steward with no linked community', () => {
+    const unscopedSteward: PermissionProfile = {
+      role: 'steward',
+      communityId: null,
+      organisationId: null,
+    };
+
+    expect(canEditCommunity(unscopedSteward, 'community-a')).toBe(false);
+  });
+
   it('rejects non-stewards from editing community content', () => {
     expect(canEditCommunity(userProfile, 'community-a')).toBe(false);
     expect(canEditCommunity(ngoProfile, 'community-a')).toBe(false);
     expect(canEditCommunity(adminProfile, 'community-a')).toBe(false);
+  });
+
+  it('rejects a missing or invalid profile', () => {
+    expect(canEditCommunity(null, 'community-a')).toBe(false);
+    expect(canEditCommunity(undefined, 'community-a')).toBe(false);
   });
 });
 
@@ -85,5 +100,35 @@ describe('canManageOrganisation', () => {
     expect(canManageOrganisation(userProfile, 'org-a')).toBe(false);
     expect(canManageOrganisation(stewardProfile, 'org-a')).toBe(false);
     expect(canManageOrganisation(adminProfile, 'org-a')).toBe(false);
+  });
+
+  it('rejects an NGO account with no linked organisation', () => {
+    const unscopedNgo: PermissionProfile = {
+      role: 'ngo',
+      communityId: null,
+      organisationId: null,
+    };
+
+    expect(canManageOrganisation(unscopedNgo, 'org-a')).toBe(false);
+  });
+
+  it('rejects a missing or invalid profile', () => {
+    expect(canManageOrganisation(null, 'org-a')).toBe(false);
+    expect(canManageOrganisation(undefined, 'org-a')).toBe(false);
+  });
+});
+
+describe('admin-only verification', () => {
+  it('allows only an admin profile to verify submitted content', () => {
+    expect(isAdmin(adminProfile)).toBe(true);
+    expect(isAdmin(stewardProfile)).toBe(false);
+    expect(isAdmin(ngoProfile)).toBe(false);
+    expect(isAdmin(userProfile)).toBe(false);
+  });
+
+  it('denies verification when the profile is missing or invalid', () => {
+    expect(isAdmin(null)).toBe(false);
+    expect(isAdmin(undefined)).toBe(false);
+    expect(canManageOrganisation(null, 'org-a')).toBe(false);
   });
 });
