@@ -53,9 +53,7 @@
 		form?: ProductFormData | null;
 		/** Submit button label. */
 		submitLabel: string;
-	}
-
-	let {
+	}	let {
 		title,
 		actionName,
 		productId = undefined,
@@ -99,9 +97,18 @@
 		<p class="product-form__message" role="alert">{form.message}</p>
 	{/if}
 
-	<form class="product-form__form" method="POST" action="?/{actionName}">
+	<form
+		class="product-form__form"
+		method="POST"
+		enctype="multipart/form-data"
+		action="?/{actionName}"
+	>
 		{#if productId}
 			<input type="hidden" name="productId" value={productId} />
+			{#if initialValues.imagePath}
+				<!-- Keeps the stored image when the edit submits no new file. -->
+				<input type="hidden" name="imagePath" value={initialValues.imagePath} />
+			{/if}
 		{/if}
 
 		<div class="product-form__field">
@@ -184,10 +191,23 @@
 			{/if}
 		</div>
 
-		<p class="product-form__image-note">
-			Product images are optional and are added later through community-approved uploads. The
-			product will be listed without an image until then.
-		</p>
+		<div class="product-form__field">
+			<label class="product-form__label" for="image">Product image (optional)</label>
+			<input
+				class="product-form__input product-form__file"
+				id="image"
+				name="image"
+				type="file"
+				accept="image/jpeg,image/png,image/webp"
+			/>
+			<p class="product-form__hint">
+				JPEG, PNG, or WebP up to 5 MiB. The image is stored in your community's folder and shows
+				beside the product once it is approved.
+			</p>
+			{#if errorByField.has('image')}
+				<p class="product-form__error" role="alert">{errorByField.get('image')}</p>
+			{/if}
+		</div>
 
 		<button class="product-form__submit" type="submit">{submitLabel}</button>
 	</form>
@@ -243,16 +263,23 @@
 		resize: vertical;
 	}
 
+	.product-form__file {
+		padding: 0.5rem;
+	}
+
+	.product-form__hint {
+		margin: 0;
+		color: var(--color-muted);
+		font-size: 0.95rem;
+	}
+
 	.product-form__error {
 		margin: 0;
 		color: #b91c1c;
 		font-size: 0.95rem;
 	}
 
-	.product-form__image-note {
-		color: var(--color-muted);
-		font-size: 0.95rem;
-	}
+
 
 	.product-form__submit {
 		justify-self: start;
