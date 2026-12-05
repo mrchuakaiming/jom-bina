@@ -46,7 +46,9 @@ npm run db:reset
 ```
 
 `db:reset` recreates the **local** database, applies every SQL migration in
-`supabase/migrations/` in timestamp order, and then runs `supabase/seed.sql`.
+`supabase/migrations/` in timestamp order, runs `supabase/seed.sql`, and then
+uploads the demo product images from `supabase/seed-assets/` into the
+`public-images` Storage bucket.
 It is intentionally destructive to local database data. Do not use this reset
 workflow against a shared or production database.
 
