@@ -73,7 +73,14 @@
 	/* UI data                                                                  */
 	/* ------------------------------------------------------------------------ */
 
-	const CATEGORY_OPTIONS = ['Handicrafts', 'Traditional Art', 'Home Decor', 'Food'];
+	const CATEGORY_OPTIONS = [
+		'Handicrafts',
+		'Traditional Art',
+		'Home Decor',
+		'Clothing',
+		'Accessories',
+		'Food'
+	];
 
 	const errorByField = $derived(new Map(form?.errors?.map((e) => [e.field, e.message]) ?? []));
 </script>
