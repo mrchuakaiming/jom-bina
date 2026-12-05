@@ -31,10 +31,10 @@ function createApprovedProduct(overrides: Record<string, unknown> = {}) {
 		communityId: '10000000-0000-4000-8000-000000000001',
 		communityName: 'Mah Meri',
 		communitySlug: 'mah-meri',
-		name: 'Mah Meri Wood-carving (demo listing)',
+		name: 'Traditional Wooden Mask',
 		description: 'A description.',
 		communityStory: 'A community story.',
-		category: 'Crafts',
+		category: 'Traditional Art',
 		priceLabel: 'Demo only — not for sale',
 		imagePath: null,
 		approvalStatus: 'approved',
@@ -64,7 +64,7 @@ describe('GET /marketplace load', () => {
 				communityId: '10000000-0000-4000-8000-000000000002',
 				communityName: 'Semai',
 				communitySlug: 'semai',
-				name: 'Semai Handcrafted Item (demo listing)'
+				name: 'Handwoven Traditional Mat'
 			})
 		];
 		vi.mocked(getApprovedProducts).mockResolvedValue(approvedProducts);
@@ -75,17 +75,17 @@ describe('GET /marketplace load', () => {
 		expect(result.products).toEqual([
 			{
 				id: '40000000-0000-4000-8000-000000000001',
-				name: 'Mah Meri Wood-carving (demo listing)',
+				name: 'Traditional Wooden Mask',
 				priceLabel: 'Demo only — not for sale',
-				category: 'Crafts',
+				category: 'Traditional Art',
 				communityName: 'Mah Meri',
 				imageUrl: null
 			},
 			{
 				id: '40000000-0000-4000-8000-000000000002',
-				name: 'Semai Handcrafted Item (demo listing)',
+				name: 'Handwoven Traditional Mat',
 				priceLabel: 'Demo only — not for sale',
-				category: 'Crafts',
+				category: 'Traditional Art',
 				communityName: 'Semai',
 				imageUrl: null
 			}
