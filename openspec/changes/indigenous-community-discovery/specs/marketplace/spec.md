@@ -34,7 +34,7 @@ The system SHALL restrict marketplace listings, filters, and product details to 
 
 - **GIVEN** an unauthenticated person attempted to access any marketplace route
 - **WHEN** they successfully sign in with a registered account
-- **THEN** the system opens the marketplace root
+- **THEN** the system returns them to the originally requested marketplace URL
 
 #### Scenario: Sign-in does not succeed
 
