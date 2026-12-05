@@ -8,13 +8,13 @@ Turns exploration into a guided learning experience where users follow verified 
 
 ### Requirement: Published mission catalog
 
-The system SHALL present only admin-verified missions in the learning passport, including each mission's completion criteria, linked community, and stamp.
+The system SHALL present only admin-verified missions in the learning passport. Each mission shows its title, linked community, completion criteria, and stamp label.
 
 #### Scenario: User opens the passport
 
-- **GIVEN** one or more published missions and a signed-in `user`
-- **WHEN** the user opens their learning passport
-- **THEN** the system lists the published missions with their criteria and stamps
+- **GIVEN** one or more admin-approved missions and a signed-in `user` or `steward` account
+- **WHEN** they open their learning passport
+- **THEN** the system lists the approved missions with their title, community, completion criteria, and stamp label
 
 #### Scenario: Pending or rejected mission is hidden
 
@@ -24,19 +24,19 @@ The system SHALL present only admin-verified missions in the learning passport, 
 
 #### Scenario: Mission already earned
 
-- **GIVEN** a user has already earned a mission's stamp
+- **GIVEN** a person has already earned a mission's stamp
 - **WHEN** the catalog is displayed
 - **THEN** the system marks that mission as completed
 
 ### Requirement: Steward mission creation
 
-The system SHALL allow a steward to create a mission for their linked community; a newly created mission SHALL remain pending until an admin verifies it.
+The system SHALL allow a steward to create a mission for their linked community. A new mission SHALL be stored as pending until an admin verifies it.
 
 #### Scenario: Steward creates a mission
 
 - **GIVEN** a `steward` linked to Community A
-- **WHEN** they submit a new mission for Community A
-- **THEN** the system stores the mission as pending and does not publish it
+- **WHEN** they submit a new mission for Community A with a title, description, completion criteria, and stamp label
+- **THEN** the system stores the mission as pending for Community A and does not publish it
 
 #### Scenario: Steward creates a mission for another community
 
@@ -74,13 +74,19 @@ The system SHALL allow an admin to approve or reject a submitted mission; only a
 
 ### Requirement: Personal passport QR
 
-The system SHALL show each signed-in user a personal QR code in their passport for steward mission verification.
+The system SHALL show each signed-in `user` or `steward` account a personal passport QR code that represents their account's passport token. NGO accounts do not receive a personal learning passport.
 
 #### Scenario: User opens their passport QR
 
-- **GIVEN** a signed-in `user`
+- **GIVEN** a signed-in `user` or `steward`
 - **WHEN** they open their learning passport
-- **THEN** the system displays their personal QR code
+- **THEN** the system displays their personal QR code and the passport token it represents
+
+#### Scenario: NGO account opens passport
+
+- **GIVEN** a signed-in `ngo` account
+- **WHEN** they attempt to open a learning passport
+- **THEN** the system shows a clear message that NGO organisation accounts do not have a personal learning passport
 
 #### Scenario: Unsigned-in person requests a passport QR
 
@@ -90,31 +96,31 @@ The system SHALL show each signed-in user a personal QR code in their passport f
 
 ### Requirement: Stamp awarding by steward scan
 
-The system SHALL award a mission stamp only when a steward scans a user's personal QR code and confirms completion of a published mission.
+The system SHALL award a mission stamp only when a steward verifies a user's passport QR token and confirms completion of an admin-approved mission. The steward flow SHALL let the steward scan a QR code with a camera or enter the passport token manually, then select an approved mission to award.
 
 #### Scenario: Steward verifies a completed mission
 
-- **GIVEN** a `steward` and a signed-in user who completed a published mission
-- **WHEN** the steward scans the user's QR code and confirms that mission
-- **THEN** the system adds the mission's stamp to the user's passport with the earn date
+- **GIVEN** a `steward` and a signed-in user account that completed an admin-approved mission
+- **WHEN** the steward scans or enters the user's passport token and confirms that mission
+- **THEN** the system adds that mission's stamp to the user's passport with the earn date and the awarding steward
 
 #### Scenario: Steward scans for an unpublished mission
 
 - **GIVEN** a mission that is pending or rejected
 - **WHEN** a steward attempts to award its stamp
-- **THEN** the system rejects the award
+- **THEN** the system rejects the award and records no stamp
 
 #### Scenario: Non-steward attempts to award a stamp
 
 - **GIVEN** a signed-in account without the `steward` role
-- **WHEN** it attempts to award a mission stamp by scanning a QR code
+- **WHEN** it attempts to award a mission stamp
 - **THEN** the system rejects the attempt and awards no stamp
 
 #### Scenario: Invalid QR code
 
-- **GIVEN** a QR code that does not belong to a user account
-- **WHEN** a steward scans it
-- **THEN** the system rejects the scan and awards no stamp
+- **GIVEN** a QR code or passport token that does not belong to a user account
+- **WHEN** a steward submits it for verification
+- **THEN** the system shows a clear error and awards no stamp
 
 ### Requirement: One stamp per mission per user
 
@@ -128,16 +134,16 @@ The system SHALL award each mission's stamp at most once per user.
 
 ### Requirement: Passport progress view
 
-The system SHALL show each signed-in user's collected and uncollected stamps with the date each stamp was earned.
+The system SHALL show each signed-in `user` or `steward` account their collected and uncollected mission stamps, with the earn date for each collected stamp.
 
 #### Scenario: New user passport
 
-- **GIVEN** a signed-in user with no earned stamps
+- **GIVEN** a signed-in `user` or `steward` with no earned stamps
 - **WHEN** they open their passport
-- **THEN** the system shows uncollected stamps and a zero progress count
+- **THEN** the system shows uncollected stamps and a progress count of zero
 
 #### Scenario: Returning user passport
 
-- **GIVEN** a user who has earned at least one stamp
+- **GIVEN** a signed-in `user` or `steward` who has earned at least one stamp
 - **WHEN** they open their passport
-- **THEN** the system shows each earned stamp with its earn date and the current progress count
+- **THEN** the system shows each earned stamp with its earn date and the current progress count out of the total approved missions
