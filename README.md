@@ -61,6 +61,8 @@ The current migrations are applied in this order:
    states, user QR tokens, and updated access policies.
 4. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
    signed-in account withdraw its own donation drive participation.
+5. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
+   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
