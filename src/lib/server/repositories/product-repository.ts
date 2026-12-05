@@ -1,7 +1,7 @@
-/** Server-side product reads backed by the authenticated Supabase client. */
+/** Server-side product reads and writes backed by the authenticated Supabase client. */
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { isProductUuid, ProductValidationError } from '#lib/domain/product-validation.js';
+import { isProductUuid, ProductValidationError, type ProductInput } from '#lib/domain/product-validation.js';
 import { isAdmin, isSteward, type PermissionProfile } from '#lib/domain/permissions.js';
 
 /** Product information returned by marketplace and steward catalogue reads. */
@@ -211,5 +211,172 @@ export function requireProductManagementScope(
 
 	if (!isSteward(profile) || profile.communityId !== communityId) {
 		throw new ProductRepositoryError('You cannot manage products for this community.');
+	}
+}
+
+/**
+ * Inserts a new product for the steward's linked community.
+ *
+ * New products always start as pending admin approval; the status is set
+ * server-side and never taken from form input. Row Level Security and the
+ * moderation trigger provide the database boundary.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param input - Validated product values including the trusted community ID.
+ * @returns The created product's ID.
+ * @throws ProductRepositoryError when the insert is rejected.
+ */
+export async function createProduct(
+	supabase: SupabaseClient,
+	input: ProductInput & { communityId: string }
+): Promise<string> {
+	const { data, error } = await supabase
+		.from('products')
+		.insert({
+			community_id: input.communityId,
+			name: input.name,
+			description: input.description,
+			community_story: input.communityStory,
+			category: input.category,
+			price_label: input.priceLabel,
+			image_path: input.imagePath,
+			approval_status: 'pending'
+		})
+		.select('id')
+		.single();
+
+	if (error || !data) {
+		throw new ProductRepositoryError('Unable to save this product. Please try again.');
+	}
+
+	const createdId = (data as { id: unknown }).id;
+
+	if (typeof createdId !== 'string') {
+		throw new ProductRepositoryError('The saved product returned an unexpected result.');
+	}
+
+	return createdId;
+}
+
+/**
+ * Loads a single product by ID without filtering by approval status, for
+ * steward management of their own community's products.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param productId - Product ID from the route.
+ * @returns The product, or null when it does not exist.
+ * @throws ProductValidationError for a malformed ID and ProductRepositoryError on query failure.
+ */
+export async function getProductById(
+	supabase: SupabaseClient,
+	productId: string
+): Promise<Product | null> {
+	if (!isProductUuid(productId)) {
+		throw new ProductValidationError('The product ID is invalid.', 'productId');
+	}
+
+	const { data, error } = await supabase
+		.from('products')
+		.select(PRODUCT_COLUMNS)
+		.eq('id', productId)
+		.maybeSingle();
+
+	if (error) {
+		throw new ProductRepositoryError('Unable to load this product.');
+	}
+
+	return data ? toProduct(parseProductRow(data)) : null;
+}
+
+/**
+ * Saves a steward's edit to their community's product.
+ *
+ * For an approved product, the changed values are stored as pending columns
+ * for admin review and the approved values stay public. For a pending or
+ * rejected product, the values update in place while it remains unpublished.
+ * The database trigger enforces these transitions.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param productId - ID of the product being edited.
+ * @param profile - Trusted profile loaded from the authenticated session.
+ * @param input - Validated product values including the trusted community ID.
+ * @throws ProductRepositoryError when the product is missing, belongs to
+ * another community, or the update is rejected.
+ */
+export async function updateProduct(
+	supabase: SupabaseClient,
+	productId: string,
+	profile: PermissionProfile,
+	input: ProductInput & { communityId: string }
+): Promise<void> {
+	requireProductManagementScope(profile, input.communityId);
+
+	const existingProduct = await getProductById(supabase, productId);
+
+	if (!existingProduct) {
+		throw new ProductRepositoryError('This product no longer exists.');
+	}
+
+	requireProductManagementScope(profile, existingProduct.communityId);
+
+	const values = {
+		name: input.name,
+		description: input.description,
+		community_story: input.communityStory,
+		category: input.category,
+		price_label: input.priceLabel,
+		image_path: input.imagePath
+	};
+
+	let update: Record<string, unknown>;
+
+	if (existingProduct.approvalStatus === 'approved') {
+		update = {
+			...values,
+			pending_name: input.name,
+			pending_description: input.description,
+			pending_community_story: input.communityStory,
+			pending_category: input.category,
+			pending_price_label: input.priceLabel,
+			pending_image_path: input.imagePath,
+			pending_edit_status: 'pending'
+		};
+	} else {
+		update = { ...values, approval_status: 'pending' };
+	}
+
+	const { error } = await supabase.from('products').update(update).eq('id', productId);
+
+	if (error) {
+		throw new ProductRepositoryError('Unable to save this edit. Please try again.');
+	}
+}
+
+/**
+ * Deletes a product belonging to the authenticated steward's community.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param productId - ID of the product being deleted.
+ * @param profile - Trusted profile loaded from the authenticated session.
+ * @throws ProductRepositoryError when the product is missing, belongs to
+ * another community, or the delete is rejected.
+ */
+export async function deleteProduct(
+	supabase: SupabaseClient,
+	productId: string,
+	profile: PermissionProfile
+): Promise<void> {
+	const existingProduct = await getProductById(supabase, productId);
+
+	if (!existingProduct) {
+		throw new ProductRepositoryError('This product no longer exists.');
+	}
+
+	requireProductManagementScope(profile, existingProduct.communityId);
+
+	const { error } = await supabase.from('products').delete().eq('id', productId);
+
+	if (error) {
+		throw new ProductRepositoryError('Unable to delete this product. Please try again.');
 	}
 }
