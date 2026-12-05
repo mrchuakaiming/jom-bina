@@ -15,10 +15,12 @@
 --             steward.temuan@jom-bina.test
 --             steward.jakun@jom-bina.test
 --
--- These accounts and records are illustrative fixtures, not real community
--- contacts, product offers, donation campaigns, or confirmed event notices.
--- Confirm cultural descriptions, dates, permissions, and visit arrangements
--- with the relevant community representatives before publishing them publicly.
+-- These accounts and records are sample data, not real community contacts,
+-- offers, donation campaigns, or confirmed event notices. Product listings
+-- describe traditional craft types for the demo and do not identify real
+-- makers or offer items for sale; confirm cultural descriptions, dates,
+-- permissions, and visit arrangements with the relevant community
+-- representatives before publishing them publicly.
 -- `image_path` stays NULL until community-approved images are supplied; page
 -- implementations should show a neutral placeholder instead of stock imagery.
 -- Supabase provides pgcrypto in the `extensions` schema for password hashing.
@@ -367,44 +369,44 @@ VALUES
   (
     '40000000-0000-4000-8000-000000000001',
     '10000000-0000-4000-8000-000000000001',
-    'Mah Meri Wood-carving (demo listing)',
-    'An illustrative catalogue entry inspired by the wood-carving and mask displays documented at the Mah Meri Cultural Village. No physical item is offered for sale.',
-    'The Mah Meri Cultural Village in Sungai Bumbun shares examples of community craft, including carved figures and masks. This sample listing is not an authenticated work and does not identify a maker or claim provenance.',
-    'Crafts',
-    'Demo only — not for sale',
+    'Traditional Wooden Mask',
+    'A hand-carved wooden mask inspired by traditional Mah Meri craftsmanship. Each mask features distinctive carvings representing ancestral figures and traditional folklore.',
+    'The Mah Meri community is renowned for its wooden mask carving. These masks are closely connected to ancestral beliefs, traditional ceremonies and stories passed down through generations.',
+    'Traditional Art',
+    'RM180',
     NULL,
     'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000002',
     '10000000-0000-4000-8000-000000000002',
-    'Semai Handcrafted Item (demo listing)',
-    'A placeholder product entry for a future community-approved craft listing. Materials, maker details, and availability must be supplied by the community.',
-    'This record demonstrates how a community story can appear beside a product. It is not a statement about a particular Semai maker or a real product currently available.',
-    'Crafts',
-    'Demo only — not for sale',
+    'Handwoven Traditional Mat',
+    'A traditionally woven mat made using natural plant fibres. Its woven patterns and textures make it suitable for household use or cultural decoration.',
+    'The Semai community has a close relationship with the surrounding forest. Traditional weaving uses natural materials such as bamboo, rattan and nipah, reflecting generations of knowledge about forest resources and craftsmanship.',
+    'Home Decor',
+    'RM65',
     NULL,
     'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000003',
     '10000000-0000-4000-8000-000000000003',
-    'Temuan Community Craft (demo listing)',
-    'A placeholder product entry for a future community-approved item. The finished listing should include a community-approved image, maker attribution, materials, and availability.',
-    'This sample story is intentionally generic. Replace it with text reviewed and supplied by the Temuan maker or community representative before presenting it as a real product.',
-    'Crafts',
-    'Demo only — not for sale',
+    'Traditional Woven Betel Box',
+    'A decorative woven container made using processed and dyed pandanus fibres. It features intricate geometric weaving patterns and can be used for storing small personal belongings.',
+    'Temuan artisans preserve traditional weaving techniques, including the intricate anyam gila technique. This specialised weaving knowledge reflects the community’s craftsmanship and relationship with natural materials.',
+    'Handicrafts',
+    'RM55',
     NULL,
     'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000004',
     '10000000-0000-4000-8000-000000000004',
-    'Jakun Community Craft (demo listing)',
-    'A placeholder product entry for a future community-approved item. No physical product, order, or payment is associated with this record.',
-    'This sample story shows the marketplace layout only. Add maker-approved details and provenance before treating any item as a genuine community product.',
-    'Crafts',
-    'Demo only — not for sale',
+    'Traditional Mengkuang Basket',
+    'A handmade woven basket crafted from natural mengkuang leaves. Suitable for storing household items, carrying belongings or as a decorative piece.',
+    'Weaving is a traditional craft passed down through generations in the Jakun community. Artisans use knowledge of natural materials and weaving techniques to create practical products while preserving their cultural heritage.',
+    'Handicrafts',
+    'RM45',
     NULL,
     'approved'
   )
