@@ -24,7 +24,7 @@ const seededProducts = [
 	},
 	{
 		id: '40000000-0000-4000-8000-000000000002',
-		name: 'Handwoven Traditional Mat',
+		name: 'Handwoven Pandanus Mat',
 		priceLabel: 'Demo only — not for sale',
 		category: 'Home Decor',
 		communityName: 'Semai',
@@ -75,7 +75,7 @@ describe('Marketplace page', () => {
 
 		await user.selectOptions(screen.getByLabelText('Category'), 'Home Decor');
 
-		expect(screen.getByText('Handwoven Traditional Mat')).toBeTruthy();
+		expect(screen.getByText('Handwoven Pandanus Mat')).toBeTruthy();
 		expect(screen.queryByText('Traditional Wooden Mask')).toBeNull();
 	});
 
@@ -86,7 +86,7 @@ describe('Marketplace page', () => {
 		await user.selectOptions(screen.getByLabelText('Community'), 'Mah Meri');
 
 		expect(screen.getByText('Traditional Wooden Mask')).toBeTruthy();
-		expect(screen.queryByText('Handwoven Traditional Mat')).toBeNull();
+		expect(screen.queryByText('Handwoven Pandanus Mat')).toBeNull();
 	});
 
 	it('applies category and community filters together', async () => {
@@ -110,6 +110,6 @@ describe('Marketplace page', () => {
 		await user.click(screen.getByRole('button', { name: 'Clear filters' }));
 
 		expect(screen.getByText('Traditional Wooden Mask')).toBeTruthy();
-		expect(screen.getByText('Handwoven Traditional Mat')).toBeTruthy();
+		expect(screen.getByText('Handwoven Pandanus Mat')).toBeTruthy();
 	});
 });
