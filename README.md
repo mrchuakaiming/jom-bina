@@ -59,6 +59,8 @@ The current migrations are applied in this order:
 3. `20261204182842_reconcile_four_role_model.sql` — reconciles the schema for
    the four-role model, adding organisations, applications, verification
    states, user QR tokens, and updated access policies.
+4. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
+   signed-in account withdraw its own donation drive participation.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -206,6 +208,78 @@ Authentication uses Supabase Auth email and password sessions through
 Row Level Security policies in `supabase/migrations/` enforce the same role
 and scope rules at the database boundary; the application checks are an
 additional layer, not a replacement.
+
+## Donation drives workflow
+
+Donation drives let verified NGO organisations publish community-led
+initiatives that signed-in users can join. No money is collected; joining
+records participation only.
+
+### Routes and navigation
+
+| Route | Who sees it | Purpose |
+| --- | --- | --- |
+| `/activities` | All signed-in users | Lists published drives with title, organising NGO, community, date, location, and summary. NGO accounts also see **New donation drive**; admins see **Verify pending donation drives**. |
+| `/activities/[id]` | All signed-in users | Drive details (goal, impact explanation, joining instructions, date/location) plus the **Join** / **Joined — withdraw** control. |
+| `/activities/new` | NGO accounts only | Create form for a drive belonging to the NGO's own organisation. |
+| `/activities/[id]/edit` | NGO accounts only | Edit form for one of the NGO's own drives. |
+| `/activities/verify` | Admin accounts only | Review pending submissions with **Approve** and **Reject** controls. |
+
+### Required donation drive information
+
+A submission needs a community, title, summary, donation goal, impact
+explanation, joining instructions, and either an event date or a location.
+A drive with no date and no location is invalid; an online drive states its
+online participation note in the location field. Validation runs on the
+server before any database write.
+
+### Verification statuses
+
+| Status | Meaning |
+| --- | --- |
+| `pending` | Submitted by an NGO (new or edited) and waiting for admin review. Not publicly visible. |
+| `approved` | Verified by an admin and publicly visible on `/activities`. |
+| `rejected` | Not approved by an admin. Remains invisible to the public. |
+
+### NGO organisation scope
+
+An NGO account's `user_profiles.organisation_id` links it to exactly one
+organisation. Drive creation and editing always attach that organisation ID
+from the server-side profile, never from the form, and Row Level Security
+policies (`activities_ngo_insert`, `activities_ngo_update`,
+`activities_owner_read`) reject writes to another organisation's drives.
+
+### Participation records
+
+Joining inserts one row per user and drive in `activity_joins`; the composite
+primary key makes duplicate joins idempotent. Withdrawing deletes only the
+signed-in user's own row (`activity_joins_owner_delete` policy added by
+migration `20261205103000_activity_join_withdraw.sql`). Participation is only
+possible on `approved` drives, enforced by the `activity_joins_user_insert`
+policy. Records persist across sign-out and sign-in.
+
+### Workflow
+
+1. **NGO creates a drive:** sign in as `demo.ngo@jom-bina.test`, open
+   `/activities`, choose **New donation drive**, complete the form, and
+   **Submit for verification**. The drive enters `pending` and is not public.
+2. **Admin verifies:** sign in as `demo.admin@jom-bina.test`, open
+   `/activities`, choose **Verify pending donation drives**, review each
+   submission, then **Approve** or **Reject** it. Approved drives become
+   public; rejected drives stay unpublished.
+3. **User discovers a drive:** any signed-in account sees approved drives on
+   `/activities` and their details on `/activities/[id]`.
+4. **User joins and withdraws:** on the drive detail page, choose **Join**;
+   the page confirms and shows **Joined — withdraw**. Choosing it again
+   removes the participation record and restores **Join**.
+
+### Database and seed notes
+
+Run `npm run db:reset` to apply all migrations and the demo seed. The seed
+creates four approved demo drives organised by the Jom Bina Demo NGO.
+The relevant demo accounts are listed under [Demo accounts](#demo-accounts)
+(`demo.ngo@jom-bina.test`, `demo.admin@jom-bina.test`, and
+`demo.user@jom-bina.test`).
 
 ## Environment variables
 
