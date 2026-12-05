@@ -1,0 +1,201 @@
+/**
+ * Server-side data access for donation drives (`activities`) and participation
+ * records (`activity_joins`).
+ *
+ * All queries run with the request's cookie-aware Supabase client, so Row Level
+ * Security decides which rows are visible: approved drives are public, pending
+ * or rejected drives are visible only to their NGO or an admin.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+/** A donation drive joined with its NGO organisation and community names. */
+export type DonationDrive = {
+	id: string;
+	title: string;
+	organizer: string;
+	summary: string;
+	goal: string;
+	impactExplanation: string;
+	joiningInstructions: string;
+	eventDate: string | null;
+	location: string | null;
+	status: 'pending' | 'approved' | 'rejected';
+	communityId: string;
+	organisationName: string | null;
+	communityName: string | null;
+};
+
+/** Database row shape returned by the drive queries. */
+type ActivityRow = {
+	id: string;
+	title: string;
+	organizer: string;
+	summary: string;
+	goal: string;
+	impact_explanation: string;
+	joining_instructions: string;
+	event_date: string | null;
+	location: string | null;
+	status: 'pending' | 'approved' | 'rejected';
+	community_id: string;
+	organisations: { name: string }[] | null;
+	communities: { name: string }[] | null;
+};
+
+/** Column list for drive queries, including the NGO and community relations. */
+const DRIVE_COLUMNS = `
+	id, title, organizer, summary, goal, impact_explanation,
+	joining_instructions, event_date, location, status, community_id,
+	organisations ( name ),
+	communities ( name )
+`;
+
+function toDonationDrive(row: ActivityRow): DonationDrive {
+	return {
+		id: row.id,
+		title: row.title,
+		organizer: row.organizer,
+		summary: row.summary,
+		goal: row.goal,
+		impactExplanation: row.impact_explanation,
+		joiningInstructions: row.joining_instructions,
+		eventDate: row.event_date,
+		location: row.location,
+		status: row.status,
+		communityId: row.community_id,
+		organisationName: row.organisations?.[0]?.name ?? null,
+		communityName: row.communities?.[0]?.name ?? null
+	};
+}
+
+/**
+ * Lists donation drives visible to the current request.
+ *
+ * With the anon/authenticated RLS policies this returns approved drives for
+ * regular users, plus the caller's organisation's pending and rejected drives
+ * for NGO accounts and everything for admins.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @returns All visible drives ordered by event date, or null when the query fails.
+ */
+export async function listDonationDrives(supabase: SupabaseClient): Promise<DonationDrive[]> {
+	const { data, error } = await supabase
+		.from('activities')
+		.select(DRIVE_COLUMNS)
+		.order('event_date', { ascending: true, nullsFirst: false })
+		.order('id', { ascending: true });
+
+	if (error || !data) {
+		return [];
+	}
+
+	return data.map((row) => toDonationDrive(row as ActivityRow));
+}
+
+/**
+ * Loads one donation drive by ID, respecting the caller's RLS visibility.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param driveId - The donation drive ID from the route parameter.
+ * @returns The drive, or null when it is missing, not visible, or the query fails.
+ */
+export async function getDonationDrive(
+	supabase: SupabaseClient,
+	driveId: string,
+): Promise<DonationDrive | null> {
+	const { data, error } = await supabase
+		.from('activities')
+		.select(DRIVE_COLUMNS)
+		.eq('id', driveId)
+		.maybeSingle();
+
+	if (error || !data) {
+		return null;
+	}
+
+	return toDonationDrive(data as ActivityRow);
+}
+
+/**
+ * Returns whether the signed-in user has joined the specified donation drive.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param driveId - The donation drive ID.
+ * @param userId - The authenticated user ID.
+ * @returns True when a participation record exists for this user and drive.
+ */
+export async function hasUserJoined(
+	supabase: SupabaseClient,
+	driveId: string,
+	userId: string,
+): Promise<boolean> {
+	const { count, error } = await supabase
+		.from('activity_joins')
+		.select('activity_id', { count: 'exact', head: true })
+		.eq('activity_id', driveId)
+		.eq('user_id', userId);
+
+	return !error && count !== null && count > 0;
+}
+
+/**
+ * Records the signed-in user's participation in a donation drive.
+ *
+ * Duplicate joins are treated as success (idempotent), matching the
+ * `(activity_id, user_id)` primary key.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param driveId - The donation drive ID.
+ * @param userId - The authenticated user ID.
+ * @returns An error message for the user, or null when joined (or already joined).
+ */
+export async function joinDonationDrive(
+	supabase: SupabaseClient,
+	driveId: string,
+	userId: string,
+): Promise<string | null> {
+	const { error } = await supabase
+		.from('activity_joins')
+		.insert({ activity_id: driveId, user_id: userId });
+
+	if (!error) {
+		return null;
+	}
+
+	// A unique-violation retry is a concurrent repeat of an already-successful
+	// join; treat it as success so repeated activations stay idempotent.
+	if (error.code === '23505') {
+		return null;
+	}
+
+	return 'We could not record your participation. Please try again.';
+}
+
+/**
+ * Removes the signed-in user's own participation in a donation drive.
+ *
+ * The delete filter includes the user ID, so a caller can never remove another
+ * account's participation even if the RLS policy were misconfigured.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param driveId - The donation drive ID.
+ * @param userId - The authenticated user ID.
+ * @returns An error message for the user, or null when withdrawn.
+ */
+export async function withdrawFromDonationDrive(
+	supabase: SupabaseClient,
+	driveId: string,
+	userId: string,
+): Promise<string | null> {
+	const { error } = await supabase
+		.from('activity_joins')
+		.delete()
+		.eq('activity_id', driveId)
+		.eq('user_id', userId);
+
+	if (error) {
+		return 'We could not remove your participation. Please try again.';
+	}
+
+	return null;
+}
