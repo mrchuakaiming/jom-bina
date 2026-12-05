@@ -64,7 +64,7 @@ describe('GET /marketplace load', () => {
 				communityId: '10000000-0000-4000-8000-000000000002',
 				communityName: 'Semai',
 				communitySlug: 'semai',
-				name: 'Handwoven Traditional Mat'
+				name: 'Handwoven Pandanus Mat'
 			})
 		];
 		vi.mocked(getApprovedProducts).mockResolvedValue(approvedProducts);
@@ -83,7 +83,7 @@ describe('GET /marketplace load', () => {
 			},
 			{
 				id: '40000000-0000-4000-8000-000000000002',
-				name: 'Handwoven Traditional Mat',
+				name: 'Handwoven Pandanus Mat',
 				priceLabel: 'Demo only — not for sale',
 				category: 'Traditional Art',
 				communityName: 'Semai',
