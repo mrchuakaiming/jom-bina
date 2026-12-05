@@ -2,6 +2,7 @@
  * Server load and actions for the learning passport page.
  */
 import { error, fail } from '@sveltejs/kit';
+import QRCode from 'qrcode';
 
 import {
 	awardStampByQrToken,
@@ -12,6 +13,12 @@ import {
 } from '#lib/server/passport.js';
 import { requireSession } from '#lib/server/protected-action.js';
 import type { Actions, PageServerLoad } from './$types';
+
+/* -------------------------------------------------------------------------- */
+/* Constants                                                                  */
+/* -------------------------------------------------------------------------- */
+
+const DEPLOYED_SITE_URL = 'https://jom-bina-warisan.vercel.app';
 
 /* -------------------------------------------------------------------------- */
 /* Load                                                                       */
@@ -28,18 +35,29 @@ export const load: PageServerLoad = async (event) => {
 	const isAdmin = profile.role === 'admin';
 
 	let passport = null;
+	let passportQrDataUrl: string | null = null;
 	if (!isNgoAccount) {
 		try {
 			passport = await loadPassportData(event.locals.supabase, profile);
 		} catch {
 			throw error(500, 'We could not load your learning passport right now. Please try again.');
 		}
+
+		const awardUrl = new URL('/passport', DEPLOYED_SITE_URL);
+		awardUrl.searchParams.set('awardToken', passport.qrToken);
+		passportQrDataUrl = await QRCode.toDataURL(awardUrl.toString(), {
+			margin: 1,
+			width: 220,
+		});
 	}
 
 	const pendingMissions = isAdmin ? await loadPendingMissions(event.locals.supabase) : [];
+	const awardTokenPrefill = event.url.searchParams.get('awardToken')?.trim() ?? '';
 
 	return {
 		passport,
+		passportQrDataUrl,
+		awardTokenPrefill,
 		isNgoAccount,
 		isSteward,
 		isAdmin,
