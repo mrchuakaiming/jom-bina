@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # Tasks
 
 ## 1. Project setup and Supabase foundation
@@ -15,11 +14,11 @@
 ## 2. Shared UI and identity (identity-and-roles)
 
 - [x] 2.1 Build the responsive app shell with header, navigation, footer, and shared styles; verify a layout component test passes
-- [ ] 2.2 Implement registration and sign-in pages with name/email/password (Supabase Auth), plus sign-out; verify a browser flow registers/signs in and an invalid-credentials error test passes
-- [ ] 2.3 Bootstrap `user_profiles` on first login with the `user` role and load seeded stewards, NGO accounts, and admins with their linked scope; verify unit tests cover all four role cases
-- [ ] 2.4 Add a reusable protected-action gate with return URL for passport, stamp, join, steward, NGO, and admin actions; verify an unsigned-in attempt prompts sign-in and records nothing
-- [ ] 2.5 Add Vitest coverage for role and scope predicates, including `isSteward`, `canEditCommunity(profile, communityId)`, NGO organisation scope, and admin-only verification checks; verify cross-scope denial cases pass
-- [ ] 2.6 Document the four user journeys and demo credentials in README; verify the documented flows match the implemented UI labels
+- [x] 2.2 Implement registration and sign-in pages with name/email/password (Supabase Auth), plus sign-out; verify a browser flow registers/signs in and an invalid-credentials error test passes
+- [x] 2.3 Bootstrap `user_profiles` on first login with the `user` role and load seeded stewards, NGO accounts, and admins with their linked scope; verify unit tests cover all four role cases
+- [x] 2.4 Add a reusable protected-action gate with return URL for passport, stamp, join, steward, NGO, and admin actions; verify an unsigned-in attempt prompts sign-in and records nothing
+- [x] 2.5 Add Vitest coverage for role and scope predicates, including `isSteward`, `canEditCommunity(profile, communityId)`, NGO organisation scope, and admin-only verification checks; verify cross-scope denial cases pass
+- [x] 2.6 Document the four user journeys and demo credentials in README; verify the documented flows match the implemented UI labels
 
 ## 3. Community directory (community-directory)
 
@@ -79,7 +78,6 @@
 
 - Archive the change after the project's review requirements are satisfied.
 - Verify the archived result.
-=======
 # Tasks
 
 ## 1. Project setup and Supabase foundation
@@ -160,4 +158,3 @@
 
 - Archive the change after the project's review requirements are satisfied.
 - Verify the archived result.
->>>>>>> Stashed changes
