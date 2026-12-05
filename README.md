@@ -177,6 +177,43 @@ Demo account: `demo.user@jom-bina.test`.
    the linked community, so steward actions are scoped to that one community.
 3. Community editing is currently a later OpenSpec task (task 3.5); stewards
    can browse the signed-in app like regular users today.
+4. Open **Manage products** features at `/steward/products` to list, add, edit,
+   and delete products for the linked community only. New products and edits
+   to approved products await admin approval before becoming public.
+
+### Marketplace
+
+The marketplace is **non-transactional**: it is a demonstration catalogue
+only. No checkout exists, no order can be placed, and no payment details are
+ever requested or collected.
+
+Every signed-in user can browse `/marketplace` and `/marketplace/[id]`;
+visitors who are not signed in are redirected to sign in. Product fields are
+name, optional image, price label (display text), category, community,
+description, and community story. Listing and detail pages label the
+marketplace as a demo, and the product page's "Buy this product (demo)"
+control only shows a demonstration notice.
+
+Product categories used by the demo data and the steward form:
+
+- **Crafts** — carvings, weaving, and handmade decorations.
+- **Food** — preserved and traditional food items.
+- **Clothing** — traditional garments and textiles.
+- **Accessories** — beads, jewellery, and small craft items.
+
+Steward workflow:
+
+1. Sign in as a steward and open `/steward/products`.
+2. Choose **Add a product**, fill in the required fields, and submit; the
+   product is stored as *pending* and is not publicly visible.
+3. An admin approves the product in the database verification flow; only
+   approved products appear in the marketplace.
+4. Editing an approved product keeps the approved version public while the
+   edit awaits admin review. Editing a pending or rejected product updates it
+   in place and it stays unpublished until approved.
+5. Deleting a product removes it from the marketplace and its detail page.
+6. All management actions are rejected for products belonging to another
+   community, both in the UI and by Row Level Security at the database.
 
 ### NGO
 
