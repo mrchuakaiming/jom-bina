@@ -157,12 +157,17 @@ describe('updateProduct', () => {
 
 		await updateProduct(supabase as never, PRODUCT_ID, stewardProfileA, validInput);
 
-		expect(vi.mocked(writeBuilder.update)).toHaveBeenCalledWith(
-			expect.objectContaining({
-				pending_edit_status: 'pending',
-				pending_name: validInput.name
-			})
-		);
+		const updateArgument = vi.mocked(writeBuilder.update).mock.calls[0][0] as Record<
+			string,
+			unknown
+		>;
+		expect(updateArgument.pending_edit_status).toBe('pending');
+		expect(updateArgument.pending_name).toBe(validInput.name);
+		// Approved public values must stay unchanged; the trigger rejects any
+		// update touching them.
+		expect(updateArgument.name).toBeUndefined();
+		expect(updateArgument.description).toBeUndefined();
+		expect(updateArgument.category).toBeUndefined();
 	});
 
 	it('updates a pending product in place without a pending-edit record', async () => {
