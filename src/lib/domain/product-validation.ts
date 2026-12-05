@@ -33,7 +33,8 @@ export function isProductUuid(value: string): boolean {
  * Browser-supplied community IDs are ignored; image paths must be inside the
  * steward's community folder in the configured public image bucket.
  *
- * @param value - Untrusted form or request data.
+ * @param value - Untrusted form or request data. A `FormData` instance is read
+ * field by field; a plain object is read by property.
  * @param communityId - Community ID from the authenticated steward profile.
  * @returns Validated product values with the trusted community ID.
  * @throws ProductValidationError when a required value or image path is invalid.
@@ -50,7 +51,24 @@ export function validateProductInput(
 		throw new ProductValidationError('Enter valid product details.', 'name');
 	}
 
-	const input = value as Record<string, unknown>;
+	// FormData fields are not object properties in every runtime, so they must
+	// be read through .get(); plain objects read by property access.
+	const isFormData =
+		typeof FormData !== 'undefined' &&
+		value instanceof FormData &&
+		typeof (value as FormData).get === 'function';
+
+	const input: Record<string, unknown> = isFormData
+		? {
+				name: (value as FormData).get('name'),
+				description: (value as FormData).get('description'),
+				communityStory: (value as FormData).get('communityStory'),
+				category: (value as FormData).get('category'),
+				priceLabel: (value as FormData).get('priceLabel'),
+				imagePath: (value as FormData).get('imagePath')
+			}
+		: (value as Record<string, unknown>);
+
 	const name = readRequiredText(input.name, 'name', 120);
 	const description = readRequiredText(input.description, 'description', 3000);
 	const communityStory = readRequiredText(input.communityStory, 'communityStory', 3000);
