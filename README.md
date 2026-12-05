@@ -59,6 +59,8 @@ The current migrations are applied in this order:
 3. `20261204182842_reconcile_four_role_model.sql` â€” reconciles the schema for
    the four-role model, adding organisations, applications, verification
    states, user QR tokens, and updated access policies.
+4. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe public
+   function so stewards can confirm a passport QR token when awarding a stamp.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -186,6 +188,17 @@ Demo account: `demo.user@jom-bina.test`.
    verification access for steward/NGO applications, missions, and donation
    drives once those flows are implemented (tasks 5.3 and 7.6).
 3. Admins can browse the signed-in app like regular users today.
+
+## Learning passport
+
+The Learning Passport is available at `/passport` for signed-in `user` and`steward` accounts. NGO organisation accounts do not have a personal passport.
+
+- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, community, completion criteria, and stamp label.
+- **Passport QR/token:** the passport page shows the user's personal passport token. A steward can scan or enter this token to verify mission completion.
+- **Stamp awarding:** stewards select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
+- **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
+- **Steward mission creation:** stewards can submit new missions for their linked community. New missions stay pending until an admin approves them.
+- **Admin review:** admins can approve or reject pending missions from the passport page.
 
 ## Authentication setup
 
