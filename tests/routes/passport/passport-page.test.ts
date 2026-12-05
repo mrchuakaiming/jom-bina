@@ -1,7 +1,7 @@
 /**
  * Tests for the learning passport page.
  */
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 
 import PassportPage from '../../../src/routes/passport/+page.svelte';
@@ -11,11 +11,16 @@ import PassportPage from '../../../src/routes/passport/+page.svelte';
 /* -------------------------------------------------------------------------- */
 
 describe('Passport page', () => {
-	it('renders approved missions with criteria and stamp state', () => {
+	it('renders approved missions and shows the personal QR code when requested', async () => {
 		render(PassportPage, {
 			props: {
 				data: {
 					isNgoAccount: false,
+					isSteward: false,
+					isAdmin: false,
+					awardTokenPrefill: '',
+					pendingMissions: [],
+					passportQrDataUrl: 'data:image/png;base64,qr-code',
 					passport: {
 						qrToken: 'qr-token-123',
 						earnedCount: 1,
@@ -53,7 +58,14 @@ describe('Passport page', () => {
 		expect(screen.getByText('Community Explorer')).toBeTruthy();
 		expect(screen.getByText('Stamp earned')).toBeTruthy();
 		expect(screen.getByText('Not earned yet')).toBeTruthy();
-		expect(screen.getByText('1')).toBeTruthy();
+		expect(screen.queryByText('qr-token-123')).toBeNull();
+
+		const qrButton = screen.getByRole('button', { name: 'Show my QR code' });
+		await fireEvent.click(qrButton);
+
+		expect(
+			screen.getByRole('img', { name: 'Personal passport QR code for awarding your mission stamp' }),
+		).toBeTruthy();
 	});
 
 	it('shows a clear message for NGO accounts', () => {
@@ -61,6 +73,11 @@ describe('Passport page', () => {
 			props: {
 				data: {
 					isNgoAccount: true,
+					isSteward: false,
+					isAdmin: false,
+					awardTokenPrefill: '',
+					pendingMissions: [],
+					passportQrDataUrl: null,
 					passport: null,
 				},
 			},
