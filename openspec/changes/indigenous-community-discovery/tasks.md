@@ -138,12 +138,12 @@
 
 ## 7. Donation drives (donation-drives)
 
-- [ ] 7.1 Implement `/activities` with title, organising NGO, community, date/location, and summary, plus an empty state; verify seeded published donation drives render with those fields
-- [ ] 7.2 Implement `/activities/[id]` with goal, impact explanation, joining instructions, and an online fallback; verify component tests cover physical and online drives
-- [ ] 7.3 Implement join and withdraw actions that record or remove a signed-in user's participation and update the UI to "Joined" or "Join"; verify browser flows and persistence after sign-out/sign-in
-- [ ] 7.4 Enforce no duplicate joins or cross-user participation changes and apply the protected-action gate for unsigned-in users; verify join, withdraw, duplicate, and denied cross-user scenarios in Vitest
-- [ ] 7.5 Implement server-side donation drive validation and NGO create/edit scoped to their own organisation with pending admin verification; verify required-field validation, own submission, cross-organisation rejection, and non-NGO rejection
-- [ ] 7.6 Implement admin donation drive verification and document the join/verification flow in README; verify approve/reject behavior, non-admin rejection, and docs match the demo flow
+- [x] 7.1 Implement `/activities` with title, organising NGO, community, date/location, and summary, plus an empty state; verify seeded published donation drives render with those fields
+- [x] 7.2 Implement `/activities/[id]` with goal, impact explanation, joining instructions, and an online fallback; verify component tests cover physical and online drives
+- [x] 7.3 Implement join and withdraw actions that record or remove a signed-in user's participation and update the UI to "Joined" or "Join"; verify browser flows and persistence after sign-out/sign-in
+- [x] 7.4 Enforce no duplicate joins or cross-user participation changes and apply the protected-action gate for unsigned-in users; verify join, withdraw, duplicate, and denied cross-user scenarios in Vitest
+- [x] 7.5 Implement server-side donation drive validation and NGO create/edit scoped to their own organisation with pending admin verification; verify required-field validation, own submission, cross-organisation rejection, and non-NGO rejection
+- [x] 7.6 Implement admin donation drive verification and document the join/verification flow in README; verify approve/reject behavior, non-admin rejection, and docs match the demo flow
 
 ## 8. Integration and demo readiness
 
