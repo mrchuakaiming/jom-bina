@@ -66,6 +66,10 @@
 	</form>
 
 	<p class="auth-page__alt">
+		<a href="/auth/forgot-password">Forgot password?</a>
+	</p>
+
+	<p class="auth-page__alt">
 		Do not have an account? <a href="/auth/register">Register</a>
 	</p>
 </section>

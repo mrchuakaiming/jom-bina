@@ -35,7 +35,8 @@
 		{ href: '/calendar', label: 'Calendar' },
 		{ href: '/passport', label: 'Passport' },
 		{ href: '/marketplace', label: 'Marketplace' },
-		{ href: '/activities', label: 'Donation Drives' }
+		{ href: '/activities', label: 'Donation Drives' },
+		{ href: '/settings', label: 'Settings' }
 	];
 
 	// Steward management lives outside the public navigation and is shown only
