@@ -17,17 +17,18 @@
 	interface Props {
 		children: Snippet;
 		isSignedIn?: boolean;
+		isSteward?: boolean;
 	}
 
 	/* -------------------------------------------------------------------------- */
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
 
-	let { children, isSignedIn = false }: Props = $props();
+	let { children, isSignedIn = false, isSteward = false }: Props = $props();
 
 	/* -------------------------------------------------------------------------- */
 	/* UI data                                                                    */
-	/* -------------------------------------------------------------------------- */
+	/* ------------------------------------------------------------------------ */
 
 	const navLinks: NavLink[] = [
 		{ href: '/communities', label: 'Communities' },
@@ -37,6 +38,10 @@
 		{ href: '/activities', label: 'Donation Drives' },
 		{ href: '/settings', label: 'Settings' }
 	];
+
+	// Steward management lives outside the public navigation and is shown only
+	// to profiles carrying the steward role from the trusted server session.
+	const stewardNavLinks: NavLink[] = [{ href: '/steward/products', label: 'Manage products' }];
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -56,6 +61,13 @@
 								<a class="site-nav__link" href={navLink.href}>{navLink.label}</a>
 							</li>
 						{/each}
+						{#if isSteward}
+							{#each stewardNavLinks as stewardNavLink (stewardNavLink.href)}
+								<li>
+									<a class="site-nav__link" href={stewardNavLink.href}>{stewardNavLink.label}</a>
+								</li>
+							{/each}
+						{/if}
 						<li>
 							<form method="POST" action="/auth/sign-out">
 								<button class="site-nav__button" type="submit">Sign out</button>

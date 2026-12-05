@@ -207,6 +207,11 @@ WITH demo_accounts (
     raw_user_meta_data,
     created_at,
     updated_at,
+    confirmation_token,
+    recovery_token,
+    email_change,
+    email_change_token_current,
+    email_change_token_new,
     is_sso_user,
     is_anonymous
   )
@@ -222,6 +227,13 @@ WITH demo_accounts (
     jsonb_build_object('display_name', demo_accounts.display_name),
     now(),
     now(),
+    -- Supabase Auth's Go client scans these token columns as non-null strings
+    -- for confirmed accounts; empty strings keep seeded sign-in working.
+    ''::character varying,
+    ''::character varying,
+    ''::character varying,
+    ''::character varying,
+    ''::character varying,
     false,
     false
   FROM demo_accounts
@@ -231,6 +243,11 @@ WITH demo_accounts (
     email_confirmed_at = EXCLUDED.email_confirmed_at,
     raw_app_meta_data = EXCLUDED.raw_app_meta_data,
     raw_user_meta_data = EXCLUDED.raw_user_meta_data,
+    confirmation_token = EXCLUDED.confirmation_token,
+    recovery_token = EXCLUDED.recovery_token,
+    email_change = EXCLUDED.email_change,
+    email_change_token_current = EXCLUDED.email_change_token_current,
+    email_change_token_new = EXCLUDED.email_change_token_new,
     updated_at = EXCLUDED.updated_at
   RETURNING id, email
 )
@@ -343,7 +360,8 @@ INSERT INTO public.products (
   community_story,
   category,
   price_label,
-  image_path
+  image_path,
+  approval_status
 )
 VALUES
   (
@@ -354,7 +372,8 @@ VALUES
     'The Mah Meri Cultural Village in Sungai Bumbun shares examples of community craft, including carved figures and masks. This sample listing is not an authenticated work and does not identify a maker or claim provenance.',
     'Crafts',
     'Demo only — not for sale',
-    NULL
+    NULL,
+    'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000002',
@@ -364,7 +383,8 @@ VALUES
     'This record demonstrates how a community story can appear beside a product. It is not a statement about a particular Semai maker or a real product currently available.',
     'Crafts',
     'Demo only — not for sale',
-    NULL
+    NULL,
+    'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000003',
@@ -374,7 +394,8 @@ VALUES
     'This sample story is intentionally generic. Replace it with text reviewed and supplied by the Temuan maker or community representative before presenting it as a real product.',
     'Crafts',
     'Demo only — not for sale',
-    NULL
+    NULL,
+    'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000004',
@@ -384,7 +405,8 @@ VALUES
     'This sample story shows the marketplace layout only. Add maker-approved details and provenance before treating any item as a genuine community product.',
     'Crafts',
     'Demo only — not for sale',
-    NULL
+    NULL,
+    'approved'
   )
 ON CONFLICT (id) DO UPDATE SET
   community_id = EXCLUDED.community_id,
@@ -393,7 +415,8 @@ ON CONFLICT (id) DO UPDATE SET
   community_story = EXCLUDED.community_story,
   category = EXCLUDED.category,
   price_label = EXCLUDED.price_label,
-  image_path = EXCLUDED.image_path;
+  image_path = EXCLUDED.image_path,
+  approval_status = EXCLUDED.approval_status;
 
 INSERT INTO public.activities (
   id,
