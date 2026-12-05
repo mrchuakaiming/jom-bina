@@ -23,7 +23,7 @@ const productWithImage = {
 
 const productWithoutImage = {
 	id: '40000000-0000-4000-8000-000000000002',
-	name: 'Handwoven Traditional Mat',
+	name: 'Handwoven Pandanus Mat',
 	priceLabel: 'Demo only — not for sale',
 	category: 'Traditional Art',
 	communityName: 'Semai',
@@ -56,11 +56,11 @@ describe('ProductCard', () => {
 
 		expect(
 			screen.getByRole('img', {
-				name: 'No image available for Handwoven Traditional Mat'
+				name: 'No image available for Handwoven Pandanus Mat'
 			})
 		).toBeTruthy();
 		expect(
-			screen.queryByRole('img', { name: 'Handwoven Traditional Mat' })
+			screen.queryByRole('img', { name: 'Handwoven Pandanus Mat' })
 		).toBeNull();
 	});
 });
