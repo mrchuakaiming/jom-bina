@@ -374,7 +374,7 @@ VALUES
     'The Mah Meri are an Orang Asli group associated with Carey Island, and their carvings, known as moyang, represent ancestral spirits. Carved masks are worn by dancers in the Main Jo-oh dance at the annual Hari Moyang festival on Pulau Carey. Each mask carries stories passed down through the community.',
     'Traditional Art',
     'RM180',
-    NULL,
+    '10000000-0000-4000-8000-000000000001/mah-meri-mask.png',
     'approved'
   ),
   (
@@ -385,7 +385,7 @@ VALUES
     'The Semai live mainly in Pahang and Perak, in uplands on both sides of the Main Range. Mat plaiting is usually done by women, and the rarest lattice-style mats (kerawang) are made by only a few weavers from the Jah Het and Semai. The Semai have deep knowledge of forest plants, including the rattan they use for basketry and other items.',
     'Home Decor',
     'RM65',
-    NULL,
+    '10000000-0000-4000-8000-000000000002/semai-mat.png',
     'approved'
   ),
   (
@@ -407,7 +407,7 @@ VALUES
     'The Jakun are an Orang Asli people living mainly in Johor and Pahang. Pandanus weaving is a traditional craft in Jakun communities. Pandanus weaving is generally a supplementary source of income there, alongside other livelihoods. Buying a basket supports artisans who keep these skills alive.',
     'Handicrafts',
     'RM45',
-    NULL,
+    '10000000-0000-4000-8000-000000000004/jakun-basket.png',
     'approved'
   )
 ON CONFLICT (id) DO UPDATE SET
