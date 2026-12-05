@@ -201,6 +201,8 @@ Product categories used by the demo data and the steward form:
 - **Handicrafts** — woven baskets, betel boxes, and other handmade items.
 - **Traditional Art** — carvings and masks tied to cultural traditions.
 - **Home Decor** — mats and household items with traditional weaving.
+- **Clothing** — traditional garments and textiles.
+- **Accessories** — beads, jewellery, and small craft items.
 - **Food** — preserved and traditional food items.
 
 Steward workflow:
