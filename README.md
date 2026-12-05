@@ -59,6 +59,12 @@ The current migrations are applied in this order:
 3. `20261204182842_reconcile_four_role_model.sql` — reconciles the schema for
    the four-role model, adding organisations, applications, verification
    states, user QR tokens, and updated access policies.
+4. `20261205120000_add_product_moderation.sql` — adds marketplace product
+   moderation: steward submissions start as pending, and only admin-approved
+   products are publicly listed.
+5. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
+   catalogue products without a signed-in steward session, because seed runs
+   happen outside the app.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
