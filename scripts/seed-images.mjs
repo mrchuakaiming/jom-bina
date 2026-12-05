@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+/**
+ * Uploads the demo product images into the public-images Storage bucket.
+ *
+ * Runs as part of the local seed flow (after migrations and seed.sql). It uses
+ * the local service key, which is reserved for seed/admin scripts and never
+ * used by the running application. Object paths start with the owning
+ * community UUID, matching the Storage policies and product image_path values.
+ */
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const SUPABASE_URL = 'http://127.0.0.1:54321';
+const SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
+const BUCKET = 'public-images';
+
+/** Community UUID to product image mapping. The UUID must match the seed. */
+const IMAGES = [
+  {
+    communityId: '10000000-0000-4000-8000-000000000001',
+    fileName: 'mah_meri_demo_image.png',
+    objectName: 'mah-meri-mask.png'
+  },
+  {
+    communityId: '10000000-0000-4000-8000-000000000002',
+    fileName: 'semai_demo_image.png',
+    objectName: 'semai-mat.png'
+  },
+  {
+    communityId: '10000000-0000-4000-8000-000000000004',
+    fileName: 'jakun_demo_image.png',
+    objectName: 'jakun-basket.png'
+  }
+];
+
+const uploadUrl = (communityId, objectName) =>
+  `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${communityId}/${objectName}`;
+
+async function main() {
+  for (const image of IMAGES) {
+    const filePath = resolve('supabase/seed-assets', image.fileName);
+    const fileBuffer = await readFile(filePath);
+
+    // Re-running replaces the previous object, so the script is idempotent.
+    const response = await fetch(uploadUrl(image.communityId, image.objectName), {
+      method: 'POST',
+      headers: {
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`,
+        'Content-Type': 'image/png',
+        'x-upsert': 'true'
+      },
+      body: fileBuffer
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to upload ${image.fileName}: ${response.status} ${await response.text()}`);
+    }
+
+    console.log(`Uploaded ${image.fileName} -> ${BUCKET}/${image.communityId}/${image.objectName}`);
+  }
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

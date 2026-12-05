@@ -15,9 +15,9 @@ afterEach(cleanup);
 
 const product = {
 	id: '40000000-0000-4000-8000-000000000001',
-	name: 'Mah Meri Wood-carving (demo listing)',
+	name: 'Traditional Wooden Mask',
 	priceLabel: 'Demo only — not for sale',
-	category: 'Crafts',
+	category: 'Traditional Art',
 	communityName: 'Mah Meri',
 	description: 'An illustrative catalogue entry inspired by community craft displays.',
 	communityStory: 'The Mah Meri Cultural Village shares examples of community craft.',
@@ -80,7 +80,7 @@ describe('Product detail page', () => {
 
 		expect(
 			screen.getByRole('img', {
-				name: 'No image available for Mah Meri Wood-carving (demo listing)'
+				name: 'No image available for Traditional Wooden Mask'
 			})
 		).toBeTruthy();
 	});
