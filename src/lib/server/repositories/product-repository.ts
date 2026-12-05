@@ -319,31 +319,29 @@ export async function updateProduct(
 
 	requireProductManagementScope(profile, existingProduct.communityId);
 
-	const values = {
-		name: input.name,
-		description: input.description,
-		community_story: input.communityStory,
-		category: input.category,
-		price_label: input.priceLabel,
-		image_path: input.imagePath
-	};
-
-	let update: Record<string, unknown>;
-
-	if (existingProduct.approvalStatus === 'approved') {
-		update = {
-			...values,
-			pending_name: input.name,
-			pending_description: input.description,
-			pending_community_story: input.communityStory,
-			pending_category: input.category,
-			pending_price_label: input.priceLabel,
-			pending_image_path: input.imagePath,
-			pending_edit_status: 'pending'
-		};
-	} else {
-		update = { ...values, approval_status: 'pending' };
-	}
+	// For an approved product the public columns must stay unchanged; the
+	// edited values go to the pending columns for admin review. The database
+	// trigger rejects any change to approved public values.
+	const update: Record<string, unknown> =
+		existingProduct.approvalStatus === 'approved'
+			? {
+					pending_name: input.name,
+					pending_description: input.description,
+					pending_community_story: input.communityStory,
+					pending_category: input.category,
+					pending_price_label: input.priceLabel,
+					pending_image_path: input.imagePath,
+					pending_edit_status: 'pending'
+				}
+			: {
+					name: input.name,
+					description: input.description,
+					community_story: input.communityStory,
+					category: input.category,
+					price_label: input.priceLabel,
+					image_path: input.imagePath,
+					approval_status: 'pending'
+				};
 
 	const { error } = await supabase.from('products').update(update).eq('id', productId);
 
