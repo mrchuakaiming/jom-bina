@@ -11,6 +11,7 @@ import {
 	requireProductManagementScope,
 	updateProduct
 } from '#lib/server/repositories/product-repository.js';
+import { ProductImageValidationError, uploadProductImage } from '#lib/server/product-image.js';
 import { requireSession } from '#lib/server/protected-action.js';
 import { isSteward } from '#lib/domain/permissions.js';
 
@@ -110,8 +111,39 @@ export const actions: Actions = {
 			throw validationError;
 		}
 
+		// A newly uploaded file replaces the stored image; otherwise the hidden
+		// imagePath field keeps the current image unchanged.
+		const uploadedFile = formData.get('image');
+		let imagePath = input.imagePath;
+
+		if (uploadedFile instanceof File && uploadedFile.size > 0) {
+			try {
+				imagePath = await uploadProductImage(
+					event.locals.supabase,
+					uploadedFile,
+					profile.communityId
+				);
+			} catch (uploadError) {
+				if (
+					uploadError instanceof ProductImageValidationError ||
+					uploadError instanceof Error
+				) {
+					return fail(400, {
+						message: uploadError.message,
+						errors: [],
+						values: readFormValues(formData)
+					});
+				}
+
+				throw uploadError;
+			}
+		}
+
 		try {
-			await updateProduct(event.locals.supabase, productIdValue, profile, input);
+			await updateProduct(event.locals.supabase, productIdValue, profile, {
+				...input,
+				imagePath
+			});
 		} catch (updateError) {
 			if (updateError instanceof ProductRepositoryError) {
 				const status = updateError.message.includes('cannot manage') ? 403 : 400;
