@@ -11,6 +11,19 @@ function formatMonthKey(date: Date): string {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function getCurrentMonthKey(date: Date): string {
+	// Use Malaysia time so server-side rendering agrees with the calendar's audience.
+	const parts = new Intl.DateTimeFormat('en-MY', {
+		timeZone: 'Asia/Kuala_Lumpur',
+		year: 'numeric',
+		month: '2-digit'
+	}).formatToParts(date);
+	const year = parts.find((part) => part.type === 'year')?.value;
+	const month = parts.find((part) => part.type === 'month')?.value;
+
+	return year && month ? `${year}-${month}` : formatMonthKey(date);
+}
+
 function formatDateKey(date: Date): string {
 	return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
 }
@@ -63,7 +76,7 @@ export function createFestivalCalendarViewModel(
 ) {
 	const initialMonth = initialState.month && MONTH_PATTERN.test(initialState.month)
 		? initialState.month
-		: formatMonthKey(initialState.now ?? new Date());
+		: getCurrentMonthKey(initialState.now ?? new Date());
 	let selectedMonth = $state(initialMonth);
 	let selectedCommunityId = $state(initialState.communityId ?? '');
 	let selectedView = $state<FestivalCalendarView>(initialState.view ?? 'grid');
