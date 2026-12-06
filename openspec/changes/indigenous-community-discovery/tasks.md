@@ -41,7 +41,7 @@
 ## 5. Learning passport (learning-passport)
 
 - [x] 5.1 Implement `/passport` with a signed-in server load that lists approved missions and their stamp state; verify the page renders seeded missions and their criteria
-- [ ] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
+- [x] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
 - [ ] 5.3 Implement admin mission verification so only approved missions appear in the catalog; verify approve/reject actions and non-admin rejection
 - [ ] 5.4 Implement a personal user passport QR code and steward QR scan flow that awards a mission stamp for a published mission; verify valid scan awards a stamp and invalid/unpublished cases are rejected
 - [ ] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
@@ -121,7 +121,7 @@
 ## 5. Learning passport (learning-passport)
 
 - [x] 5.1 Implement `/passport` with a signed-in server load that lists approved missions and their stamp state; verify the page renders seeded missions and their criteria
-- [ ] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
+- [x] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
 - [ ] 5.3 Implement admin mission verification so only approved missions appear in the catalog; verify approve/reject actions and non-admin rejection
 - [ ] 5.4 Implement a personal user passport QR code and steward QR scan flow that awards a mission stamp for a published mission; verify valid scan awards a stamp and invalid/unpublished cases are rejected
 - [ ] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
