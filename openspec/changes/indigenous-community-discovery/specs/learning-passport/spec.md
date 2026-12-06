@@ -8,13 +8,13 @@ Turns exploration into a guided learning experience where users follow verified 
 
 ### Requirement: Published mission catalog
 
-The system SHALL present only admin-verified missions in the learning passport. Each mission shows its title, linked community, completion criteria, and stamp label.
+The system SHALL present only admin-verified missions in the learning passport. Each mission shows its title, mission type, linked community, completion criteria, and stamp label.
 
 #### Scenario: User opens the passport
 
 - **GIVEN** one or more admin-approved missions and a signed-in `user` or `steward` account
 - **WHEN** they open their learning passport
-- **THEN** the system lists the approved missions with their title, community, completion criteria, and stamp label
+- **THEN** the system lists the approved missions with their title, mission type, community, completion criteria, and stamp label
 
 #### Scenario: Pending or rejected mission is hidden
 
@@ -35,8 +35,14 @@ The system SHALL allow a steward to create a mission for their linked community.
 #### Scenario: Steward creates a mission
 
 - **GIVEN** a `steward` linked to Community A
-- **WHEN** they submit a new mission for Community A with a title, description, completion criteria, and stamp label
+- **WHEN** they submit a new mission for Community A with a title, mission type, description, completion criteria, and stamp label
 - **THEN** the system stores the mission as pending for Community A and does not publish it
+
+#### Scenario: Steward creates a mission with an unknown type
+
+- **GIVEN** a `steward` linked to Community A
+- **WHEN** they attempt to create a mission with a mission type that is not in the supported set
+- **THEN** the system rejects the attempt and creates no mission
 
 #### Scenario: Steward creates a mission for another community
 
