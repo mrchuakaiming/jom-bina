@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { createMissionForSteward } from '../../../src/lib/server/passport';
+import { createMissionForSteward, reviewMission } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -109,5 +109,56 @@ describe('createMissionForSteward', () => {
 			ok: false,
 			message: 'We could not create the mission. Please try again.',
 		});
+	});
+});
+
+function createSupabaseUpdateMock(result: { error: unknown }) {
+	const eqStatus = vi.fn().mockResolvedValue(result);
+	const eqId = vi.fn().mockReturnValue({ eq: eqStatus });
+	const update = vi.fn().mockReturnValue({ eq: eqId });
+	const from = vi.fn().mockReturnValue({ update });
+	return { supabase: { from }, from, update, eqId, eqStatus };
+}
+
+describe('reviewMission', () => {
+	const adminProfile: UserProfile = {
+		...STEWARD_PROFILE,
+		id: '40000000-0000-4000-8000-000000000001',
+		role: 'admin',
+		communityId: null,
+	};
+
+	it('approves a pending mission when the admin reviews it', async () => {
+		const { supabase, from, update, eqId, eqStatus } = createSupabaseUpdateMock({ error: null });
+
+		const result = await reviewMission(supabase as never, adminProfile, 'mission-1', 'approved');
+
+		expect(from).toHaveBeenCalledWith('missions');
+		expect(update).toHaveBeenCalledWith(expect.objectContaining({
+			status: 'approved',
+			reviewed_by: adminProfile.id,
+		}));
+		expect(eqId).toHaveBeenCalledWith('id', 'mission-1');
+		expect(eqStatus).toHaveBeenCalledWith('status', 'pending');
+		expect(result).toEqual({ ok: true, message: 'Mission approved.' });
+	});
+
+	it('rejects a pending mission when the admin reviews it', async () => {
+		const { supabase, update } = createSupabaseUpdateMock({ error: null });
+
+		const result = await reviewMission(supabase as never, adminProfile, 'mission-2', 'rejected');
+
+		expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: 'rejected' }));
+		expect(result).toEqual({ ok: true, message: 'Mission rejected.' });
+	});
+
+	it('rejects a non-admin account', async () => {
+		const { supabase, from } = createSupabaseUpdateMock({ error: null });
+		const userProfile: UserProfile = { ...STEWARD_PROFILE, role: 'user', communityId: null };
+
+		const result = await reviewMission(supabase as never, userProfile, 'mission-1', 'approved');
+
+		expect(from).not.toHaveBeenCalled();
+		expect(result).toEqual({ ok: false, message: 'Only admins can review missions.' });
 	});
 });
