@@ -37,6 +37,15 @@
 		</label>
 	</header>
 
+	{#if calendar.hasCommunityFilter}
+		<p class="calendar-page__filter-status" role="status">
+			Filtered to one community.
+			<button type="button" class="calendar-page__clear-filter" onclick={() => calendar.clearCommunityFilter()}>
+				Clear community filter
+			</button>
+		</p>
+	{/if}
+
 	<div class="calendar-page__toolbar">
 		<div class="calendar-page__month-navigation" aria-label="Month navigation">
 			<button type="button" aria-label="Previous month" onclick={() => calendar.previousMonth()}>
@@ -207,6 +216,25 @@
 	.calendar-page__filter select {
 		min-width: 13rem;
 		padding: 0.5rem 0.75rem;
+	}
+
+	.calendar-page__filter-status {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin: -0.75rem 0 1.25rem;
+		color: var(--color-muted);
+	}
+
+	.calendar-page__clear-filter {
+		padding: 0.3rem 0.6rem;
+		border: 1px solid var(--calendar-line);
+		border-radius: 0.35rem;
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
 	}
 
 	.calendar-page__toolbar {
