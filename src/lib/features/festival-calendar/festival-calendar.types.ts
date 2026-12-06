@@ -21,6 +21,10 @@ export type FestivalDetail = {
 	communityName: string;
 	/** Display label for the exact date or seasonal description. */
 	dateOrSeasonLabel: string | null;
+	/** Raw exact date, or null for a seasonal festival. */
+	datedEventDate: string | null;
+	/** Raw seasonal description, or null for a dated festival. */
+	seasonalDescription: string | null;
 	description: string;
 	howItIsCelebrated: string;
 	/** Public image URL, or null when the festival has no image. */
