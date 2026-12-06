@@ -230,8 +230,10 @@ export type PendingFestivalSuggestion = {
 	targetFestivalId: string | null;
 	targetFestivalName: string | null;
 	proposedName: string;
-	proposedDescription: string;
-	proposedHowItIsCelebrated: string;
+	/** Proposed description, or null when an edit suggestion keeps the current value. */
+	proposedDescription: string | null;
+	/** Proposed celebration text, or null when an edit suggestion keeps the current value. */
+	proposedHowItIsCelebrated: string | null;
 	proposedEventDate: string | null;
 	proposedSeason: string | null;
 	note: string | null;
