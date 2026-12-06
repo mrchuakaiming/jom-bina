@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { createMissionForSteward, reviewMission } from '../../../src/lib/server/passport';
+import { awardStampByQrToken, createMissionForSteward, reviewMission } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -112,8 +112,7 @@ describe('createMissionForSteward', () => {
 	});
 });
 
-function createSupabaseUpdateMock(result: { error: unknown }) {
-	const eqStatus = vi.fn().mockResolvedValue(result);
+function createSupabaseUpdateMock(result: { error: unknown }) {	const eqStatus = vi.fn().mockResolvedValue(result);
 	const eqId = vi.fn().mockReturnValue({ eq: eqStatus });
 	const update = vi.fn().mockReturnValue({ eq: eqId });
 	const from = vi.fn().mockReturnValue({ update });
@@ -172,5 +171,88 @@ describe('reviewMission', () => {
 
 		expect(from).not.toHaveBeenCalled();
 		expect(result).toEqual({ ok: false, message: 'Only admins can review missions.' });
+	});
+});
+describe('awardStampByQrToken', () => {
+	function createAwardSupabaseMock(options: {
+		qrResult: { data: unknown; error: unknown };
+		mission?: { data: unknown; error: unknown };
+		insertResult?: { error: unknown };
+	}) {
+		const insert = vi.fn().mockResolvedValue(options.insertResult ?? { error: null });
+		const eqMissionId = vi.fn().mockReturnValue({ maybeSingle: vi.fn().mockResolvedValue(options.mission ?? { data: null, error: { message: 'missing' } }) });
+		const select = vi.fn().mockReturnValue({ eq: eqMissionId });
+		const from = vi.fn((table: string) => (table === 'mission_stamps' ? { insert } : { select }));
+		const rpc = vi.fn().mockResolvedValue(options.qrResult);
+		return { supabase: { rpc, from }, rpc, from, insert, select };
+	}
+
+	it('awards a stamp for a valid QR token and approved mission', async () => {
+		const { supabase, rpc, from, insert } = createAwardSupabaseMock({
+			qrResult: { data: [{ user_id: '20000000-0000-4000-8000-000000000001' }], error: null },
+			mission: { data: { id: 'mission-1', status: 'approved' }, error: null },
+			insertResult: { error: null },
+		});
+
+		const result = await awardStampByQrToken(supabase as never, STEWARD_PROFILE.id, 'qr-token', 'mission-1');
+
+		expect(rpc).toHaveBeenCalledWith('resolve_passport_qr', { target_qr_token: 'qr-token' });
+		expect(from).toHaveBeenCalledWith('mission_stamps');
+		expect(insert).toHaveBeenCalledWith({
+			mission_id: 'mission-1',
+			user_id: '20000000-0000-4000-8000-000000000001',
+			awarded_by: STEWARD_PROFILE.id,
+		});
+		expect(result).toEqual({ ok: true, message: 'Stamp awarded successfully.' });
+	});
+
+	it('rejects an invalid QR token', async () => {
+		const { supabase, insert } = createAwardSupabaseMock({
+			qrResult: { data: [], error: null },
+		});
+
+		const result = await awardStampByQrToken(supabase as never, STEWARD_PROFILE.id, 'bad-token', 'mission-1');
+
+		expect(insert).not.toHaveBeenCalled();
+		expect(result).toEqual({ ok: false, message: 'This QR code is not valid. Please check and try again.' });
+	});
+
+	it('rejects an unpublished (pending) mission', async () => {
+		const { supabase, insert } = createAwardSupabaseMock({
+			qrResult: { data: [{ user_id: '20000000-0000-4000-8000-000000000001' }], error: null },
+			mission: { data: { id: 'mission-1', status: 'pending' }, error: null },
+		});
+
+		const result = await awardStampByQrToken(supabase as never, STEWARD_PROFILE.id, 'qr-token', 'mission-1');
+
+		expect(insert).not.toHaveBeenCalled();
+		expect(result).toEqual({
+			ok: false,
+			message: 'This mission is not approved yet, so no stamp can be awarded.',
+		});
+	});
+
+	it('reports an already-awarded stamp instead of duplicating', async () => {
+		const { supabase, insert } = createAwardSupabaseMock({
+			qrResult: { data: [{ user_id: '20000000-0000-4000-8000-000000000001' }], error: null },
+			mission: { data: { id: 'mission-1', status: 'approved' }, error: null },
+			insertResult: { error: { code: '23505', message: 'duplicate key' } },
+		});
+
+		const result = await awardStampByQrToken(supabase as never, STEWARD_PROFILE.id, 'qr-token', 'mission-1');
+
+		expect(result).toEqual({ ok: false, message: 'This stamp was already awarded to this user.' });
+	});
+
+	it('returns a clear error when the stamp cannot be saved', async () => {
+		const { supabase, insert } = createAwardSupabaseMock({
+			qrResult: { data: [{ user_id: '20000000-0000-4000-8000-000000000001' }], error: null },
+			mission: { data: { id: 'mission-1', status: 'approved' }, error: null },
+			insertResult: { error: { code: '42501', message: 'rls' } },
+		});
+
+		const result = await awardStampByQrToken(supabase as never, STEWARD_PROFILE.id, 'qr-token', 'mission-1');
+
+		expect(result).toEqual({ ok: false, message: 'We could not award the stamp. Please try again.' });
 	});
 });
