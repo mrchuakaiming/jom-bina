@@ -1,19 +1,30 @@
 <script lang="ts">
 	/**
-	 * Steward page for creating missions for admin review.
+	 * Steward page for creating missions and viewing review feedback.
 	 */
 	import { enhance } from '$app/forms';
-	import type { ActionData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
 	/* -------------------------------------------------------------------------- */
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
 
 	interface Props {
+		data: PageData;
 		form: ActionData;
 	}
 
-	let { form }: Props = $props();
+	let { data, form }: Props = $props();
+
+	/* -------------------------------------------------------------------------- */
+	/* Helpers                                                                    */
+	/* -------------------------------------------------------------------------- */
+
+	function statusLabel(status: 'pending' | 'approved' | 'rejected'): string {
+		if (status === 'approved') return 'Approved';
+		if (status === 'rejected') return 'Rejected';
+		return 'Waiting for admin review';
+	}
 </script>
 
 <svelte:head>
@@ -51,6 +62,27 @@
 		</label>
 		<button type="submit" class="steward-form__button">Submit mission for review</button>
 	</form>
+
+	<section class="submitted-missions" aria-labelledby="submitted-missions-title">
+		<h2 id="submitted-missions-title">Your submitted missions</h2>
+		{#if data.missions.length === 0}
+			<p class="submitted-missions__empty">You have not submitted any missions yet.</p>
+		{:else}
+			<ul class="submitted-missions__list">
+				{#each data.missions as mission (mission.id)}
+					<li class="submitted-missions__item">
+						<div class="submitted-missions__header">
+							<p class="submitted-missions__title">{mission.title}</p>
+							<p class="submitted-missions__status submitted-missions__status--{mission.status}">{statusLabel(mission.status)}</p>
+						</div>
+						{#if mission.reviewComment}
+							<p class="submitted-missions__comment"><strong>Admin comment:</strong> {mission.reviewComment}</p>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
 </section>
 
 <style>
@@ -65,4 +97,15 @@
 	.steward-form__input { width: 100%; padding: 0.75rem 0.875rem; border: 1px solid #9aa5b1; border-radius: 0.5rem; font: inherit; color: inherit; background: #fff; }
 	.steward-form__button { justify-self: start; padding: 0.75rem 1rem; border: 0; border-radius: 0.5rem; background: var(--color-accent-strong); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 	.steward-form__button:hover { background: var(--color-accent); }
+	.submitted-missions { margin-top: 1rem; display: grid; gap: 0.75rem; }
+	.submitted-missions__empty { margin: 0; color: var(--color-muted); }
+	.submitted-missions__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+	.submitted-missions__item { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1rem; }
+	.submitted-missions__header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+	.submitted-missions__title { margin: 0; font-weight: 600; }
+	.submitted-missions__status { margin: 0; font-size: 0.9rem; font-weight: 600; }
+	.submitted-missions__status--approved { color: #166534; }
+	.submitted-missions__status--rejected { color: #b91c1c; }
+	.submitted-missions__status--pending { color: #92400e; }
+	.submitted-missions__comment { margin: 0.75rem 0 0; padding: 0.75rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 0.5rem; color: #7c2d12; }
 </style>
