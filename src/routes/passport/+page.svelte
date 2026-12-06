@@ -238,7 +238,7 @@
 	.mission-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
 	.mission-card__header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
 	.mission-card__community { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
-	.mission-card__type { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); text-transform: capitalize; }
+	.mission-card__type { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
 	.mission-card__status { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
 	.mission-card--earned .mission-card__status { color: #166534; }
 	.mission-card__title { margin: 0.5rem 0; }

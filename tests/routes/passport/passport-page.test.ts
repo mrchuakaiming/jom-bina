@@ -29,7 +29,7 @@ describe('Passport page', () => {
 							{
 								id: 'mission-1',
 								title: 'Visit a community event',
-							missionType: 'place visit',
+							missionType: 'Place Visit',
 								description: 'Join a local cultural event.',
 								completionCriteria: 'Attend and check in with a steward.',
 								stampLabel: 'Community Explorer',
@@ -40,7 +40,7 @@ describe('Passport page', () => {
 							{
 								id: 'mission-2',
 								title: 'Learn a traditional craft',
-							missionType: 'arts and crafts',
+							missionType: 'Arts and Crafts',
 								description: 'Learn about a traditional craft.',
 								completionCriteria: 'Complete a craft activity with a steward.',
 								stampLabel: 'Craft Learner',
@@ -58,7 +58,7 @@ describe('Passport page', () => {
 		expect(screen.getByText('Visit a community event')).toBeTruthy();
 		expect(screen.getByText('Attend and check in with a steward.')).toBeTruthy();
 		expect(screen.getByText('Community Explorer')).toBeTruthy();
-		expect(screen.getAllByText('place visit').length).toBeGreaterThan(0);
+		expect(screen.getAllByText('Place Visit').length).toBeGreaterThan(0);
 		expect(screen.getByText('Stamp earned')).toBeTruthy();
 		expect(screen.getByText('Not earned yet')).toBeTruthy();
 		expect(screen.getByText('qr-token-123')).toBeTruthy();
@@ -100,7 +100,7 @@ describe('Passport page', () => {
 							{
 								id: 'mission-1',
 								title: 'Visit a community event',
-							missionType: 'place visit',
+							missionType: 'Place Visit',
 								description: 'Join a local cultural event.',
 								completionCriteria: 'Attend and check in with a steward.',
 								stampLabel: 'Community Explorer',
@@ -111,7 +111,7 @@ describe('Passport page', () => {
 							{
 								id: 'mission-2',
 								title: 'Learn a traditional craft',
-							missionType: 'arts and crafts',
+							missionType: 'Arts and Crafts',
 								description: 'Learn about a traditional craft.',
 								completionCriteria: 'Complete a craft activity with a steward.',
 								stampLabel: 'Craft Learner',
