@@ -11,6 +11,7 @@ vi.mock('$app/env/public', () => ({
 import type { PermissionProfile } from '../../../src/lib/domain/permissions';
 import {
 	createFestival,
+	deleteFestival,
 	FestivalRepositoryError,
 	getFestivalForManagement,
 	getStewardFestivals,
@@ -269,5 +270,82 @@ describe('updateFestival', () => {
 		await expect(
 			updateFestival(supabase as never, 'not-a-uuid', stewardProfileA, validInput)
 		).rejects.toThrow(FestivalRepositoryError);
+	});
+});
+
+describe('deleteFestival', () => {
+	it('deletes the steward own-community festival', async () => {
+		const builder = createQueryBuilder({
+			data: createFestivalRow({ community_id: stewardProfileA.communityId }),
+			error: null
+		});
+		const supabase = { from: vi.fn().mockReturnValue(builder) };
+
+		await deleteFestival(supabase as never, FESTIVAL_ID, stewardProfileA);
+
+		expect(builder.delete).toHaveBeenCalled();
+	});
+
+	it('rejects a steward deleting another community festival without deleting', async () => {
+		const builder = createQueryBuilder({ data: createFestivalRow(), error: null });
+		const supabase = { from: vi.fn().mockReturnValue(builder) };
+
+		await expect(
+			deleteFestival(supabase as never, FESTIVAL_ID, stewardProfileA)
+		).rejects.toThrow(FestivalRepositoryError);
+
+		expect(builder.delete).not.toHaveBeenCalled();
+	});
+
+	it('rejects a non-steward profile without deleting', async () => {
+		const builder = createQueryBuilder({
+			data: createFestivalRow({ community_id: stewardProfileA.communityId }),
+			error: null
+		});
+		const supabase = { from: vi.fn().mockReturnValue(builder) };
+
+		await expect(deleteFestival(supabase as never, FESTIVAL_ID, userProfile)).rejects.toThrow(
+			FestivalRepositoryError
+		);
+
+		expect(builder.delete).not.toHaveBeenCalled();
+	});
+
+	it('rejects a deletion for an unknown festival', async () => {
+		const builder = createQueryBuilder({ data: null, error: null });
+		const supabase = { from: vi.fn().mockReturnValue(builder) };
+
+		await expect(deleteFestival(supabase as never, FESTIVAL_ID, stewardProfileA)).rejects.toThrow(
+			FestivalRepositoryError
+		);
+	});
+
+	it('rejects a malformed festival ID before any query', async () => {
+		const builder = createQueryBuilder({ data: null, error: null });
+		const supabase = { from: vi.fn().mockReturnValue(builder) };
+
+		await expect(deleteFestival(supabase as never, 'not-a-uuid', stewardProfileA)).rejects.toThrow(
+			FestivalRepositoryError
+		);
+
+		expect(supabase.from).not.toHaveBeenCalled();
+	});
+
+	it('throws a repository error when the delete is rejected', async () => {
+		// The lookup chain uses the shared builder; the delete itself is
+		// rejected by the database after the scope check passes.
+		const builder = createQueryBuilder({
+			data: createFestivalRow({ community_id: stewardProfileA.communityId }),
+			error: null
+		});
+		const from = vi.fn(() => builder);
+		builder.delete = vi.fn().mockReturnValue({
+			eq: vi.fn().mockResolvedValue({ data: null, error: { message: 'rls denied' } })
+		});
+		const supabase = { from };
+
+		await expect(deleteFestival(supabase as never, FESTIVAL_ID, stewardProfileA)).rejects.toThrow(
+			FestivalRepositoryError
+		);
 	});
 });
