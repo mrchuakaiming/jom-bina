@@ -22,9 +22,16 @@
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
-<ProductForm
-	title="Add a product"
-	actionName="create"
-	{form}
-	submitLabel="Submit for approval"
-/>
+<div class="steward-product-page">
+	<p class="steward-product-page__back"><a href="/steward/products">Back to Manage products</a></p>
+	<ProductForm
+		title="Add a product"
+		actionName="create"
+		{form}
+		submitLabel="Submit for approval"
+	/>
+</div>
+
+<style>
+	.steward-product-page__back { width: min(100% - 2rem, 40rem); margin: 0 auto 1rem; }
+</style>

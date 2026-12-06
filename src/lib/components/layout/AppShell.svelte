@@ -17,26 +17,48 @@
 	interface Props {
 		children: Snippet;
 		isSignedIn?: boolean;
+		role?: 'user' | 'steward' | 'ngo' | 'admin' | null;
 	}
 
 	/* -------------------------------------------------------------------------- */
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
 
-	let { children, isSignedIn = false }: Props = $props();
+	let { children, isSignedIn = false, role = null }: Props = $props();
 
 	/* -------------------------------------------------------------------------- */
 	/* UI data                                                                    */
-	/* ------------------------------------------------------------------------ */
+	/* -------------------------------------------------------------------------- */
 
-	const navLinks: NavLink[] = [
-		{ href: '/communities', label: 'Communities' },
-		{ href: '/calendar', label: 'Calendar' },
-		{ href: '/passport', label: 'Passport' },
-		{ href: '/marketplace', label: 'Marketplace' },
-		{ href: '/activities', label: 'Donation Drives' },
-		{ href: '/settings', label: 'Settings' }
-	];
+	const navLinks = $derived.by((): NavLink[] => {
+		if (!isSignedIn) {
+			return [];
+		}
+
+		const links: NavLink[] = [
+			{ href: '/communities', label: 'Communities' },
+			{ href: '/calendar', label: 'Calendar' },
+		];
+
+		// Personal passport is only for user and steward accounts.
+		if (role === 'user' || role === 'steward') {
+			links.push({ href: '/passport', label: 'Passport' });
+		}
+
+		links.push({ href: '/marketplace', label: 'Marketplace' });
+		links.push({ href: '/activities', label: 'Donation Drives' });
+
+		if (role === 'steward') {
+			links.push({ href: '/steward', label: 'Steward Dashboard' });
+		}
+
+		if (role === 'admin') {
+			links.push({ href: '/admin', label: 'Admin Dashboard' });
+		}
+
+		links.push({ href: '/settings', label: 'Settings' });
+		return links;
+	});
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->

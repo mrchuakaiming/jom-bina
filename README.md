@@ -69,6 +69,13 @@ The current migrations are applied in this order:
    happen outside the app.
 6. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
    signed-in account withdraw its own donation drive participation.
+7. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
+   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
+8. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
+   missions so admins can explain approve and reject decisions to stewards.
+9. `20261206170000_add_mission_type.sql` — adds a mission type, such as
+   traditional games or traditional food, so missions describe the kind of
+   cultural activity to complete.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -235,6 +242,18 @@ Steward workflow: open the **Marketplace** page, choose **Manage products**
    verification access for steward/NGO applications, missions, and donation
    drives once those flows are implemented (tasks 5.3 and 7.6).
 3. Admins can browse the signed-in app like regular users today.
+
+## Learning passport
+
+The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport.
+
+- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, community, completion criteria, and stamp label.
+- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. A steward can scan the QR code or enter the token to verify mission completion.
+- **Stamp awarding:** stewards use the **Steward Dashboard** (`/steward`) and open **Award a stamp** to select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
+- **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
+- **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
+- **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
+- **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
 
 ## Authentication setup
 

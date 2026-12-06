@@ -17,9 +17,10 @@
 	/* Derived UI state                                                           */
 	/* -------------------------------------------------------------------------- */
 
-	// The session flag comes from the server-loaded validated session, never
-	// from the browser, so navigation hides itself correctly on the client too.
+	// The role comes from the server-loaded trusted profile, never from the
+	// browser, so navigation hides itself correctly on the client too.
 	const isSignedIn = $derived(Boolean(data.session));
+	const role = $derived(data.profile?.role ?? null);
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -28,6 +29,6 @@
 	<title>Warisan</title>
 </svelte:head>
 
-<AppShell isSignedIn={isSignedIn}>
+<AppShell {isSignedIn} {role}>
 	{@render children()}
 </AppShell>

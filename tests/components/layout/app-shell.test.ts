@@ -20,7 +20,7 @@ afterEach(cleanup);
 describe('AppShell', () => {
 	it('renders the header, navigation, content area, and footer', () => {
 		const children = createRawSnippet(() => ({
-			render: () => '<p>Page content</p>'
+			render: () => '<p>Page content</p>',
 		}));
 
 		render(AppShell, { props: { children } });
@@ -34,28 +34,28 @@ describe('AppShell', () => {
 
 	it('shows the main navigation links and sign-out only when signed in', () => {
 		const children = createRawSnippet(() => ({
-			render: () => '<p>Page content</p>'
+			render: () => '<p>Page content</p>',
 		}));
 
-		render(AppShell, { props: { children, isSignedIn: true } });
+		render(AppShell, { props: { children, isSignedIn: true, role: 'user' } });
 
 		expect(screen.getByRole('link', { name: 'Communities' }).getAttribute('href')).toBe(
-			'/communities'
+			'/communities',
 		);
 		expect(screen.getByRole('link', { name: 'Calendar' }).getAttribute('href')).toBe('/calendar');
 		expect(screen.getByRole('link', { name: 'Passport' }).getAttribute('href')).toBe('/passport');
 		expect(screen.getByRole('link', { name: 'Marketplace' }).getAttribute('href')).toBe(
-			'/marketplace'
+			'/marketplace',
 		);
 		expect(screen.getByRole('link', { name: 'Donation Drives' }).getAttribute('href')).toBe(
-			'/activities'
+			'/activities',
 		);
 		expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
 	});
 
 	it('hides navigation links when the user is not signed in', () => {
 		const children = createRawSnippet(() => ({
-			render: () => '<p>Page content</p>'
+			render: () => '<p>Page content</p>',
 		}));
 
 		render(AppShell, { props: { children, isSignedIn: false } });
@@ -64,5 +64,34 @@ describe('AppShell', () => {
 		expect(screen.queryByRole('link', { name: 'Register' })).toBeNull();
 		expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+	});
+
+	it('shows the steward dashboard link for a signed-in steward', () => {
+		const children = createRawSnippet(() => ({
+			render: () => '<p>Page content</p>',
+		}));
+
+		render(AppShell, { props: { children, isSignedIn: true, role: 'steward' } });
+
+		expect(screen.getByRole('link', { name: 'Passport' }).getAttribute('href')).toBe('/passport');
+		expect(screen.getByRole('link', { name: 'Steward Dashboard' }).getAttribute('href')).toBe(
+			'/steward',
+		);
+	});
+
+	it('hides the passport link for admin and NGO accounts and shows admin dashboard for admins', () => {
+		const children = createRawSnippet(() => ({
+			render: () => '<p>Page content</p>',
+		}));
+
+		const { rerender } = render(AppShell, { props: { children, isSignedIn: true, role: 'admin' } });
+
+		expect(screen.queryByRole('link', { name: 'Passport' })).toBeNull();
+		expect(screen.getByRole('link', { name: 'Admin Dashboard' }).getAttribute('href')).toBe('/admin');
+
+		rerender({ children, isSignedIn: true, role: 'ngo' });
+
+		expect(screen.queryByRole('link', { name: 'Passport' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Admin Dashboard' })).toBeNull();
 	});
 });
