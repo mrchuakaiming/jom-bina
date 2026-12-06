@@ -14,6 +14,19 @@ export type FestivalCommunity = {
 	name: string;
 };
 
+/** Full festival information shown on the festival detail page. */
+export type FestivalDetail = {
+	id: string;
+	name: string;
+	communityName: string;
+	/** Display label for the exact date or seasonal description. */
+	dateOrSeasonLabel: string | null;
+	description: string;
+	howItIsCelebrated: string;
+	/** Public image URL, or null when the festival has no image. */
+	imageUrl: string | null;
+};
+
 /** Available calendar presentation modes. */
 export type FestivalCalendarView = 'grid' | 'list';
 
