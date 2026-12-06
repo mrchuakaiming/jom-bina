@@ -25,6 +25,9 @@
 		<div>
 			<p class="calendar-page__eyebrow">Community celebrations</p>
 			<h1 id="calendar-title">Festival Calendar</h1>
+			<p class="calendar-page__suggest">
+				<a href="/calendar/suggest">Suggest a festival</a>
+			</p>
 		</div>
 		<label class="calendar-page__filter" for="community-filter">
 			<span>Community</span>
@@ -193,6 +196,11 @@
 	}
 
 	.calendar-page h1 {
+		margin-bottom: 0;
+	}
+
+	.calendar-page__suggest {
+		margin-top: 0.5rem;
 		margin-bottom: 0;
 	}
 
