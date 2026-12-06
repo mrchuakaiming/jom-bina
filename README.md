@@ -76,6 +76,8 @@ The current migrations are applied in this order:
 9. `20261206170000_add_mission_type.sql` — adds a mission type, such as
    traditional games or traditional food, so missions describe the kind of
    cultural activity to complete.
+10. `20261206171000_add_product_review_comment.sql` — adds a review comment to
+   products so admins can explain approve and reject decisions to stewards.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -219,8 +221,9 @@ Steward workflow: open the **Marketplace** page, choose **Manage products**
 
 1. Choose **Add a product**, fill in the required fields, and submit; the
    product is stored as *pending* and is not publicly visible.
-2. An admin approves the product in the database verification flow; only
-   approved products appear in the marketplace.
+2. An admin reviews the product on the **Product approvals** page at
+   `/admin/products` (reachable from the Admin Dashboard); only approved
+   products appear in the marketplace.
 3. Editing an approved product keeps the approved version public while the
    edit awaits admin review. Editing a pending or rejected product updates it
    in place and it stays unpublished until approved.
@@ -241,7 +244,12 @@ Steward workflow: open the **Marketplace** page, choose **Manage products**
 2. The database profile carries the `admin` role, granting platform-wide
    verification access for steward/NGO applications, missions, and donation
    drives once those flows are implemented (tasks 5.3 and 7.6).
-3. Admins can browse the signed-in app like regular users today.
+3. Open the **Admin Dashboard** (`/admin`) and choose **Product approvals** to
+   review steward product submissions and pending edits: approving a new
+   product makes it public, approving an edit replaces the public values, and
+   rejecting keeps the product or the previous values unpublished. A comment
+   is required when rejecting so the steward knows what to fix.
+4. Admins can browse the signed-in app like regular users today.
 
 ## Learning passport
 
