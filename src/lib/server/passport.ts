@@ -314,15 +314,19 @@ export async function loadPendingMissions(supabase: SupabaseClient): Promise<Pen
  */
 export async function reviewMission(
 	supabase: SupabaseClient,
-	adminId: string,
+	profile: UserProfile,
 	missionId: string,
 	decision: 'approved' | 'rejected',
 ): Promise<AwardStampResult> {
+	if (profile.role !== 'admin') {
+		return { ok: false, message: 'Only admins can review missions.' };
+	}
+
 	const { error } = await supabase
 		.from('missions')
 		.update({
 			status: decision,
-			reviewed_by: adminId,
+			reviewed_by: profile.id,
 			reviewed_at: new Date().toISOString(),
 		})
 		.eq('id', missionId)
