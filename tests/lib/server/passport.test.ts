@@ -143,13 +143,25 @@ describe('reviewMission', () => {
 		expect(result).toEqual({ ok: true, message: 'Mission approved.' });
 	});
 
-	it('rejects a pending mission when the admin reviews it', async () => {
+	it('rejects a pending mission when the admin gives a reason', async () => {
 		const { supabase, update } = createSupabaseUpdateMock({ error: null });
 
-		const result = await reviewMission(supabase as never, adminProfile, 'mission-2', 'rejected');
+		const result = await reviewMission(supabase as never, adminProfile, 'mission-2', 'rejected', 'Please add clearer completion steps.');
 
-		expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: 'rejected' }));
+		expect(update).toHaveBeenCalledWith(expect.objectContaining({
+			status: 'rejected',
+			review_comment: 'Please add clearer completion steps.',
+		}));
 		expect(result).toEqual({ ok: true, message: 'Mission rejected.' });
+	});
+
+	it('asks for a reason before rejecting a mission', async () => {
+		const { supabase, from } = createSupabaseUpdateMock({ error: null });
+
+		const result = await reviewMission(supabase as never, adminProfile, 'mission-2', 'rejected', '   ');
+
+		expect(from).not.toHaveBeenCalled();
+		expect(result).toEqual({ ok: false, message: 'Please add a reason when rejecting a mission.' });
 	});
 
 	it('rejects a non-admin account', async () => {
