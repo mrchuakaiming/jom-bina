@@ -11,9 +11,10 @@
 
 	interface Props {
 		form: ActionData;
+		data: { missionTypes: readonly string[] };
 	}
 
-	let { form }: Props = $props();
+	let { form, data }: Props = $props();
 </script>
 
 <svelte:head>
@@ -36,6 +37,15 @@
 		<label class="steward-form__field">
 			<span>Title</span>
 			<input name="title" type="text" required class="steward-form__input" />
+		</label>
+		<label class="steward-form__field">
+			<span>Mission type</span>
+			<select name="missionType" required class="steward-form__input">
+				<option value="" disabled>Select a mission type</option>
+				{#each data.missionTypes as missionType (missionType)}
+					<option value={missionType}>{missionType}</option>
+				{/each}
+			</select>
 		</label>
 		<label class="steward-form__field">
 			<span>Description</span>

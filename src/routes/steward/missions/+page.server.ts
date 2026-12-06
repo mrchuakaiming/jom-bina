@@ -3,7 +3,7 @@
  */
 import { error, fail } from '@sveltejs/kit';
 
-import { createMissionForSteward } from '#lib/server/passport.js';
+import { createMissionForSteward, MISSION_TYPES } from '#lib/server/passport.js';
 import { requireSession } from '#lib/server/protected-action.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,7 +21,7 @@ export const load: PageServerLoad = async (event) => {
 		throw error(403, 'Only steward accounts can access this page.');
 	}
 
-	return {};
+	return { missionTypes: MISSION_TYPES };
 };
 
 /* -------------------------------------------------------------------------- */
@@ -37,19 +37,28 @@ export const actions: Actions = {
 
 		const formData = await event.request.formData();
 		const title = String(formData.get('title') ?? '').trim();
+		const missionType = String(formData.get('missionType') ?? '').trim();
 		const description = String(formData.get('description') ?? '').trim();
 		const completionCriteria = String(formData.get('completionCriteria') ?? '').trim();
 		const stampLabel = String(formData.get('stampLabel') ?? '').trim();
 
-		if (!title || !description || !completionCriteria || !stampLabel) {
+		if (!title || !missionType || !description || !completionCriteria || !stampLabel) {
 			return fail(400, {
 				ok: false,
 				message: 'Please fill in all mission fields.',
 			});
 		}
 
+		if (!MISSION_TYPES.includes(missionType as (typeof MISSION_TYPES)[number])) {
+			return fail(400, {
+				ok: false,
+				message: 'Please choose a mission type from the list.',
+			});
+		}
+
 		const result = await createMissionForSteward(event.locals.supabase, profile, {
 			title,
+			missionType: missionType as (typeof MISSION_TYPES)[number],
 			description,
 			completionCriteria,
 			stampLabel,
