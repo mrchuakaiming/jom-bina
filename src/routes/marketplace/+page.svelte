@@ -9,6 +9,7 @@
 	import type { PageData } from './$types';
 
 	import ProductCard from '#lib/features/marketplace/components/ProductCard.svelte';
+	import { isSteward } from '#lib/domain/permissions.js';
 	import { createMarketplaceViewModel } from '#lib/features/marketplace/marketplace.viewmodel.svelte.js';
 
 	/* ------------------------------------------------------------------------ */
@@ -20,6 +21,10 @@
 	}
 
 	let { data }: Props = $props();
+
+	// The profile comes from the trusted root layout server load, so the
+	// management button shows only for profiles carrying the steward role.
+	const isStewardProfile = $derived(isSteward(data.profile));
 
 	/* ------------------------------------------------------------------------ */
 	/* View model                                                               */
@@ -37,7 +42,12 @@
 </svelte:head>
 
 <section class="marketplace-page" aria-labelledby="marketplace-title">
-	<h1 id="marketplace-title">Marketplace</h1>
+	<div class="marketplace-page__heading-row">
+		<h1 id="marketplace-title">Marketplace</h1>
+		{#if isStewardProfile}
+			<a class="marketplace-page__manage-link" href="/steward/products">Manage products</a>
+		{/if}
+	</div>
 	<p class="marketplace-page__intro">
 		Browse crafts and products shared by participating communities.
 	</p>
@@ -106,6 +116,30 @@
 </section>
 
 <style>
+	.marketplace-page__heading-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.marketplace-page__manage-link {
+		padding: 0.5rem 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.5rem;
+		background: var(--color-surface);
+		color: var(--color-accent-strong);
+		font: inherit;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.marketplace-page__manage-link:hover,
+	.marketplace-page__manage-link:focus-visible {
+		text-decoration: underline;
+	}
+
 	.marketplace-page__intro {
 		max-width: 40rem;
 	}
