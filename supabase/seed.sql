@@ -21,6 +21,9 @@
 -- makers or offer items for sale; confirm cultural descriptions, dates,
 -- permissions, and visit arrangements with the relevant community
 -- representatives before publishing them publicly.
+-- The four 2026 festival entries reference real reported celebrations
+-- (Hari Moyang, Hari Genggulang, Aik Muyang, and PHOAS 2026); their dates
+-- follow public media reporting and still require community confirmation.
 -- `image_path` stays NULL until community-approved images are supplied; page
 -- implementations should show a neutral placeholder instead of stock imagery.
 -- Supabase provides pgcrypto in the `extensions` schema for password hashing.
@@ -343,8 +346,46 @@ VALUES
     NULL,
     'Illustrative calendar entry for a community learning and heritage programme. The date and event are sample data only and have not been announced by a real organiser.',
     'Any programme content and visitor access would require approval from the relevant community representatives. Do not assume that cultural knowledge or activities are open for recording or participation.',
+    NULL  ),
+  (
+    '30000000-0000-4000-8000-000000000011',
+    '10000000-0000-4000-8000-000000000001',
+    'Hari Moyang (Pulau Carey, 2026)',
+    '2026-03-19',
+    NULL,
+    'Hari Moyang is the Mah Meri ancestral-spirit festival held on Pulau Carey (Carey Island), Selangor. The 2026 celebration was held on 19 March 2026, reported by media covering the event, including a thanksgiving ritual attended by the community and guests. Contact the Mah Meri Cultural Village or a community representative for confirmed dates and public access arrangements before visiting.',
+    'The community prepares sesajen (offerings), and dancers wearing carved moyang masks perform the Main Jo-oh dance to honour ancestral spirits. Ceremonial food is shared, and village elders lead the thanksgiving rituals. Access to rituals and photography requires community permission; treat the ceremony as a community occasion rather than a public spectacle.',
     NULL
-  )
+  ),
+  (
+    '30000000-0000-4000-8000-000000000012',
+    '10000000-0000-4000-8000-000000000002',
+    'Hari Genggulang (Semai new year)',
+    NULL,
+    'Year-end through the new-year period, typically late December to February; the date varies by village — confirm with the community',
+    'Hari Genggulang is a traditional Semai celebration marking the year-end and new year, practised in Semai villages in Perak such as in the Batang Padang and Jelai areas. Exact dates are set village by village, so confirm with local community representatives before making plans.',
+    'Villages gather for communal feasting, traditional games, and ceremonies expressing gratitude and renewal for the coming year. Celebrations are internal community occasions; arrange any visit through community leaders.',
+    NULL
+  ),
+  (
+    '30000000-0000-4000-8000-000000000013',
+    '10000000-0000-4000-8000-000000000003',
+    'Aik Muyang (Kampung Pulau Kempas, 2026)',
+    '2026-12-29',
+    NULL,
+    'Aik Muyang is the Temuan thanksgiving celebration for the spirits of the land and ancestors, held annually on 29 and 30 December at Kampung Pulau Kempas near Banting, Selangor. The 2026 celebration is expected on 29-30 December 2026; confirm with community representatives before visiting.',
+    'The community prepares offerings, performs traditional dances, and holds communal feasting over the two-day celebration. Like other Orang Asli ceremonies, it is a community-led occasion; visitors need community permission and should not assume rituals are open to the public or to photography.',
+    NULL
+  ),
+  (
+    '30000000-0000-4000-8000-000000000014',
+    '10000000-0000-4000-8000-000000000004',
+    'Perayaan Hari Orang Asal Sedunia (PHOAS) 2026',
+    '2026-08-14',
+    NULL,
+    'Perayaan Hari Orang Asal Sedunia (World Indigenous Peoples Day celebration) 2026 was hosted by the Jakun community at Kampung Selingkong near Pekan, Pahang, from 14 to 15 August 2026, organised with Persatuan Suku Jakun Pahang and joined by neighbouring communities. Contact the organisers or community representatives for any follow-up events.',
+    'The two-day gathering featured traditional Jakun performances, communal feasting, and cultural exchanges with visiting Orang Asli communities and guests. The 2026 event drew hundreds of participants; future editions are organised by the community association and announced locally.',
+    NULL  )
 ON CONFLICT (id) DO UPDATE SET
   community_id = EXCLUDED.community_id,
   name = EXCLUDED.name,
