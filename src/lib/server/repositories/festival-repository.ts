@@ -148,6 +148,8 @@ export async function getFestivalById(
 			eventDate: row.event_date,
 			season: row.season
 		}),
+		datedEventDate: row.event_date,
+		seasonalDescription: row.season,
 		description: row.description,
 		howItIsCelebrated: row.how_it_is_celebrated,
 		imageUrl:
