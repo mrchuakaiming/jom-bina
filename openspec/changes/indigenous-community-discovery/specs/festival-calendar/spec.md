@@ -190,9 +190,11 @@ Stewards SHALL be able to upload, replace, or remove an image for a festival bel
 
 ### Requirement: Steward festival management
 
-The system SHALL allow a `steward` to create and edit festival entries belonging only to the steward's linked community. A steward's community scope SHALL be taken from the authenticated profile and SHALL NOT be trusted from a client-supplied community ID.
+The system SHALL allow a `steward` to create, edit, and delete festival entries belonging only to the steward's linked community. A steward's community scope SHALL be taken from the authenticated profile and SHALL NOT be trusted from a client-supplied community ID.
 
-Direct festival changes made by an authorized steward SHALL become visible to calendar users immediately after a successful save. Festival management SHALL NOT require a separate admin approval workflow in this MVP.
+Direct festival changes made by an authorized steward SHALL become visible to calendar users immediately after a successful save or delete. Festival management SHALL NOT require a separate admin approval workflow in this MVP.
+
+Deleting a festival SHALL also remove its pending edit suggestions, because a suggestion targeting a deleted festival can no longer be applied. The deletion SHALL NOT be recoverable in this MVP.
 
 #### Scenario: Steward creates a festival for their community
 
@@ -216,6 +218,30 @@ Direct festival changes made by an authorized steward SHALL become visible to ca
 - **THEN** the system ignores or rejects the supplied scope
 - **AND** does not create a festival for Community B
 
+#### Scenario: Steward deletes a festival for their community
+
+- **GIVEN** a steward is linked to Community A
+- **AND** a festival belongs to Community A
+- **WHEN** they confirm deletion of that festival
+- **THEN** the system removes the festival from the calendar immediately
+- **AND** removes pending edit suggestions targeting that festival
+- **AND** shows a confirmation that the festival was deleted
+
+#### Scenario: Steward attempts to delete another community's festival
+
+- **GIVEN** a steward is linked to Community A
+- **AND** a festival belongs to Community B
+- **WHEN** they attempt to delete the festival
+- **THEN** the system rejects the deletion
+- **AND** leaves the festival unchanged
+
+#### Scenario: Non-steward attempts to delete a festival
+
+- **GIVEN** a signed-in account has the `user`, `ngo`, or `admin` role and is not acting as the linked community steward
+- **WHEN** it attempts to delete a festival
+- **THEN** the system rejects the operation
+- **AND** no festival record is removed
+
 #### Scenario: Steward attempts to edit another community's festival
 
 - **GIVEN** a steward is linked to Community A
@@ -227,9 +253,9 @@ Direct festival changes made by an authorized steward SHALL become visible to ca
 #### Scenario: Non-steward attempts direct festival management
 
 - **GIVEN** a signed-in account has the `user`, `ngo`, or `admin` role and is not acting as the linked community steward
-- **WHEN** it attempts to create or edit a festival directly
+- **WHEN** it attempts to create, edit, or delete a festival directly
 - **THEN** the system rejects the operation
-- **AND** no festival record is created or changed
+- **AND** no festival record is created, changed, or removed
 
 #### Scenario: Validate the festival date fields
 
