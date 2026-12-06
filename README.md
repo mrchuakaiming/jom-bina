@@ -76,6 +76,9 @@ The current migrations are applied in this order:
 9. `20261206170000_add_mission_type.sql` — adds a mission type, such as
    traditional games or traditional food, so missions describe the kind of
    cultural activity to complete.
+10. `20261206180000_add_mission_progress.sql` — adds self-reported mission
+    progress so users can mark missions as in progress; earned stamps still
+    decide completion.
 10. `20261206171000_add_product_review_comment.sql` — adds a review comment to
    products so admins can explain approve and reject decisions to stewards.
 
@@ -175,10 +178,13 @@ original destination preserved in the address.
 3. Sign in from the **Sign in** page with the same email address and password.
 4. The home page ("Discover Indigenous cultures in Malaysia") shows the
    signed-in app shell with navigation for **Communities**, **Calendar**,
-   **Passport**, **Marketplace**, and **Donation Drives**.
+   **Passport**, **Missions**, **Marketplace**, and **Donation Drives**.
 5. First sign-in creates a `user_profiles` record with the `user` role
    automatically; no community or organisation scope is assigned.
-6. Choose **Sign out** in the header to end the session.
+6. Open **Passport** to see the personal QR code and stamp progress, or
+   **Missions** to browse approved missions and mark one as **In Progress**.
+   Missions verified by a steward show as **Completed** with the earn date.
+7. Choose **Sign out** in the header to end the session.
 
 Demo account: `demo.user@jom-bina.test`.
 
