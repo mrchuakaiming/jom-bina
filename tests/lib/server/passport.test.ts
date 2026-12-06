@@ -3,7 +3,16 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { awardStampByQrToken, createMissionForSteward, loadPassportData, MISSION_TYPES, reviewMission } from '../../../src/lib/server/passport';
+import {
+	awardStampByQrToken,
+	createMissionForSteward,
+	loadPassportData,
+	loadPassportMissions,
+	MISSION_TYPES,
+	resetMissionProgress,
+	reviewMission,
+	startMission,
+} from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -278,7 +287,10 @@ describe('awardStampByQrToken', () => {
 });
 
 describe('loadPassportData', () => {
-	function createPassportSupabaseMock(stamps: Array<{ mission_id: string; earned_at: string }>) {
+	function createPassportSupabaseMock(
+		stamps: Array<{ mission_id: string; earned_at: string }>,
+		startedMissionIds: string[] = [],
+	) {
 		const stampData = Promise.resolve({ data: stamps, error: null });
 		const eqUserId = vi.fn().mockReturnValue({ then: stampData.then.bind(stampData) });
 		const selectStamps = vi.fn().mockReturnValue({ eq: eqUserId });
@@ -303,6 +315,12 @@ describe('loadPassportData', () => {
 			],
 			error: null,
 		});
+		const progressData = Promise.resolve({
+			data: startedMissionIds.map((mission_id) => ({ mission_id })),
+			error: null,
+		});
+		const eqProgress = vi.fn().mockReturnValue({ then: progressData.then.bind(progressData) });
+		const selectProgress = vi.fn().mockReturnValue({ eq: eqProgress });
 		const qrData = Promise.resolve({ data: { qr_token: 'qr-token-123' }, error: null });
 		const from = vi.fn((table: string) => {
 			if (table === 'user_profiles') {
@@ -310,6 +328,9 @@ describe('loadPassportData', () => {
 			}
 			if (table === 'mission_stamps') {
 				return { select: selectStamps };
+			}
+			if (table === 'mission_progress') {
+				return { select: selectProgress };
 			}
 			return { select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ order: () => missionData }) }) };
 		});
@@ -328,11 +349,22 @@ describe('loadPassportData', () => {
 		expect(passport.totalCount).toBe(2);
 		expect(passport.qrToken).toBe('qr-token-123');
 		const earned = passport.missions.find((mission) => mission.id === 'mission-1');
-		expect(earned?.isEarned).toBe(true);
+		expect(earned?.progressStatus).toBe('completed');
 		expect(earned?.earnedAt).toBe('2026-12-01T10:00:00.000Z');
 		const unearned = passport.missions.find((mission) => mission.id === 'mission-2');
-		expect(unearned?.isEarned).toBe(false);
+		expect(unearned?.progressStatus).toBe('not_started');
 		expect(unearned?.earnedAt).toBeNull();
+	});
+
+	it('marks a started mission as in progress', async () => {
+		const { supabase } = createPassportSupabaseMock([], ['mission-2']);
+
+		const missions = await loadPassportMissions(supabase as never, STEWARD_PROFILE);
+
+		const started = missions.find((mission) => mission.id === 'mission-2');
+		expect(started?.progressStatus).toBe('in_progress');
+		const other = missions.find((mission) => mission.id === 'mission-1');
+		expect(other?.progressStatus).toBe('not_started');
 	});
 
 	it('returns zero progress for a new user with no stamps', async () => {
@@ -343,8 +375,65 @@ describe('loadPassportData', () => {
 		expect(passport.earnedCount).toBe(0);
 		expect(passport.totalCount).toBe(2);
 		for (const mission of passport.missions) {
-			expect(mission.isEarned).toBe(false);
+			expect(mission.progressStatus).toBe('not_started');
 			expect(mission.earnedAt).toBeNull();
 		}
+	});
+});
+
+describe('startMission', () => {
+	function createUpsertMock(result: { error: unknown }) {
+		const upsert = vi.fn().mockResolvedValue(result);
+		const from = vi.fn().mockReturnValue({ upsert });
+		return { supabase: { from }, from, upsert };
+	}
+
+	it('stores in progress for the signed-in account', async () => {
+		const { supabase, from, upsert } = createUpsertMock({ error: null });
+
+		const result = await startMission(supabase as never, STEWARD_PROFILE, 'mission-2');
+
+		expect(from).toHaveBeenCalledWith('mission_progress');
+		expect(upsert).toHaveBeenCalledWith(
+			{ mission_id: 'mission-2', user_id: STEWARD_PROFILE.id },
+			{ onConflict: 'mission_id,user_id' },
+		);
+		expect(result).toEqual({ ok: true, message: 'Mission marked as in progress.' });
+	});
+
+	it('returns a clear error when the update fails', async () => {
+		const { supabase } = createUpsertMock({ error: { message: 'db error' } });
+
+		const result = await startMission(supabase as never, STEWARD_PROFILE, 'mission-2');
+
+		expect(result).toEqual({ ok: false, message: 'We could not update the mission. Please try again.' });
+	});
+});
+
+describe('resetMissionProgress', () => {
+	function createDeleteMock(result: { error: unknown }) {
+		const eqMission = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue(result) });
+		const deleteOp = vi.fn().mockReturnValue({ eq: eqMission });
+		const from = vi.fn().mockReturnValue({ delete: deleteOp });
+		return { supabase: { from }, from, deleteOp, eqMission };
+	}
+
+	it('removes the progress record for the signed-in account', async () => {
+		const { supabase, from, deleteOp, eqMission } = createDeleteMock({ error: null });
+
+		const result = await resetMissionProgress(supabase as never, STEWARD_PROFILE, 'mission-2');
+
+		expect(from).toHaveBeenCalledWith('mission_progress');
+		expect(deleteOp).toHaveBeenCalled();
+		expect(eqMission).toHaveBeenCalledWith('mission_id', 'mission-2');
+		expect(result).toEqual({ ok: true, message: 'Mission marked as not started.' });
+	});
+
+	it('returns a clear error when the delete fails', async () => {
+		const { supabase } = createDeleteMock({ error: { message: 'db error' } });
+
+		const result = await resetMissionProgress(supabase as never, STEWARD_PROFILE, 'mission-2');
+
+		expect(result).toEqual({ ok: false, message: 'We could not update the mission. Please try again.' });
 	});
 });
