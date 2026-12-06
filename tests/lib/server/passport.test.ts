@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { awardStampByQrToken, createMissionForSteward, loadPassportData, reviewMission } from '../../../src/lib/server/passport';
+import { awardStampByQrToken, createMissionForSteward, loadPassportData, MISSION_TYPES, reviewMission } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -33,6 +33,7 @@ describe('createMissionForSteward', () => {
 
 		const result = await createMissionForSteward(supabase as never, STEWARD_PROFILE, {
 			title: 'Visit a heritage site',
+			missionType: 'place visit',
 			description: 'Learn about local heritage.',
 			completionCriteria: 'Visit with a steward and discuss what you learned.',
 			stampLabel: 'Heritage Explorer',
@@ -41,6 +42,7 @@ describe('createMissionForSteward', () => {
 		expect(from).toHaveBeenCalledWith('missions');
 		expect(insert).toHaveBeenCalledWith({
 			title: 'Visit a heritage site',
+			mission_type: 'place visit',
 			description: 'Learn about local heritage.',
 			completion_criteria: 'Visit with a steward and discuss what you learned.',
 			required_action: 'Visit with a steward and discuss what you learned.',
@@ -62,6 +64,7 @@ describe('createMissionForSteward', () => {
 
 		const result = await createMissionForSteward(supabase as never, userProfile, {
 			title: 'Visit a heritage site',
+			missionType: 'place visit',
 			description: 'Learn about local heritage.',
 			completionCriteria: 'Visit with a steward.',
 			stampLabel: 'Heritage Explorer',
@@ -83,6 +86,7 @@ describe('createMissionForSteward', () => {
 
 		const result = await createMissionForSteward(supabase as never, unlinkedSteward, {
 			title: 'Visit a heritage site',
+			missionType: 'place visit',
 			description: 'Learn about local heritage.',
 			completionCriteria: 'Visit with a steward.',
 			stampLabel: 'Heritage Explorer',
@@ -95,11 +99,27 @@ describe('createMissionForSteward', () => {
 		});
 	});
 
+	it('rejects a mission type outside the supported set', async () => {
+		const { supabase, insert } = createSupabaseInsertMock({ error: null });
+
+		const result = await createMissionForSteward(supabase as never, STEWARD_PROFILE, {
+			title: 'Try a traditional dish',
+			missionType: 'extreme sports' as (typeof MISSION_TYPES)[number],
+			description: 'Taste a traditional dish.',
+			completionCriteria: 'Try the dish with a steward.',
+			stampLabel: 'Food Taster',
+		});
+
+		expect(insert).not.toHaveBeenCalled();
+		expect(result).toEqual({ ok: false, message: 'Please choose a mission type from the list.' });
+	});
+
 	it('returns a clear error when the mission cannot be saved', async () => {
 		const { supabase } = createSupabaseInsertMock({ error: { message: 'db error' } });
 
 		const result = await createMissionForSteward(supabase as never, STEWARD_PROFILE, {
 			title: 'Visit a heritage site',
+			missionType: 'place visit',
 			description: 'Learn about local heritage.',
 			completionCriteria: 'Visit with a steward.',
 			stampLabel: 'Heritage Explorer',
