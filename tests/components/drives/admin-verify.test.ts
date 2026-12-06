@@ -34,7 +34,10 @@ function createPendingDrive() {
 
 describe('/activities/verify page', () => {
 	it('lists a pending drive with its details and approve/reject controls', () => {
-		render(VerifyPage, { data: { pendingDrives: [createPendingDrive()], hasError: false }, form: null });
+		render(VerifyPage, {
+			data: { pendingDrives: [createPendingDrive()], rejectedDrives: [], hasError: false },
+			form: null
+		});
 
 		expect(screen.getByRole('heading', { name: 'Pending language resources drive' })).toBeTruthy();
 		expect(screen.getByText(/Organised by Jom Bina Demo NGO/)).toBeTruthy();
@@ -45,16 +48,50 @@ describe('/activities/verify page', () => {
 		expect(screen.getByRole('button', { name: 'Reject' })).toBeTruthy();
 	});
 
-	it('shows the empty state when no drives are pending', () => {
-		render(VerifyPage, { data: { pendingDrives: [], hasError: false }, form: null });
+	it('lists rejected submissions in their own section without verification controls', () => {
+		render(VerifyPage, {
+			data: {
+				pendingDrives: [],
+				rejectedDrives: [
+					{
+						...createPendingDrive(),
+						id: 'drive-10',
+						title: 'Rejected nursery drive'
+					}
+				],
+				hasError: false
+			},
+			form: null
+		});
+
+		expect(
+			screen.getByRole('heading', { name: 'Rejected submissions' })
+		).toBeTruthy();
+		expect(screen.getByText('Rejected nursery drive')).toBeTruthy();
+		expect(
+			screen.getByText(/Rejected drives stay unpublished and are shown here for record only/)
+		).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull();
+	});
+
+	it('shows the empty state when no drives are pending or rejected', () => {
+		render(VerifyPage, {
+			data: { pendingDrives: [], rejectedDrives: [], hasError: false },
+			form: null
+		});
 
 		expect(
 			screen.getByText('There are no donation drives waiting for verification.')
 		).toBeTruthy();
+		expect(screen.getByText('There are no rejected donation drives.')).toBeTruthy();
 	});
 
 	it('shows a load error state', () => {
-		render(VerifyPage, { data: { pendingDrives: [], hasError: true }, form: null });
+		render(VerifyPage, {
+			data: { pendingDrives: [], rejectedDrives: [], hasError: true },
+			form: null
+		});
 
 		expect(screen.getByText(/We could not load the pending donation drives/)).toBeTruthy();
 	});
@@ -63,7 +100,7 @@ describe('/activities/verify page', () => {
 		render(
 			VerifyPage,
 			{
-				data: { pendingDrives: [], hasError: false },
+				data: { pendingDrives: [], rejectedDrives: [], hasError: false },
 				form: { actionSuccess: 'Donation drive approved and published.' }
 			}
 		);
