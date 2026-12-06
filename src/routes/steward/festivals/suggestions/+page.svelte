@@ -82,11 +82,15 @@
 					<dl class="suggestion-review__fields">
 						<div class="suggestion-review__field">
 							<dt>Description</dt>
-							<dd>{suggestion.proposedDescription}</dd>
+							<dd>
+								{suggestion.proposedDescription ?? 'Unchanged — keeps the current description'}
+							</dd>
 						</div>
 						<div class="suggestion-review__field">
 							<dt>How it is celebrated</dt>
-							<dd>{suggestion.proposedHowItIsCelebrated}</dd>
+							<dd>
+								{suggestion.proposedHowItIsCelebrated ?? 'Unchanged — keeps the current celebration text'}
+							</dd>
 						</div>
 						{#if suggestion.note !== null}
 							<div class="suggestion-review__field">
