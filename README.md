@@ -207,7 +207,8 @@ description, and community story. Listing and detail pages label the
 marketplace as a demo, and the product page's "Buy this product (demo)"
 control only shows a demonstration notice.
 
-Product categories used by the demo data and the steward form:
+Product categories available in the steward form (demo data uses Handicrafts,
+Traditional Art, and Home Decor):
 
 - **Handicrafts** — woven baskets, betel boxes, and other handmade items.
 - **Traditional Art** — carvings and masks tied to cultural traditions.
