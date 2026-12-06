@@ -19,7 +19,7 @@ const DEPLOYED_SITE_URL = 'https://jom-bina-warisan.vercel.app';
 /* -------------------------------------------------------------------------- */
 
 /**
- * Loads passport data for signed-in user and steward accounts.
+ * Loads passport QR and progress data for signed-in user and steward accounts.
  */
 export const load: PageServerLoad = async (event) => {
 	const { profile } = await requireSession(event);
@@ -42,6 +42,14 @@ export const load: PageServerLoad = async (event) => {
 			margin: 1,
 			width: 220,
 		});
+
+		// The missions list lives on its own page; only counts stay here.
+		passport = {
+			qrToken: passport.qrToken,
+			missions: [],
+			earnedCount: passport.earnedCount,
+			totalCount: passport.totalCount,
+		};
 	}
 
 	return {
