@@ -45,7 +45,7 @@ export const actions: Actions = {
 			return fail(400, { ok: false, message: 'Invalid review request.' });
 		}
 
-		const result = await reviewMission(event.locals.supabase, profile.id, missionId, decision);
+		const result = await reviewMission(event.locals.supabase, profile, missionId, decision);
 		if (!result.ok) {
 			return fail(400, result);
 		}
