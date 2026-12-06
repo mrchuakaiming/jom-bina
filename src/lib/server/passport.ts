@@ -9,6 +9,7 @@ import type { UserProfile } from './user-profile';
 export type PassportMission = {
 	id: string;
 	title: string;
+	missionType: string;
 	description: string;
 	completionCriteria: string;
 	stampLabel: string;
@@ -28,6 +29,7 @@ export type PassportData = {
 type MissionRow = {
 	id: string;
 	title: string;
+	mission_type: string;
 	description: string;
 	completion_criteria: string;
 	stamp_label: string;
@@ -44,8 +46,26 @@ type ProfileQrRow = {
 };
 
 const MISSION_COLUMNS =
-	'id, title, description, completion_criteria, stamp_label, communities(name)';
+	'id, title, mission_type, description, completion_criteria, stamp_label, communities(name)';
 const STAMP_COLUMNS = 'mission_id, earned_at';
+
+/**
+ * Supported mission types describing the kind of cultural activity. Must match
+ * the database check constraint on missions.mission_type.
+ */
+export const MISSION_TYPES = [
+	'place visit',
+	'traditional games',
+	'dance',
+	'singing',
+	'arts and crafts',
+	'language',
+	'traditional food',
+	'making friends',
+	'other',
+] as const;
+
+export type MissionType = (typeof MISSION_TYPES)[number];
 
 function getCommunityName(value: MissionRow['communities']): string {
 	if (!value) {
@@ -132,6 +152,7 @@ export async function loadPassportData(
 		return {
 			id: mission.id,
 			title: mission.title,
+			missionType: mission.mission_type,
 			description: mission.description,
 			completionCriteria: mission.completion_criteria,
 			stampLabel: mission.stamp_label,
@@ -216,6 +237,7 @@ export async function awardStampByQrToken(
 /** Input for creating a mission as a steward. */
 export type CreateMissionInput = {
 	title: string;
+	missionType: MissionType;
 	description: string;
 	completionCriteria: string;
 	stampLabel: string;
@@ -238,8 +260,13 @@ export async function createMissionForSteward(
 		return { ok: false, message: 'Only a steward linked to a community can create missions.' };
 	}
 
+	if (!MISSION_TYPES.includes(input.missionType)) {
+		return { ok: false, message: 'Please choose a mission type from the list.' };
+	}
+
 	const { error: insertError } = await supabase.from('missions').insert({
 		title: input.title,
+		mission_type: input.missionType,
 		description: input.description,
 		completion_criteria: input.completionCriteria,
 		required_action: input.completionCriteria,
