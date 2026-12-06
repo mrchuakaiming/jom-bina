@@ -84,6 +84,10 @@ The current migrations are applied in this order:
    suggestion store unchanged fields as null so the steward review applies
    only the proposed changes, matching the suggestion form's "leave a field
    empty to keep its current value" behaviour.
+11. `20261206210000_fix_edit_suggestion_date_or_season.sql` — fixes the
+   steward review so a proposed date-or-season change replaces the
+   festival's stored pair; before, a date-to-season (or season-to-date)
+   edit could never be approved.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
