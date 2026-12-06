@@ -14,7 +14,7 @@ import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 const requireSessionMock = vi.fn<() => Promise<AuthenticatedContext>>();
 vi.mock('../../../src/lib/server/protected-action', () => ({
-	requireSession: (...args: unknown[]) => requireSessionMock(...args)
+	requireSession: () => requireSessionMock()
 }));
 
 vi.mock('../../../src/lib/server/repositories/product-repository', () => ({
