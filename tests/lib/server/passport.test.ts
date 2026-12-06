@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { awardStampByQrToken, createMissionForSteward, reviewMission } from '../../../src/lib/server/passport';
+import { awardStampByQrToken, createMissionForSteward, loadPassportData, reviewMission } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -254,5 +254,77 @@ describe('awardStampByQrToken', () => {
 		const result = await awardStampByQrToken(supabase as never, STEWARD_PROFILE.id, 'qr-token', 'mission-1');
 
 		expect(result).toEqual({ ok: false, message: 'We could not award the stamp. Please try again.' });
+	});
+});
+
+describe('loadPassportData', () => {
+	function createPassportSupabaseMock(stamps: Array<{ mission_id: string; earned_at: string }>) {
+		const stampData = Promise.resolve({ data: stamps, error: null });
+		const eqUserId = vi.fn().mockReturnValue({ then: stampData.then.bind(stampData) });
+		const selectStamps = vi.fn().mockReturnValue({ eq: eqUserId });
+		const missionData = Promise.resolve({
+			data: [
+				{
+					id: 'mission-1',
+					title: 'Visit a heritage site',
+					description: 'Learn about local heritage.',
+					completion_criteria: 'Visit with a steward.',
+					stamp_label: 'Heritage Explorer',
+					communities: { name: 'Mah Meri' },
+				},
+				{
+					id: 'mission-2',
+					title: 'Learn a traditional craft',
+					description: 'Learn about a traditional craft.',
+					completion_criteria: 'Complete a craft activity.',
+					stamp_label: 'Craft Learner',
+					communities: [{ name: 'Semai' }],
+				},
+			],
+			error: null,
+		});
+		const qrData = Promise.resolve({ data: { qr_token: 'qr-token-123' }, error: null });
+		const from = vi.fn((table: string) => {
+			if (table === 'user_profiles') {
+				return { select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle: () => qrData }) }) };
+			}
+			if (table === 'mission_stamps') {
+				return { select: selectStamps };
+			}
+			return { select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ order: () => missionData }) }) };
+		});
+		return { supabase: { from }, from };
+	}
+
+	it('marks earned missions with earn dates and counts progress', async () => {
+		const { supabase, from } = createPassportSupabaseMock([
+			{ mission_id: 'mission-1', earned_at: '2026-12-01T10:00:00.000Z' },
+		]);
+
+		const passport = await loadPassportData(supabase as never, STEWARD_PROFILE);
+
+		expect(from).toHaveBeenCalledWith('mission_stamps');
+		expect(passport.earnedCount).toBe(1);
+		expect(passport.totalCount).toBe(2);
+		expect(passport.qrToken).toBe('qr-token-123');
+		const earned = passport.missions.find((mission) => mission.id === 'mission-1');
+		expect(earned?.isEarned).toBe(true);
+		expect(earned?.earnedAt).toBe('2026-12-01T10:00:00.000Z');
+		const unearned = passport.missions.find((mission) => mission.id === 'mission-2');
+		expect(unearned?.isEarned).toBe(false);
+		expect(unearned?.earnedAt).toBeNull();
+	});
+
+	it('returns zero progress for a new user with no stamps', async () => {
+		const { supabase } = createPassportSupabaseMock([]);
+
+		const passport = await loadPassportData(supabase as never, STEWARD_PROFILE);
+
+		expect(passport.earnedCount).toBe(0);
+		expect(passport.totalCount).toBe(2);
+		for (const mission of passport.missions) {
+			expect(mission.isEarned).toBe(false);
+			expect(mission.earnedAt).toBeNull();
+		}
 	});
 });
