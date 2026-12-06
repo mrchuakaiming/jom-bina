@@ -12,17 +12,33 @@ import {
 	createNewFestivalSuggestion,
 	FestivalSuggestionRepositoryError,
 	getFestivalForSuggestion,
+	getPendingFestivalSuggestions,
 	getSuggestionCommunities,
-	requireSuggestionCommunity
+	requireSuggestionCommunity,
+	reviewFestivalSuggestion
 } from '../../../src/lib/server/repositories/festival-suggestion-repository';
+import type { PermissionProfile } from '../../../src/lib/domain/permissions';
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
 
 const SUBMITTER_ID = '20000000-0000-4000-8000-000000000001';
+const SUGGESTION_ID = '40000000-0000-4000-8000-000000000001';
 const COMMUNITY_ID = '10000000-0000-4000-8000-000000000001';
 const FESTIVAL_ID = '30000000-0000-4000-8000-000000000002';
+
+const stewardProfile: PermissionProfile = {
+	role: 'steward',
+	communityId: COMMUNITY_ID,
+	organisationId: null
+};
+
+const userProfile: PermissionProfile = {
+	role: 'user',
+	communityId: null,
+	organisationId: null
+};
 
 const newSuggestionInput: NewFestivalSuggestionInput = {
 	communityId: COMMUNITY_ID,
@@ -255,5 +271,152 @@ describe('getSuggestionCommunities', () => {
 		await expect(getSuggestionCommunities(supabase as never)).rejects.toThrow(
 			FestivalSuggestionRepositoryError
 		);
+	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* Steward review (task 4.7)                                                  */
+/* -------------------------------------------------------------------------- */
+
+const pendingSuggestionRow = {
+	id: SUGGESTION_ID,
+	suggestion_type: 'new_festival' as const,
+	submitter_id: SUBMITTER_ID,
+	festival_id: null,
+	proposed_name: 'River Blessing',
+	proposed_description: 'A blessing ceremony at the river.',
+	proposed_how_it_is_celebrated: 'Offerings are prepared by families.',
+	proposed_event_date: '2027-06-12',
+	proposed_season: null,
+	note: 'Shared by a community elder.',
+	communities: { name: 'Semai' },
+	festivals: null
+};
+
+const pendingEditSuggestionRow = {
+	...pendingSuggestionRow,
+	suggestion_type: 'edit' as const,
+	festival_id: FESTIVAL_ID,
+	proposed_name: 'River Blessing Ceremony',
+	proposed_event_date: null,
+	proposed_season: 'Around June; confirm the annual date with organisers',
+	festivals: { name: 'River Blessing' }
+};
+
+describe('getPendingFestivalSuggestions', () => {
+	it('loads own-community pending suggestions with review display fields', async () => {
+		const builder = createQueryBuilder({ data: [pendingSuggestionRow], error: null });
+		const supabase = createSupabase(builder);
+
+		const suggestions = await getPendingFestivalSuggestions(supabase as never, stewardProfile);
+
+		expect(supabase.from).toHaveBeenCalledWith('festival_suggestions');
+		expect(builder.eq).toHaveBeenCalledWith('community_id', COMMUNITY_ID);
+		expect(builder.eq).toHaveBeenCalledWith('status', 'pending');
+		expect(suggestions).toEqual([
+			{
+				id: SUGGESTION_ID,
+				suggestionType: 'new_festival',
+				submitterEmail: null,
+				communityName: 'Semai',
+				targetFestivalId: null,
+				targetFestivalName: null,
+				proposedName: 'River Blessing',
+				proposedDescription: 'A blessing ceremony at the river.',
+				proposedHowItIsCelebrated: 'Offerings are prepared by families.',
+				proposedEventDate: '2027-06-12',
+				proposedSeason: null,
+				note: 'Shared by a community elder.',
+				dateOrSeasonLabel: '12 June 2027'
+			}
+		]);
+	});
+
+	it('labels an edit suggestion with its target festival and seasonal text', async () => {
+		const builder = createQueryBuilder({ data: [pendingEditSuggestionRow], error: null });
+		const supabase = createSupabase(builder);
+
+		const suggestions = await getPendingFestivalSuggestions(supabase as never, stewardProfile);
+
+		expect(suggestions[0]?.suggestionType).toBe('edit');
+		expect(suggestions[0]?.targetFestivalId).toBe(FESTIVAL_ID);
+		expect(suggestions[0]?.targetFestivalName).toBe('River Blessing');
+		expect(suggestions[0]?.dateOrSeasonLabel).toBe(
+			'Around June; confirm the annual date with organisers'
+		);
+	});
+
+	it('throws a repository error for a non-steward profile before querying', async () => {
+		const supabase = { from: vi.fn() };
+
+		await expect(
+			getPendingFestivalSuggestions(supabase as never, userProfile)
+		).rejects.toThrow(FestivalSuggestionRepositoryError);
+		expect(supabase.from).not.toHaveBeenCalled();
+	});
+
+	it('throws a repository error when the query fails', async () => {
+		const supabase = createSupabase(
+			createQueryBuilder({ data: null, error: { message: 'database offline' } })
+		);
+
+		await expect(
+			getPendingFestivalSuggestions(supabase as never, stewardProfile)
+		).rejects.toThrow(FestivalSuggestionRepositoryError);
+	});
+});
+
+describe('reviewFestivalSuggestion', () => {
+	it('records an approve decision through the atomic review function', async () => {
+		const rpc = vi.fn().mockResolvedValue({ error: null });
+		const supabase = { rpc };
+
+		await reviewFestivalSuggestion(supabase as never, stewardProfile, {
+			suggestionId: SUGGESTION_ID,
+			decision: 'approve'
+		});
+
+		expect(rpc).toHaveBeenCalledWith('review_festival_suggestion', {
+			suggestion_id: SUGGESTION_ID,
+			decision: 'approved'
+		});
+	});
+
+	it('records a reject decision through the atomic review function', async () => {
+		const rpc = vi.fn().mockResolvedValue({ error: null });
+		const supabase = { rpc };
+
+		await reviewFestivalSuggestion(supabase as never, stewardProfile, {
+			suggestionId: SUGGESTION_ID,
+			decision: 'reject'
+		});
+
+		expect(rpc).toHaveBeenCalledWith('review_festival_suggestion', {
+			suggestion_id: SUGGESTION_ID,
+			decision: 'rejected'
+		});
+	});
+
+	it('throws a repository error for a non-steward profile before calling the function', async () => {
+		const rpc = vi.fn();
+
+		await expect(
+			reviewFestivalSuggestion({ rpc } as never, userProfile, {
+				suggestionId: SUGGESTION_ID,
+				decision: 'approve'
+			})
+		).rejects.toThrow(FestivalSuggestionRepositoryError);
+		expect(rpc).not.toHaveBeenCalled();
+	});
+
+	it('throws a repository error when the review function rejects the call', async () => {
+		const rpc = vi.fn().mockResolvedValue({ error: { message: 'already reviewed' } });
+
+		await expect(
+			reviewFestivalSuggestion({ rpc } as never, stewardProfile, {
+				suggestionId: SUGGESTION_ID,
+				decision: 'approve'
+			})
+		).rejects.toThrow(FestivalSuggestionRepositoryError);
 	});
 });
