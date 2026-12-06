@@ -16,6 +16,10 @@
 	}
 
 	let { data }: Props = $props();
+
+	// The festival awaiting delete confirmation, or null when no confirm
+	// step is open. Deletion is irreversible, so it always asks first.
+	let festivalIdPendingDelete: string | null = $state(null);
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -38,6 +42,12 @@
 	{#if data.isJustSaved}
 		<p class="steward-festivals__success" role="status">
 			Your changes have been saved and are visible in the community calendar immediately.
+		</p>
+	{/if}
+
+	{#if data.isJustDeleted}
+		<p class="steward-festivals__success" role="status">
+			Your festival has been deleted and no longer appears in the community calendar.
 		</p>
 	{/if}
 
@@ -71,6 +81,33 @@
 					</div>
 					<div class="steward-festivals__actions">
 						<a href="/steward/festivals/{festival.id}/edit">Edit</a>
+						{#if festivalIdPendingDelete === festival.id}
+							<form
+								class="steward-festivals__confirm"
+								method="POST"
+								action="?/delete"
+								aria-label="Confirm deleting {festival.name}"
+							>
+								<input type="hidden" name="festivalId" value={festival.id} />
+								<span class="steward-festivals__confirm-text">Delete this festival?</span>
+								<button class="steward-festivals__delete" type="submit">Delete</button>
+								<button
+									class="steward-festivals__cancel"
+									type="button"
+									onclick={() => (festivalIdPendingDelete = null)}
+								>
+									Cancel
+								</button>
+							</form>
+						{:else}
+							<button
+								class="steward-festivals__delete"
+								type="button"
+								onclick={() => (festivalIdPendingDelete = festival.id)}
+							>
+								Delete
+							</button>
+						{/if}
 					</div>
 				</li>
 			{/each}
@@ -161,5 +198,37 @@
 	.steward-festivals__actions {
 		display: flex;
 		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.steward-festivals__confirm {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.steward-festivals__confirm-text {
+		color: var(--color-muted);
+		font-size: 0.875rem;
+	}
+
+	.steward-festivals__delete {
+		padding: 0.5rem 1.25rem;
+		border: 1px solid #b91c1c;
+		border-radius: 0.35rem;
+		background: transparent;
+		color: #b91c1c;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.steward-festivals__cancel {
+		padding: 0.5rem 1.25rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.35rem;
+		background: transparent;
+		color: var(--color-muted);
+		font-weight: 600;
+		cursor: pointer;
 	}
 </style>
