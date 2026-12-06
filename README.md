@@ -76,16 +76,16 @@ The current migrations are applied in this order:
    edits, which stay pending until the community's steward reviews them.
 9. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
    missions so admins can explain approve and reject decisions to stewards.
-10. `20261206170000_add_festival_suggestion_review.sql` — adds the atomic
+10. `20261206170000_add_mission_type.sql` — adds a mission type, such as
+   traditional games or traditional food, so missions describe the kind of
+   cultural activity to complete.
+11. `20261206170001_add_festival_suggestion_review.sql` — adds the atomic
    steward review step: only the community's linked steward can approve or
    reject a suggestion, and an approval applies the festival creation or edit
-   in the same database operation.
-11. `20261206171000_add_product_review_comment.sql` — adds a review comment to
+   in the same database operation. (Renamed from timestamp 20261206170000,
+   which collided with the mission type migration.)
+12. `20261206171000_add_product_review_comment.sql` — adds a review comment to
    products so admins can explain approve and reject decisions to stewards.
-12. `20261206173000_add_mission_type.sql` — adds a mission type, such as
-   traditional games or traditional food, so missions describe the kind of
-   cultural activity to complete. (Renamed from timestamp 20261206170000,
-   which collided with the festival suggestion review migration.)
 13. `20261206190000_add_festival_delete.sql` — adds the policy that lets a
    community's linked steward delete their own community's festival; the
    deletion removes the calendar entry immediately and takes any pending
@@ -105,6 +105,10 @@ The current migrations are applied in this order:
    count function in the public schema so the Supabase API can execute it
    (PostgREST exposes only public functions, which is why counts previously
    stayed at zero).
+18. `20261206235000_grant_activities_delete.sql` — grants the delete
+   privilege on donation drives so the existing admin-only deletion policy
+   can actually run; without this grant every admin delete failed with a
+   database permission error.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
