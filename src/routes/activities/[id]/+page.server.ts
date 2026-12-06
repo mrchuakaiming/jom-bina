@@ -1,7 +1,7 @@
 /**
  * Server load and actions for the donation drive detail page.
  */
-import { fail, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 import {
@@ -10,6 +10,7 @@ import {
 	joinDonationDrive,
 	withdrawFromDonationDrive
 } from '#lib/server/activities.js';
+import { canManageOrganisation } from '#lib/domain/permissions.js';
 import { requireSession } from '#lib/server/protected-action.js';
 
 /* -------------------------------------------------------------------------- */
@@ -19,26 +20,40 @@ import { requireSession } from '#lib/server/protected-action.js';
 /**
  * Loads one donation drive and the signed-in user's participation state.
  *
- * An unknown or invisible drive ID (including unpublished drives for regular
- * users, hidden by RLS) shows the not-found state.
+ * Visibility follows the verification rules: regular users only reach
+ * approved drives; the owning NGO and admins also reach pending and rejected
+ * drives, matching their management views. An unknown or forbidden drive ID
+ * shows the not-found state.
  *
  * @param event - SvelteKit server load event.
- * @returns The drive, participation state, and a safe return path.
+ * @returns The drive, participation state, and management permissions.
  */
-export const load: PageServerLoad = async ({ locals, params }) => {
-	const drive = await getDonationDrive(locals.supabase, params.id);
+export const load: PageServerLoad = async (event) => {
+	const { userId, profile } = await requireSession(event);
+
+	const drive = await getDonationDrive(event.locals.supabase, event.params.id);
 
 	if (!drive) {
-		throw redirect(404, '/activities');
+		throw error(404, 'Donation drive not found.');
 	}
 
-	const { session, user } = await locals.safeGetSession();
-	const hasJoined =
-		session && user ? await hasUserJoined(locals.supabase, drive.id, user.id) : false;
+	// The published view is approved-only; pending and rejected drives stay
+	// reachable for the owning NGO and admins, matching their management
+	// views. RLS already hides other organisations' drives; this explicit
+	// check keeps the intended rule if a policy is ever relaxed.
+	const canManage =
+		profile.role === 'admin' || canManageOrganisation(profile, drive.organisationId ?? '');
+
+	if (drive.status !== 'approved' && !canManage) {
+		throw error(404, 'Donation drive not found.');
+	}
+
+	const hasJoined = await hasUserJoined(event.locals.supabase, drive.id, userId);
 
 	return {
 		drive,
-		hasJoined
+		hasJoined,
+		canManage
 	};
 };
 
