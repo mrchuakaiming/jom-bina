@@ -76,11 +76,16 @@
 - [ ] 8.5 Verify README setup steps, seed data, and demo credentials for all four roles match the deployed preview
 - [ ] 8.6 Record a short demo walkthrough covering directory, calendar, passport, marketplace, and donation drives; verify the recording plays without errors
 
+## 9. Festival deletion follow-up (festival-calendar)
+
+- [ ] 9.1 Add a `festivals_steward_delete` RLS policy and migration so a steward can delete festivals belonging only to their linked community; remove the festival from the calendar immediately, cascade-remove its pending edit suggestions (matching the existing `festival_suggestions_festival_id_fkey`), and require an explicit confirmation in the management list UI; verify own-community deletion succeeds, cross-community deletion is rejected by server validation and RLS, non-steward roles are rejected, and deleted festivals disappear from the public calendar
+
 ## Workflow follow-up
 
 - Archive the change after the project's review requirements are satisfied.
 - Verify the archived result.
 # Tasks
+
 
 ## 1. Project setup and Supabase foundation
 
