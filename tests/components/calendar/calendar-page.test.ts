@@ -37,6 +37,14 @@ const festivals = [
 		communityName: 'Mah Meri',
 		eventDate: null,
 		season: 'After the rice harvest'
+	},
+	{
+		id: 'festival-d',
+		name: 'River Blessing',
+		communityId: 'community-a',
+		communityName: 'Mah Meri',
+		eventDate: '2026-05-20',
+		season: null
 	}
 ];
 
@@ -125,5 +133,81 @@ describe('Festival calendar page', () => {
 		expect(screen.getByRole('link', { name: 'Harvest Season Gathering' })).toBeTruthy();
 		expect(screen.getByText('After the rice harvest')).toBeTruthy();
 		expect(screen.queryByRole('table', { name: /Harvest Season Gathering/ })).toBeNull();
+	});
+
+	it('filters dated festivals by community only while keeping seasonal entries in their own section', async () => {
+		renderCalendar('2026-03');
+
+		await fireEvent.change(screen.getByLabelText('Community'), {
+			target: { value: 'community-a' }
+		});
+
+		expect(screen.getByRole('link', { name: 'Zebra Celebration' })).toBeTruthy();
+		expect(screen.queryByRole('link', { name: 'Amber Celebration' })).toBeNull();
+		expect(screen.getByRole('heading', { level: 2, name: 'Seasonal festivals' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Harvest Season Gathering' })).toBeTruthy();
+	});
+
+	it('combines the community filter and month navigation with AND logic', async () => {
+		renderCalendar('2026-05');
+
+		await fireEvent.change(screen.getByLabelText('Community'), {
+			target: { value: 'community-a' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+
+		expect(screen.getByRole('heading', { level: 2, name: 'June 2026' })).toBeTruthy();
+		expect(screen.getByText(/No dated festivals are listed/)).toBeTruthy();
+		expect(screen.queryByRole('link', { name: 'Zebra Celebration' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Amber Celebration' })).toBeNull();
+	});
+
+	it('shows seasonal entries in the separate section rather than as a month match', () => {
+		renderCalendar('2026-03');
+
+		const seasonalSection = screen.getByRole('region', { name: 'Seasonal festivals' }) as HTMLElement;
+		expect(within(seasonalSection).getByRole('link', { name: 'Harvest Season Gathering' })).toBeTruthy();
+		expect(screen.queryByRole('table', { name: /Harvest Season Gathering/ })).toBeNull();
+	});
+
+	it('does not match a festival from the same month in a different year', async () => {
+		renderCalendar('2027-03');
+
+		expect(screen.getByRole('heading', { level: 2, name: 'March 2027' })).toBeTruthy();
+		expect(screen.queryByRole('link', { name: 'Zebra Celebration' })).toBeNull();
+		expect(screen.getByText(/No dated festivals are listed/)).toBeTruthy();
+		// The seasonal entry stays in its own section, never as a March match.
+		expect(screen.getByRole('link', { name: 'Harvest Season Gathering' })).toBeTruthy();
+	});
+
+	it('clears the community filter from the empty state and shows every community again', async () => {
+		renderCalendar('2026-05');
+
+		await fireEvent.change(screen.getByLabelText('Community'), {
+			target: { value: 'community-b' }
+		});
+
+		expect(screen.getByText(/No dated festivals are listed/)).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Clear community filter' })).toBeTruthy();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Clear community filter' }));
+
+		expect((screen.getByLabelText('Community') as HTMLSelectElement).value).toBe('');
+		expect(screen.queryByRole('button', { name: 'Clear community filter' })).toBeNull();
+		expect(screen.getByRole('link', { name: 'River Blessing' })).toBeTruthy();
+	});
+
+	it('keeps the cleared community filter when switching views', async () => {
+		renderCalendar('2026-03');
+
+		await fireEvent.change(screen.getByLabelText('Community'), {
+			target: { value: 'community-a' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Clear community filter' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Chronological list' }));
+
+		expect((screen.getByLabelText('Community') as HTMLSelectElement).value).toBe('');
+		expect(screen.getByRole('link', { name: 'Amber Celebration' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Zebra Celebration' })).toBeTruthy();
 	});
 });
