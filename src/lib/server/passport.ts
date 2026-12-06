@@ -267,12 +267,59 @@ export type PendingMission = {
 	status: string;
 };
 
+export type StewardMission = {
+	id: string;
+	title: string;
+	status: 'pending' | 'approved' | 'rejected';
+	reviewComment: string | null;
+	createdAt: string | null;
+};
+
 /**
  * Loads missions for admin review.
  *
  * @param supabase - Cookie-aware server Supabase client.
  * @returns Pending missions.
  */
+/**
+ * Loads missions created for the steward's linked community, including review status.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted steward profile.
+ * @returns Missions for the steward's community, newest first.
+ */
+export async function loadStewardMissions(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+): Promise<StewardMission[]> {
+	if (profile.role !== 'steward' || !profile.communityId) {
+		return [];
+	}
+
+	const { data, error } = await supabase
+		.from('missions')
+		.select('id, title, status, review_comment, created_at')
+		.eq('community_id', profile.communityId)
+		.order('created_at', { ascending: false });
+
+	if (error || !data) {
+		return [];
+	}
+
+	return (data as Array<{
+		id: string;
+		title: string;
+		status: 'pending' | 'approved' | 'rejected';
+		review_comment: string | null;
+		created_at: string | null;
+	}>).map((row) => ({
+		id: row.id,
+		title: row.title,
+		status: row.status,
+		reviewComment: row.review_comment,
+		createdAt: row.created_at,
+	}));
+}
 export async function loadPendingMissions(supabase: SupabaseClient): Promise<PendingMission[]> {
 	const { data, error } = await supabase
 		.from('missions')
@@ -317,9 +364,15 @@ export async function reviewMission(
 	profile: UserProfile,
 	missionId: string,
 	decision: 'approved' | 'rejected',
+	reviewComment = '',
 ): Promise<AwardStampResult> {
 	if (profile.role !== 'admin') {
 		return { ok: false, message: 'Only admins can review missions.' };
+	}
+
+	const trimmedComment = reviewComment.trim();
+	if (decision === 'rejected' && !trimmedComment) {
+		return { ok: false, message: 'Please add a reason when rejecting a mission.' };
 	}
 
 	const { error } = await supabase
@@ -328,6 +381,7 @@ export async function reviewMission(
 			status: decision,
 			reviewed_by: profile.id,
 			reviewed_at: new Date().toISOString(),
+			review_comment: trimmedComment || null,
 		})
 		.eq('id', missionId)
 		.eq('status', 'pending');
