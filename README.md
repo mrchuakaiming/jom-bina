@@ -61,16 +61,16 @@ The current migrations are applied in this order:
 3. `20261204182842_reconcile_four_role_model.sql` — reconciles the schema for
    the four-role model, adding organisations, applications, verification
    states, user QR tokens, and updated access policies.
-4. `20261205120000_add_product_moderation.sql` — adds marketplace product
+4. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
+   signed-in account withdraw its own donation drive participation.
+5. `20261205120000_add_product_moderation.sql` — adds marketplace product
    moderation: steward submissions start as pending, and only admin-approved
    products are publicly listed.
-5. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
+6. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
+   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
+7. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
    catalogue products without a signed-in steward session, because seed runs
    happen outside the app.
-6. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
-   signed-in account withdraw its own donation drive participation.
-7. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
-   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
 8. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
    missions so admins can explain approve and reject decisions to stewards.
 9. `20261206170000_add_mission_type.sql` — adds a mission type, such as
