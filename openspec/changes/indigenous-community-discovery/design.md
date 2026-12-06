@@ -19,7 +19,7 @@ The repository is greenfield (one initial commit, README only), so there is no e
 **Goals:**
 
 - Ship one deployable website that covers all six capabilities in the proposal.
-- Keep public content readable without sign-in while protecting writes and personal progress with Supabase Row Level Security (RLS).
+- Require sign-in before browsing app pages, and protect writes and personal progress with Supabase Row Level Security (RLS).
 - Make steward, NGO, and admin permissions explicit and enforce them by role and linked scope.
 - Make steward edits safe by scoping every write to the steward's linked community.
 - Make NGO donation drive submissions and steward mission submissions pass through admin verification.

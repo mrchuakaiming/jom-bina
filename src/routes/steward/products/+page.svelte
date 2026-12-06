@@ -34,6 +34,7 @@
 </svelte:head>
 
 <section class="steward-products" aria-labelledby="steward-products-title">
+	<p class="steward-products__back"><a href="/steward">Back to Steward Dashboard</a></p>
 	<h1 id="steward-products-title">
 		{data.communityName ? `Products for ${data.communityName}` : 'Your products'}
 	</h1>
@@ -79,6 +80,7 @@
 </section>
 
 <style>
+	.steward-products__back { margin: 0; }
 	.steward-products__intro {
 		color: var(--color-muted);
 	}
