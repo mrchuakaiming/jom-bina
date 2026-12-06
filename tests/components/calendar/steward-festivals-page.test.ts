@@ -1,7 +1,7 @@
 /**
  * Tests for the steward festival management list page component.
  */
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import StewardFestivalsPage from '../../../src/routes/steward/festivals/+page.svelte';
@@ -107,5 +107,47 @@ describe('Steward festivals page', () => {
 		});
 
 		expect(screen.getByRole('link', { name: 'Add a festival' })).toBeTruthy();
+	});
+
+	it('shows the deletion confirmation after a redirect with the query flag', () => {
+		render(StewardFestivalsPage, {
+			props: { data: { festivals, isJustCreated: false, isJustSaved: false, isJustDeleted: true } }
+		});
+
+		expect(
+			screen.getByText(
+				'Your festival has been deleted and no longer appears in the community calendar.'
+			)
+		).toBeTruthy();
+	});
+
+	it('asks for confirmation before deleting a festival', async () => {
+		render(StewardFestivalsPage, {
+			props: { data: { festivals, isJustCreated: false, isJustSaved: false } }
+		});
+
+		// Every festival row starts with a plain Delete button that posts nothing.
+		const deleteButtons = screen.getAllByRole('button', { name: 'Delete' });
+		expect(deleteButtons.length).toBe(festivals.length);
+
+		await fireEvent.click(deleteButtons[0] as HTMLButtonElement);
+
+		// After choosing Delete, the row asks for confirmation instead of
+		// submitting the deletion immediately.
+		expect(screen.getByText('Delete this festival?')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+	});
+
+	it('keeps the deletion unsubmitted when the steward cancels', async () => {
+		render(StewardFestivalsPage, {
+			props: { data: { festivals, isJustCreated: false, isJustSaved: false } }
+		});
+
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0] as HTMLButtonElement);
+		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+		// The confirmation disappears and the row returns to its initial state.
+		expect(screen.queryByText('Delete this festival?')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
 	});
 });
