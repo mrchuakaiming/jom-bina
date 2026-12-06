@@ -73,6 +73,9 @@ The current migrations are applied in this order:
    that lets a signed-in steward confirm a passport QR token when awarding a stamp.
 8. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
    missions so admins can explain approve and reject decisions to stewards.
+9. `20261206170000_add_mission_type.sql` — adds a mission type, such as
+   traditional games or traditional food, so missions describe the kind of
+   cultural activity to complete.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
