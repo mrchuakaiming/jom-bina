@@ -5,7 +5,6 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import AppShell from '#lib/components/layout/AppShell.svelte';
-	import { isSteward } from '#lib/domain/permissions.js';
 	import type { LayoutProps } from './$types';
 
 	/* -------------------------------------------------------------------------- */
@@ -18,10 +17,9 @@
 	/* Derived UI state                                                           */
 	/* -------------------------------------------------------------------------- */
 
-	// The role comes from the server-loaded trusted profile, never from the
-	// browser, so the steward link hides itself correctly on the client too.
+	// The session flag comes from the server-loaded validated session, never
+	// from the browser, so navigation hides itself correctly on the client too.
 	const isSignedIn = $derived(Boolean(data.session));
-	const isStewardProfile = $derived(isSteward(data.profile));
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -30,6 +28,6 @@
 	<title>Warisan</title>
 </svelte:head>
 
-<AppShell isSignedIn={isSignedIn} isSteward={isStewardProfile}>
+<AppShell isSignedIn={isSignedIn}>
 	{@render children()}
 </AppShell>
