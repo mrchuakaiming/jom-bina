@@ -39,6 +39,7 @@
 - [x] 4.6 Add a migration and RLS-protected `festival_suggestions` workflow for signed-in `user` accounts to suggest a new festival or propose edits to an existing festival; store suggestions as pending, keep published festival records unchanged until approval, allow users to suggest text fields but not change community assignment or images, and provide `/calendar/suggest` plus an edit-suggestion action from `/calendar/[id]`; verify new-festival and edit suggestions validate, invalid submissions are rejected, suggestions do not change public data while pending, ordinary users cannot directly write to `festivals`, and submitters can access only their own suggestions
 - [x] 4.7 Implement the steward suggestion-review queue at `/steward/festivals/suggestions`; allow only the steward linked to the suggestion's community to approve or reject, apply approved new-festival suggestions by creating a festival, apply approved edit suggestions to the target festival, keep rejected suggestions from changing public data, and record status, submitter, reviewer, and review timestamp; make review and application atomic; verify own-community approval/rejection, approved create/edit visibility, rejected no-change behavior, cross-community denial, non-steward denial, pending-suggestion privacy, and duplicate-review prevention
 - [x] 4.8 Document festival fields, exact-date versus seasonal conventions, month/year filtering, recurrence limitations, optional image rules, immediate steward publication, ordinary-user suggestion workflow, and steward review rules in README; verify the documentation matches the implemented routes and behavior
+- [ ] 4.9 Add a `festivals_steward_delete` RLS policy and migration so a steward can delete festivals belonging only to their linked community; remove the festival from the calendar immediately, cascade-remove its pending edit suggestions (matching the existing `festival_suggestions_festival_id_fkey`), and require an explicit confirmation in the management list UI; verify own-community deletion succeeds, cross-community deletion is rejected by server validation and RLS, non-steward roles are rejected, and deleted festivals disappear from the public calendar
 
 ## 5. Learning passport (learning-passport)
 
@@ -75,10 +76,6 @@
 - [ ] 8.4 Smoke-test steward, NGO, and admin role flows, including own-scope saves, cross-scope rejection, and admin verification; verify expected accepts/rejects on the preview deployment
 - [ ] 8.5 Verify README setup steps, seed data, and demo credentials for all four roles match the deployed preview
 - [ ] 8.6 Record a short demo walkthrough covering directory, calendar, passport, marketplace, and donation drives; verify the recording plays without errors
-
-## 9. Festival deletion follow-up (festival-calendar)
-
-- [ ] 9.1 Add a `festivals_steward_delete` RLS policy and migration so a steward can delete festivals belonging only to their linked community; remove the festival from the calendar immediately, cascade-remove its pending edit suggestions (matching the existing `festival_suggestions_festival_id_fkey`), and require an explicit confirmation in the management list UI; verify own-community deletion succeeds, cross-community deletion is rejected by server validation and RLS, non-steward roles are rejected, and deleted festivals disappear from the public calendar
 
 ## Workflow follow-up
 
