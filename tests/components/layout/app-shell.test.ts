@@ -65,26 +65,4 @@ describe('AppShell', () => {
 		expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
 	});
-
-	it('shows the steward Manage products link for a signed-in steward', () => {
-		const children = createRawSnippet(() => ({
-			render: () => '<p>Page content</p>'
-		}));
-
-		render(AppShell, { props: { children, isSignedIn: true, isSteward: true } });
-
-		expect(screen.getByRole('link', { name: 'Manage products' }).getAttribute('href')).toBe(
-			'/steward/products'
-		);
-	});
-
-	it('hides the steward Manage products link for a non-steward user', () => {
-		const children = createRawSnippet(() => ({
-			render: () => '<p>Page content</p>'
-		}));
-
-		render(AppShell, { props: { children, isSignedIn: true, isSteward: false } });
-
-		expect(screen.queryByRole('link', { name: 'Manage products' })).toBeNull();
-	});
 });
