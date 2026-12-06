@@ -53,6 +53,36 @@
 			{/each}
 		</ul>
 	{/if}
+
+	{#if canManage && data.ownSubmissions.length > 0}
+		<section aria-labelledby="own-submissions-title" class="activities-submissions">
+			<h2 id="own-submissions-title">Your organisation's submissions</h2>
+			<p class="activities-submissions__hint">
+				Pending and rejected submissions are only visible to your organisation until an
+				administrator approves them.
+			</p>
+			<ul class="activities-list">
+				{#each data.ownSubmissions as drive (drive.id)}
+					<li>
+						<DriveCard drive={drive satisfies DonationDrive}>
+							{#snippet badge()}
+								<span
+									class="activities-status activities-status--{drive.status}"
+									data-status={drive.status}
+								>
+									{drive.status === 'pending'
+										? 'Pending verification'
+										: drive.status === 'rejected'
+											? 'Rejected — not public'
+											: 'Approved'}
+								</span>
+							{/snippet}
+						</DriveCard>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 </section>
 
 <style>
@@ -70,5 +100,37 @@
 		padding: 0;
 		display: grid;
 		gap: 1rem;
+	}
+
+	.activities-submissions {
+		margin-top: 2.5rem;
+	}
+
+	.activities-submissions__hint {
+		color: var(--color-muted);
+		font-size: 0.9rem;
+	}
+
+	.activities-status {
+		display: inline-block;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+
+	.activities-status--pending {
+		background: #fef3c7;
+		color: #92400e;
+	}
+
+	.activities-status--rejected {
+		background: #fee2e2;
+		color: #991b1b;
+	}
+
+	.activities-status--approved {
+		background: #d1fae5;
+		color: #065f46;
 	}
 </style>
