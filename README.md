@@ -69,8 +69,10 @@ The current migrations are applied in this order:
    happen outside the app.
 6. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
    signed-in account withdraw its own donation drive participation.
-5. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
+7. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
    that lets a signed-in steward confirm a passport QR token when awarding a stamp.
+8. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
+   missions so admins can explain approve and reject decisions to stewards.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -248,7 +250,7 @@ The Learning Passport is available at `/passport` for signed-in `user` and `stew
 - **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
 - **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
 - **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
-- **Steward feedback:** stewards can see their submitted missions and the admin's review comment on the Create a mission page.
+- **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
 
 ## Authentication setup
 
