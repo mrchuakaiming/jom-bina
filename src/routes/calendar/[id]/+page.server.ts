@@ -61,10 +61,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
  * The suggestion is scoped to the festival's own community, and only text
  * fields may be proposed: community assignment and images are never
  * suggested. The published `festivals` row is unchanged until the linked
- * steward approves the suggestion (task 4.7).
+ * steward approves the suggestion (task 4.7). The action is named `edit` to
+ * match the `actionName` the shared SuggestionForm posts to.
  */
 export const actions: Actions = {
-	suggestEdit: async (event) => {
+	edit: async (event) => {
 		const { userId, profile } = await requireSession(event);
 
 		// Only ordinary-user accounts may use the suggestion workflow.
