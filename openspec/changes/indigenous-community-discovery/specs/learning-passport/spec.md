@@ -8,13 +8,13 @@ Turns exploration into a guided learning experience where users follow verified 
 
 ### Requirement: Published mission catalog
 
-The system SHALL present only admin-verified missions in the learning passport. Each mission shows its title, mission type, linked community, completion criteria, and stamp label.
+The system SHALL present only admin-verified missions on a dedicated missions page, reachable from a `Missions` navigation link beside the `Passport` link. Each mission shows its title, mission type, linked community, completion criteria, stamp label, and progress status.
 
-#### Scenario: User opens the passport
+#### Scenario: User opens the missions page
 
 - **GIVEN** one or more admin-approved missions and a signed-in `user` or `steward` account
-- **WHEN** they open their learning passport
-- **THEN** the system lists the approved missions with their title, mission type, community, completion criteria, and stamp label
+- **WHEN** they open the missions page
+- **THEN** the system lists the approved missions with their title, mission type, community, completion criteria, stamp label, and progress status
 
 #### Scenario: Pending or rejected mission is hidden
 
@@ -25,8 +25,36 @@ The system SHALL present only admin-verified missions in the learning passport. 
 #### Scenario: Mission already earned
 
 - **GIVEN** a person has already earned a mission's stamp
-- **WHEN** the catalog is displayed
+- **WHEN** the missions page is displayed
 - **THEN** the system marks that mission as completed
+
+### Requirement: Self-reported mission progress
+
+The system SHALL let a signed-in `user` or `steward` mark an approved mission as in progress and back to not started. Earned stamps always show as completed regardless of the self-reported status.
+
+#### Scenario: User marks a mission in progress
+
+- **GIVEN** a signed-in `user` or `steward` viewing an approved mission they have not earned
+- **WHEN** they choose to mark the mission as in progress
+- **THEN** the system stores the mission as in progress for that account and shows it as In Progress
+
+#### Scenario: User marks a mission not started
+
+- **GIVEN** a signed-in `user` or `steward` with a mission marked in progress
+- **WHEN** they choose to mark the mission as not started
+- **THEN** the system removes the in progress record and shows the mission as Not Started
+
+#### Scenario: Earned mission shows completed
+
+- **GIVEN** a person has already earned a mission's stamp
+- **WHEN** the missions page is displayed
+- **THEN** the system shows the mission as Completed and offers no progress action for it
+
+#### Scenario: Non-owner cannot change another account's progress
+
+- **GIVEN** a signed-in account
+- **WHEN** it attempts to change the mission progress of a different account
+- **THEN** the system rejects the attempt because progress records are owned by the account that created them
 
 ### Requirement: Steward mission creation
 
