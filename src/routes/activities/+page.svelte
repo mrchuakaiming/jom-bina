@@ -59,7 +59,8 @@
 			<h2 id="own-submissions-title">Your organisation's submissions</h2>
 			<p class="activities-submissions__hint">
 				Pending and rejected submissions are only visible to your organisation until an
-				administrator approves them.
+				administrator approves them. The participant count shows how many people have joined each
+				drive.
 			</p>
 			<ul class="activities-list">
 				{#each data.ownSubmissions as drive (drive.id)}
@@ -75,6 +76,9 @@
 										: drive.status === 'rejected'
 											? 'Rejected — not public'
 											: 'Approved'}
+								</span>
+								<span class="activities-count" data-count={drive.id}>
+									Participants: {data.participationCounts[drive.id] ?? 0}
 								</span>
 							{/snippet}
 						</DriveCard>
@@ -107,8 +111,7 @@
 	}
 
 	.activities-submissions__hint {
-		color: var(--color-muted);
-		font-size: 0.9rem;
+		color: var(--color-muted);		font-size: 0.9rem;
 	}
 
 	.activities-status {
@@ -127,6 +130,17 @@
 	.activities-status--rejected {
 		background: #fee2e2;
 		color: #991b1b;
+	}
+
+	.activities-count {
+		display: inline-block;
+		margin-left: 0.5rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		font-size: 0.8rem;
+		font-weight: 600;
+		background: #e0f2fe;
+		color: #075985;
 	}
 
 	.activities-status--approved {
