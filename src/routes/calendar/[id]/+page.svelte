@@ -2,17 +2,18 @@
   @file Festival detail page showing one festival's full information.
 -->
 <script lang="ts">
-	import type { ActionData, PageData } from './$types';
+	import type { PageProps } from './$types';
 
 	import FestivalDetail from '#lib/features/festival-calendar/components/FestivalDetail.svelte';
 	import SuggestionForm from '#lib/features/festival-calendar/components/SuggestionForm.svelte';
 
-	interface Props {
-		data: PageData;
-		form: ActionData | null;
-	}
+	let { data, form }: PageProps = $props();
 
-	let { data, form }: Props = $props();
+	// The edit-suggestion action is offered only to ordinary-user accounts;
+	// stewards, NGO, and admin accounts manage or review content directly,
+	// so the call to action is hidden for them. The role comes from the
+	// server-loaded trusted profile, never from the browser.
+	const isOrdinaryUser = $derived(data.profile?.role === 'user');
 
 	// The edit-suggestion form is shown after the visitor chooses the
 	// suggestion action; a completed submission replaces the call to action
@@ -31,36 +32,38 @@
 
 	<FestivalDetail festival={data.festival} />
 
-	<div class="festival-page__suggest">
-		{#if form?.suggestionSuccess}
-			<p class="festival-page__success" role="status">{form.suggestionSuccess}</p>
-		{:else if isSuggestingEdit}
-			<SuggestionForm
-				title="Suggest an edit"
-				actionName="edit"
-				targetFestival={{
-					id: data.festival.id,
-					name: data.festival.name,
-					description: data.festival.description,
-					howItIsCelebrated: data.festival.howItIsCelebrated,
-					eventDate: data.festival.datedEventDate,
-					season: data.festival.seasonalDescription
-				}}
-				{form}
-			/>
-		{:else}
-			<button
-				class="festival-page__suggest-button"
-				type="button"
-				onclick={() => (isSuggestingEdit = true)}
-			>
-				Suggest an edit to this festival
-			</button>
-			<p class="festival-page__suggest-hint">
-				Your suggestion is reviewed by the community's steward before anything changes.
-			</p>
-		{/if}
-	</div>
+	{#if isOrdinaryUser}
+		<div class="festival-page__suggest">
+			{#if form?.suggestionSuccess}
+				<p class="festival-page__success" role="status">{form.suggestionSuccess}</p>
+			{:else if isSuggestingEdit}
+				<SuggestionForm
+					title="Suggest an edit"
+					actionName="edit"
+					targetFestival={{
+						id: data.festival.id,
+						name: data.festival.name,
+						description: data.festival.description,
+						howItIsCelebrated: data.festival.howItIsCelebrated,
+						eventDate: data.festival.datedEventDate,
+						season: data.festival.seasonalDescription
+					}}
+					{form}
+				/>
+			{:else}
+				<button
+					class="festival-page__suggest-button"
+					type="button"
+					onclick={() => (isSuggestingEdit = true)}
+				>
+					Suggest an edit to this festival
+				</button>
+				<p class="festival-page__suggest-hint">
+					Your suggestion is reviewed by the community's steward before anything changes.
+				</p>
+			{/if}
+		</div>
+	{/if}
 </section>
 
 <style>
