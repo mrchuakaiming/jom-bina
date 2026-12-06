@@ -19,6 +19,10 @@
 			<h2 class="admin-dashboard__card-title">Mission approvals</h2>
 			<p class="admin-dashboard__card-text">Review steward-submitted missions and approve or reject them.</p>
 		</a>
+		<a class="admin-dashboard__card" href="/admin/products">
+			<h2 class="admin-dashboard__card-title">Product approvals</h2>
+			<p class="admin-dashboard__card-text">Review steward-submitted products and pending edits, then approve or reject them.</p>
+		</a>
 	</nav>
 </section>
 
