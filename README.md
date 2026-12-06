@@ -66,6 +66,10 @@ The current migrations are applied in this order:
 5. `20261206220000_drive_delete_and_join_counts.sql` — adds the admin-only
    donation drive deletion policy and the aggregate participation count
    function used by the NGO and admin management views.
+6. `20261206231500_expose_join_counts_rpc.sql` — recreates the participation
+   count function in the public schema so the Supabase API can execute it
+   (PostgREST exposes only public functions, which is why counts previously
+   stayed at zero).
 5. `20261205120000_add_product_moderation.sql` — adds marketplace product
    moderation: steward submissions start as pending, and only admin-approved
    products are publicly listed.
