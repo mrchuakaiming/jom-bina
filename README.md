@@ -76,6 +76,10 @@ The current migrations are applied in this order:
    steward review step: only the community's linked steward can approve or
    reject a suggestion, and an approval applies the festival creation or edit
    in the same database operation.
+9. `20261206190000_add_festival_delete.sql` — adds the policy that lets a
+   community's linked steward delete their own community's festival; the
+   deletion removes the calendar entry immediately and takes any pending
+   edit suggestions for it with it.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -332,7 +336,7 @@ reviewing a suggestion or during direct management.
 | `/calendar` | All signed-in users | Month grid and chronological list with community filter, month navigation, and the **Suggest a festival** action. |
 | `/calendar/[id]` | All signed-in users | Festival detail page (name, community, date or season, description, how it is celebrated) with the **Suggest an edit to this festival** action; unknown IDs return a not-found page. |
 | `/calendar/suggest` | `user` role | Suggest a new festival for a community. |
-| `/steward/festivals` | Linked stewards | List their own community's festivals, with **Add a festival** and **Review suggestions**. |
+| `/steward/festivals` | Linked stewards | List their own community's festivals, with **Add a festival**, **Review suggestions**, and per-festival **Delete** (with confirmation). |
 | `/steward/festivals/new` | Linked stewards | Create a festival for their linked community. |
 | `/steward/festivals/[id]/edit` | Linked stewards | Edit one of their own community's festivals, including image upload, replacement, and removal. |
 | `/steward/festivals/suggestions` | Linked stewards | Review pending suggestions for their community. |
@@ -342,8 +346,8 @@ reviewing a suggestion or during direct management.
 A steward signs in and opens **Manage festivals** in the header
 (`/steward/festivals`). The managed community is always taken from the
 authenticated steward profile, never from the form, and Row Level Security
-(`festivals_steward_insert`, `festivals_steward_update`) rejects writes to
-any other community.
+(`festivals_steward_insert`, `festivals_steward_update`,
+`festivals_steward_delete`) rejects writes to any other community.
 
 **Festival management needs no admin approval.** A steward's successful
 create or edit is published immediately: the saved festival or change
@@ -352,6 +356,13 @@ confirmation shown in the management list. A submission is rejected when
 both or neither of the date and season fields are filled, when a required
 text field is missing, or when the image is not JPEG/PNG/WebP or exceeds
 5 MiB.
+
+**Deleting a festival is immediate and irreversible.** A steward deletes
+one of their own community's festivals from the management list by
+choosing **Delete** and confirming the prompt. The festival disappears
+from the public calendar at once, and any pending edit suggestions for it
+are removed with it (a suggestion for a deleted festival can no longer be
+applied). Deleting another community's festival is rejected.
 
 ### Ordinary-user suggestion workflow
 
