@@ -15,11 +15,7 @@ describe('Passport page', () => {
 		render(PassportPage, {
 			props: {
 				data: {
-					isNgoAccount: false,
-					isSteward: false,
-					isAdmin: false,
-					awardTokenPrefill: '',
-					pendingMissions: [],
+					hasPersonalPassport: true,
 					passportQrDataUrl: 'data:image/png;base64,qr-code',
 					passport: {
 						qrToken: 'qr-token-123',
@@ -58,7 +54,7 @@ describe('Passport page', () => {
 		expect(screen.getByText('Community Explorer')).toBeTruthy();
 		expect(screen.getByText('Stamp earned')).toBeTruthy();
 		expect(screen.getByText('Not earned yet')).toBeTruthy();
-		expect(screen.queryByText('qr-token-123')).toBeNull();
+		expect(screen.getByText('qr-token-123')).toBeTruthy();
 
 		const qrButton = screen.getByRole('button', { name: 'Show my QR code' });
 		await fireEvent.click(qrButton);
@@ -68,15 +64,11 @@ describe('Passport page', () => {
 		).toBeTruthy();
 	});
 
-	it('shows a clear message for NGO accounts', () => {
+	it('shows a clear message for accounts without a personal passport', () => {
 		render(PassportPage, {
 			props: {
 				data: {
-					isNgoAccount: true,
-					isSteward: false,
-					isAdmin: false,
-					awardTokenPrefill: '',
-					pendingMissions: [],
+					hasPersonalPassport: false,
 					passportQrDataUrl: null,
 					passport: null,
 				},
@@ -84,7 +76,7 @@ describe('Passport page', () => {
 		});
 
 		expect(
-			screen.getByRole('heading', { name: 'No personal passport for NGO accounts' }),
+			screen.getByRole('heading', { name: 'No personal passport for this account' }),
 		).toBeTruthy();
 	});
 });
