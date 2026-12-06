@@ -63,6 +63,9 @@ The current migrations are applied in this order:
    states, user QR tokens, and updated access policies.
 4. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
    signed-in account withdraw its own donation drive participation.
+5. `20261206220000_drive_delete_and_join_counts.sql` — adds the admin-only
+   donation drive deletion policy and the aggregate participation count
+   function used by the NGO and admin management views.
 5. `20261205120000_add_product_moderation.sql` — adds marketplace product
    moderation: steward submissions start as pending, and only admin-approved
    products are publicly listed.
@@ -298,7 +301,7 @@ records participation only.
 | `/activities/[id]` | All signed-in users | Drive details (goal, impact explanation, joining instructions, date/location) plus the **Join** / **Joined — withdraw** control. |
 | `/activities/new` | NGO accounts only | Create form for a drive belonging to the NGO's own organisation. |
 | `/activities/[id]/edit` | NGO accounts only | Edit form for one of the NGO's own drives. |
-| `/activities/verify` | Admin accounts only | Review pending submissions with **Approve** and **Reject** controls. |
+| `/activities/verify` | Admin accounts only | Review pending submissions with **Approve** and **Reject** controls; **Delete** removes a drive (with a confirmation prompt) and its participation records. |
 
 ### Required donation drive information
 
@@ -319,7 +322,11 @@ server before any database write.
 ### NGO organisation scope
 
 An NGO account's `user_profiles.organisation_id` links it to exactly one
-organisation. Drive creation and editing always attach that organisation ID
+organisation. In the **Your organisation's submissions** section, each drive
+shows an aggregate **Participants** count maintained from the participation
+records; counts never expose individual participant identities and are
+restricted to the organisation's own drives (admins see counts for the
+published list). Drive creation and editing always attach that organisation ID
 from the server-side profile, never from the form, and Row Level Security
 policies (`activities_ngo_insert`, `activities_ngo_update`,
 `activities_owner_read`) reject writes to another organisation's drives.
@@ -346,7 +353,13 @@ policy. Records persist across sign-out and sign-in.
    `/activities` and their details on `/activities/[id]`.
 4. **User joins and withdraws:** on the drive detail page, choose **Join**;
    the page confirms and shows **Joined — withdraw**. Choosing it again
-   removes the participation record and restores **Join**.
+   removes the participation record and restores **Join**. The NGO's
+   Participants count updates on the next listing visit because the server
+   re-queries the database each time.
+5. **Admin deletes a drive (optional):** in the verification view, choose
+   **Delete** and confirm. The drive and its participation records are
+   removed immediately from every listing; a failure message is shown and
+   the drive stays listed if deletion fails.
 
 ### Database and seed notes
 
