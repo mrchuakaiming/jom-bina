@@ -1,3 +1,7 @@
+import {
+	filterDatedFestivals,
+	filterSeasonalFestivals
+} from '#lib/domain/festival-filter.js';
 import type {
 	FestivalCalendarDay,
 	FestivalCalendarView,
@@ -62,7 +66,7 @@ function getMonthDays(
  *
  * @param festivals - Festival records returned by the server load.
  * @param communities - Community options returned by the server load.
-	 * @param initialState - Optional initial state; an omitted month defaults to now.
+ * @param initialState - Optional initial state; an omitted month defaults to now.
  */
 export function createFestivalCalendarViewModel(
 	festivals: FestivalSummary[],
@@ -81,28 +85,15 @@ export function createFestivalCalendarViewModel(
 	let selectedCommunityId = $state(initialState.communityId ?? '');
 	let selectedView = $state<FestivalCalendarView>(initialState.view ?? 'grid');
 
-	const datedFestivals = $derived.by(() =>
-		festivals
-			.filter(
-				(festival) =>
-					festival.eventDate !== null &&
-					festival.eventDate.startsWith(selectedMonth) &&
-					(selectedCommunityId === '' || festival.communityId === selectedCommunityId)
-			)
-			.sort((firstFestival, secondFestival) => {
-				const firstDate = firstFestival.eventDate ?? '';
-				const secondDate = secondFestival.eventDate ?? '';
-				return firstDate.localeCompare(secondDate) || firstFestival.name.localeCompare(secondFestival.name);
-			})
+	const matchingFestivals = $derived.by(() => ({
+		dated: filterDatedFestivals(festivals, selectedMonth, selectedCommunityId),
+		seasonal: filterSeasonalFestivals(festivals, selectedCommunityId)
+	}));
+	const datedFestivals = $derived(
+		sortDatedFestivals(matchingFestivals.dated)
 	);
-	const seasonalFestivals = $derived(
-		festivals.filter(
-			(festival) =>
-				festival.eventDate === null &&
-				festival.season !== null &&
-				(selectedCommunityId === '' || festival.communityId === selectedCommunityId)
-		)
-	);
+	const seasonalFestivals = $derived(matchingFestivals.seasonal);
+	const hasCommunityFilter = $derived(selectedCommunityId.trim().length > 0);
 	const monthDays = $derived(getMonthDays(selectedMonth, datedFestivals));
 	const monthLabel = $derived(
 		new Intl.DateTimeFormat('en-MY', {
@@ -137,6 +128,9 @@ export function createFestivalCalendarViewModel(
 		get seasonalFestivals() {
 			return seasonalFestivals;
 		},
+		get hasCommunityFilter() {
+			return hasCommunityFilter;
+		},
 		get monthDays() {
 			return monthDays;
 		},
@@ -148,6 +142,14 @@ export function createFestivalCalendarViewModel(
 		},
 		setView(view: FestivalCalendarView) {
 			selectedView = view;
+		},
+		/**
+		 * Clears the community filter only. The month is a navigation
+		 * control, not a filter, so it is not reset; only the community
+		 * filter can narrow results to nothing when no community matches.
+		 */
+		clearCommunityFilter() {
+			selectedCommunityId = '';
 		}
 	};
 }
@@ -155,4 +157,20 @@ export function createFestivalCalendarViewModel(
 function shiftMonth(month: string, amount: number): string {
 	const [yearText, monthText] = month.split('-');
 	return formatMonthKey(new Date(Number(yearText), Number(monthText) - 1 + amount, 1));
+}
+
+/**
+ * Orders exact-date festivals for the chronological list view: by event
+ * date ascending, then by name ascending for festivals on the same date.
+ */
+function sortDatedFestivals(festivals: FestivalSummary[]): FestivalSummary[] {
+	return [...festivals].sort((firstFestival, secondFestival) => {
+		const firstDate = firstFestival.eventDate ?? '';
+		const secondDate = secondFestival.eventDate ?? '';
+
+		return (
+			firstDate.localeCompare(secondDate) ||
+			firstFestival.name.localeCompare(secondFestival.name)
+		);
+	});
 }
