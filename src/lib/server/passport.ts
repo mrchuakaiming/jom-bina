@@ -5,7 +5,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { UserProfile } from './user-profile';
 
-/** A published mission shown in the passport catalog. */
+/** Progress state of a mission for the signed-in account. */
+export type MissionProgressStatus = 'completed' | 'in_progress' | 'not_started';
+
+/** A published mission shown in the passport missions catalog. */
 export type PassportMission = {
 	id: string;
 	title: string;
@@ -14,7 +17,7 @@ export type PassportMission = {
 	completionCriteria: string;
 	stampLabel: string;
 	communityName: string;
-	isEarned: boolean;
+	progressStatus: MissionProgressStatus;
 	earnedAt: string | null;
 };
 
@@ -39,6 +42,10 @@ type MissionRow = {
 type StampRow = {
 	mission_id: string;
 	earned_at: string;
+};
+
+type ProgressRow = {
+	mission_id: string;
 };
 
 type ProfileQrRow = {
@@ -118,23 +125,21 @@ export async function getPassportQrToken(
 }
 
 /**
- * Loads approved missions and the user's earned stamps for the passport page.
+ * Loads approved missions with the signed-in account's progress state.
+ *
+ * Earned stamps win over self-reported progress: a stamped mission is always
+ * `completed`, a mission marked in progress is `in_progress`, and everything
+ * else is `not_started`.
  *
  * @param supabase - Cookie-aware server Supabase client.
  * @param profile - Trusted profile for the signed-in account.
- * @returns Passport data including QR token, missions, and progress counts.
- * @throws Error when required passport data cannot be loaded.
+ * @returns Approved missions with progress states, newest title first.
+ * @throws Error when mission or progress data cannot be loaded.
  */
-export async function loadPassportData(
+export async function loadPassportMissions(
 	supabase: SupabaseClient,
 	profile: UserProfile,
-): Promise<PassportData> {
-	const qrToken = await getPassportQrToken(supabase, profile.id);
-
-	if (!qrToken) {
-		throw new Error('Unable to load passport QR token.');
-	}
-
+): Promise<PassportMission[]> {
 	const { data: missionData, error: missionsError } = await supabase
 		.from('missions')
 		.select(MISSION_COLUMNS)
@@ -154,13 +159,34 @@ export async function loadPassportData(
 		throw new Error('Unable to load mission stamps.');
 	}
 
-	const stampsByMissionId = new Map<string, string>();
+	const stampsByMissionId = new Set<string>();
 	for (const stamp of stampData as StampRow[]) {
-		stampsByMissionId.set(stamp.mission_id, stamp.earned_at);
+		stampsByMissionId.add(stamp.mission_id);
 	}
 
-	const missions = (missionData as MissionRow[]).map((mission) => {
-		const earnedAt = stampsByMissionId.get(mission.id) ?? null;
+	const { data: progressData, error: progressError } = await supabase
+		.from('mission_progress')
+		.select('mission_id')
+		.eq('user_id', profile.id);
+
+	if (progressError || !progressData) {
+		throw new Error('Unable to load mission progress.');
+	}
+
+	const startedMissionIds = new Set(
+		(progressData as ProgressRow[]).map((row) => row.mission_id),
+	);
+
+	return (missionData as MissionRow[]).map((mission) => {
+		const earnedAt = stampsByMissionId.has(mission.id)
+			? (stampData as StampRow[]).find((stamp) => stamp.mission_id === mission.id)?.earned_at ??
+				null
+			: null;
+		const progressStatus: MissionProgressStatus = earnedAt
+			? 'completed'
+			: startedMissionIds.has(mission.id)
+				? 'in_progress'
+				: 'not_started';
 
 		return {
 			id: mission.id,
@@ -170,12 +196,89 @@ export async function loadPassportData(
 			completionCriteria: mission.completion_criteria,
 			stampLabel: mission.stamp_label,
 			communityName: getCommunityName(mission.communities),
-			isEarned: earnedAt !== null,
+			progressStatus,
 			earnedAt,
 		};
 	});
+}
 
-	const earnedCount = missions.filter((mission) => mission.isEarned).length;
+/** Result of a self-reported progress action. */
+export type MissionProgressResult =
+	| { ok: true; message: string }
+	| { ok: false; message: string };
+
+/**
+ * Marks an approved mission as in progress for the signed-in account.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted profile for the signed-in account.
+ * @param missionId - Approved mission ID to mark.
+ * @returns A success or failure result with a user-safe message.
+ */
+export async function startMission(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+	missionId: string,
+): Promise<MissionProgressResult> {
+	const { error } = await supabase.from('mission_progress').upsert(
+		{ mission_id: missionId, user_id: profile.id },
+		{ onConflict: 'mission_id,user_id' },
+	);
+
+	if (error) {
+		return { ok: false, message: 'We could not update the mission. Please try again.' };
+	}
+
+	return { ok: true, message: 'Mission marked as in progress.' };
+}
+
+/**
+ * Marks a mission as not started by removing the signed-in account's progress record.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted profile for the signed-in account.
+ * @param missionId - Mission ID to reset.
+ * @returns A success or failure result with a user-safe message.
+ */
+export async function resetMissionProgress(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+	missionId: string,
+): Promise<MissionProgressResult> {
+	const { error } = await supabase
+		.from('mission_progress')
+		.delete()
+		.eq('mission_id', missionId)
+		.eq('user_id', profile.id);
+
+	if (error) {
+		return { ok: false, message: 'We could not update the mission. Please try again.' };
+	}
+
+	return { ok: true, message: 'Mission marked as not started.' };
+}
+
+/**
+ * Loads approved missions and the user's earned stamps for the passport page.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted profile for the signed-in account.
+ * @returns Passport data including QR token and progress counts.
+ * @throws Error when required passport data cannot be loaded.
+ */
+export async function loadPassportData(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+): Promise<PassportData> {
+	const qrToken = await getPassportQrToken(supabase, profile.id);
+
+	if (!qrToken) {
+		throw new Error('Unable to load passport QR token.');
+	}
+
+	const missions = await loadPassportMissions(supabase, profile);
+
+	const earnedCount = missions.filter((mission) => mission.progressStatus === 'completed').length;
 
 	return {
 		qrToken,
