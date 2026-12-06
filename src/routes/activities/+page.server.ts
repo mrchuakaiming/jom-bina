@@ -1,9 +1,11 @@
 /**
- * Server load for the donation drives listing page.
+ * Server load and admin actions for the donation drives listing page.
  */
-import type { PageServerLoad } from './$types';
+import { fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 
 import {
+	deleteDonationDrive,
 	getParticipationCounts,
 	listDonationDrives,
 	listDonationDrivesByStatus
@@ -59,4 +61,39 @@ export const load: PageServerLoad = async (event) => {
 		participationCounts: Object.fromEntries(participationCounts),
 		hasError: false
 	};
+};
+
+/* -------------------------------------------------------------------------- */
+/* Actions                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const actions: Actions = {
+	/**
+	 * Deletes a donation drive directly from the dashboard.
+	 *
+	 * Admin-only through both the trusted profile check and the
+	 * `activities_admin_delete` RLS policy. The database cascade on
+	 * `activity_joins.activity_id` removes participation rows with the drive.
+	 */
+	delete: async (event) => {
+		const { profile } = await requireSession(event);
+
+		if (!isAdmin(profile)) {
+			return fail(403, { deleteError: 'Only administrators can delete donation drives.' });
+		}
+
+		const driveId = event.url.searchParams.get('id');
+
+		if (!driveId) {
+			return fail(400, { deleteError: 'Missing donation drive identifier.' });
+		}
+
+		const deleteError = await deleteDonationDrive(event.locals.supabase, profile, driveId);
+
+		if (deleteError) {
+			return fail(500, { deleteError });
+		}
+
+		return { deleteSuccess: 'Donation drive deleted.' };
+	}
 };
