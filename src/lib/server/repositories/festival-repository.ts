@@ -381,3 +381,42 @@ export async function updateFestival(
 		throw new FestivalRepositoryError('Unable to save this edit. Please try again.');
 	}
 }
+
+/**
+ * Deletes a festival belonging to the authenticated steward's community.
+ *
+ * The deletion publishes immediately: the calendar entry disappears with no
+ * approval step, matching steward create and edit. Pending edit suggestions
+ * targeting the festival are cascade-removed by the database, because such a
+ * suggestion can no longer be applied. The RLS policy
+ * `festivals_steward_delete` is the database boundary.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param festivalId - ID of the festival being deleted.
+ * @param profile - Trusted profile loaded from the authenticated session.
+ * @throws FestivalRepositoryError when the festival is missing, belongs to
+ *   another community, or the delete is rejected.
+ */
+export async function deleteFestival(
+	supabase: SupabaseClient,
+	festivalId: string,
+	profile: PermissionProfile
+): Promise<void> {
+	if (!isFestivalUuid(festivalId)) {
+		throw new FestivalRepositoryError('This festival request is invalid.');
+	}
+
+	const existingFestival = await getFestivalForManagement(supabase, festivalId);
+
+	if (!existingFestival) {
+		throw new FestivalRepositoryError('This festival no longer exists.');
+	}
+
+	requireFestivalManagementScope(profile, existingFestival.communityId);
+
+	const { error } = await supabase.from('festivals').delete().eq('id', festivalId);
+
+	if (error) {
+		throw new FestivalRepositoryError('Unable to delete this festival. Please try again.');
+	}
+}
