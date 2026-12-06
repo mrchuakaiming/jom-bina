@@ -125,7 +125,7 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 		vi.mocked(getFestivalForSuggestion).mockResolvedValue(target);
 		vi.mocked(createFestivalEditSuggestion).mockResolvedValue(undefined);
 
-		const result = await actions.suggestEdit(createEvent({ profile: userProfile }) as never);
+		const result = await actions.edit(createEvent({ profile: userProfile }) as never);
 
 		expect(result).toEqual({
 			suggestionSuccess:
@@ -144,11 +144,49 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 		);
 	});
 
+	it('stores a partial edit suggestion with unchanged fields as null', async () => {
+		vi.mocked(getFestivalForSuggestion).mockResolvedValue(target);
+		vi.mocked(createFestivalEditSuggestion).mockResolvedValue(undefined);
+		// Only the name is changed; every other field is left empty.
+		const formData = createFormData({
+			name: 'River Blessing Ceremony',
+			description: '',
+			howItIsCelebrated: '',
+			eventDate: '',
+			season: ''
+		});
+
+		const result = await actions.edit(
+			createEvent({ profile: userProfile, formData }) as never
+		);
+
+		expect(result).toEqual({
+			suggestionSuccess:
+				'Thank you. Your suggested edit has been submitted for the community steward to review.'
+		});
+		// Unchanged fields are stored as null so the steward review applies
+		// only the proposed change; the database must accept the nulls.
+		expect(createFestivalEditSuggestion).toHaveBeenCalledWith(
+			{ marker: 'request-scoped-client' },
+			userProfile.id,
+			COMMUNITY_ID,
+			{
+				festivalId: FESTIVAL_ID,
+				name: 'River Blessing Ceremony',
+				description: null,
+				howItIsCelebrated: null,
+				eventDate: null,
+				season: null,
+				note: null
+			}
+		);
+	});
+
 	it('rejects a submission where no field is changed', async () => {
 		vi.mocked(getFestivalForSuggestion).mockResolvedValue(target);
 		const formData = createFormData({ name: '' });
 
-		const result = (await actions.suggestEdit(
+		const result = (await actions.edit(
 			createEvent({ profile: userProfile, formData }) as never
 		)) as { status: number; data: { errors: { field: string }[] } };
 
@@ -161,7 +199,7 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 		vi.mocked(getFestivalForSuggestion).mockResolvedValue(target);
 		const formData = createFormData({ eventDate: '2027-07-01', season: 'Around July' });
 
-		const result = (await actions.suggestEdit(
+		const result = (await actions.edit(
 			createEvent({ profile: userProfile, formData }) as never
 		)) as { status: number; data: { errors: { field: string }[] } };
 
@@ -171,7 +209,7 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 	});
 
 	it('rejects a non-user role attempting the ordinary-user suggestion action', async () => {
-		const result = (await actions.suggestEdit(
+		const result = (await actions.edit(
 			createEvent({ profile: stewardProfile }) as never
 		)) as { status: number };
 
@@ -183,7 +221,7 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 	it('returns 404 for an unknown target festival', async () => {
 		vi.mocked(getFestivalForSuggestion).mockResolvedValue(null);
 
-		const result = (await actions.suggestEdit(
+		const result = (await actions.edit(
 			createEvent({ profile: userProfile }) as never
 		)) as { status: number; data: { message: string } };
 
@@ -197,7 +235,7 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 			new FestivalSuggestionRepositoryError('We could not submit your suggestion.')
 		);
 
-		const result = (await actions.suggestEdit(
+		const result = (await actions.edit(
 			createEvent({ profile: userProfile }) as never
 		)) as { status: number; data: { message: string } };
 
@@ -207,7 +245,7 @@ describe('edit-suggestion action on /calendar/[id]', () => {
 
 	it('redirects an unauthenticated submission attempt and stores nothing', async () => {
 		await expect(
-			actions.suggestEdit(createEvent({ profile: null }) as never)
+			actions.edit(createEvent({ profile: null }) as never)
 		).rejects.toMatchObject({ status: 303 });
 
 		expect(createFestivalEditSuggestion).not.toHaveBeenCalled();
