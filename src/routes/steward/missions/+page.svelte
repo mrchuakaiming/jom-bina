@@ -11,7 +11,7 @@
 
 	interface Props {
 		form: ActionData;
-		data: { missionTypes: readonly string[] };
+		data: { missionTypes: ReadonlyArray<{ value: string; label: string }> };
 	}
 
 	let { form, data }: Props = $props();
@@ -42,8 +42,8 @@
 			<span>Mission type</span>
 			<select name="missionType" required class="steward-form__input">
 				<option value="" disabled>Select a mission type</option>
-				{#each data.missionTypes as missionType (missionType)}
-					<option value={missionType}>{missionType}</option>
+				{#each data.missionTypes as missionType (missionType.value)}
+					<option value={missionType.value}>{missionType.label}</option>
 				{/each}
 			</select>
 		</label>

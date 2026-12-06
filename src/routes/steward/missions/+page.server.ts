@@ -3,7 +3,7 @@
  */
 import { error, fail } from '@sveltejs/kit';
 
-import { createMissionForSteward, MISSION_TYPES } from '#lib/server/passport.js';
+import { createMissionForSteward, MISSION_TYPES, MISSION_TYPE_LABELS } from '#lib/server/passport.js';
 import { requireSession } from '#lib/server/protected-action.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,7 +21,12 @@ export const load: PageServerLoad = async (event) => {
 		throw error(403, 'Only steward accounts can access this page.');
 	}
 
-	return { missionTypes: MISSION_TYPES };
+	return {
+		missionTypes: MISSION_TYPES.map((missionType) => ({
+			value: missionType,
+			label: MISSION_TYPE_LABELS[missionType],
+		})),
+	};
 };
 
 /* -------------------------------------------------------------------------- */
