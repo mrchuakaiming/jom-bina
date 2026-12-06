@@ -16,17 +16,17 @@ afterEach(cleanup);
 const seededProducts = [
 	{
 		id: '40000000-0000-4000-8000-000000000001',
-		name: 'Mah Meri Wood-carving (demo listing)',
+		name: 'Traditional Wooden Mask',
 		priceLabel: 'Demo only — not for sale',
-		category: 'Crafts',
+		category: 'Traditional Art',
 		communityName: 'Mah Meri',
 		imageUrl: null
 	},
 	{
 		id: '40000000-0000-4000-8000-000000000002',
-		name: 'Semai Handcrafted Item (demo listing)',
+		name: 'Handwoven Pandanus Mat',
 		priceLabel: 'Demo only — not for sale',
-		category: 'Food',
+		category: 'Home Decor',
 		communityName: 'Semai',
 		imageUrl: null
 	}
@@ -73,10 +73,10 @@ describe('Marketplace page', () => {
 		const user = userEvent.setup();
 		render(MarketplacePage, { props: { data: { products: seededProducts } } });
 
-		await user.selectOptions(screen.getByLabelText('Category'), 'Food');
+		await user.selectOptions(screen.getByLabelText('Category'), 'Home Decor');
 
-		expect(screen.getByText('Semai Handcrafted Item (demo listing)')).toBeTruthy();
-		expect(screen.queryByText('Mah Meri Wood-carving (demo listing)')).toBeNull();
+		expect(screen.getByText('Handwoven Pandanus Mat')).toBeTruthy();
+		expect(screen.queryByText('Traditional Wooden Mask')).toBeNull();
 	});
 
 	it('filters products by the selected community', async () => {
@@ -85,15 +85,15 @@ describe('Marketplace page', () => {
 
 		await user.selectOptions(screen.getByLabelText('Community'), 'Mah Meri');
 
-		expect(screen.getByText('Mah Meri Wood-carving (demo listing)')).toBeTruthy();
-		expect(screen.queryByText('Semai Handcrafted Item (demo listing)')).toBeNull();
+		expect(screen.getByText('Traditional Wooden Mask')).toBeTruthy();
+		expect(screen.queryByText('Handwoven Pandanus Mat')).toBeNull();
 	});
 
 	it('applies category and community filters together', async () => {
 		const user = userEvent.setup();
 		render(MarketplacePage, { props: { data: { products: seededProducts } } });
 
-		await user.selectOptions(screen.getByLabelText('Category'), 'Crafts');
+		await user.selectOptions(screen.getByLabelText('Category'), 'Traditional Art');
 		await user.selectOptions(screen.getByLabelText('Community'), 'Semai');
 
 		expect(
@@ -106,10 +106,10 @@ describe('Marketplace page', () => {
 		const user = userEvent.setup();
 		render(MarketplacePage, { props: { data: { products: seededProducts } } });
 
-		await user.selectOptions(screen.getByLabelText('Category'), 'Food');
+		await user.selectOptions(screen.getByLabelText('Category'), 'Home Decor');
 		await user.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-		expect(screen.getByText('Mah Meri Wood-carving (demo listing)')).toBeTruthy();
-		expect(screen.getByText('Semai Handcrafted Item (demo listing)')).toBeTruthy();
+		expect(screen.getByText('Traditional Wooden Mask')).toBeTruthy();
+		expect(screen.getByText('Handwoven Pandanus Mat')).toBeTruthy();
 	});
 });

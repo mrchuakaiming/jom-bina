@@ -46,7 +46,9 @@ npm run db:reset
 ```
 
 `db:reset` recreates the **local** database, applies every SQL migration in
-`supabase/migrations/` in timestamp order, and then runs `supabase/seed.sql`.
+`supabase/migrations/` in timestamp order, runs `supabase/seed.sql`, and then
+uploads the demo product images from `supabase/seed-assets/` into the
+`public-images` Storage bucket.
 It is intentionally destructive to local database data. Do not use this reset
 workflow against a shared or production database.
 
@@ -200,10 +202,12 @@ control only shows a demonstration notice.
 
 Product categories used by the demo data and the steward form:
 
-- **Crafts** — carvings, weaving, and handmade decorations.
-- **Food** — preserved and traditional food items.
+- **Handicrafts** — woven baskets, betel boxes, and other handmade items.
+- **Traditional Art** — carvings and masks tied to cultural traditions.
+- **Home Decor** — mats and household items with traditional weaving.
 - **Clothing** — traditional garments and textiles.
 - **Accessories** — beads, jewellery, and small craft items.
+- **Food** — preserved and traditional food items.
 
 Steward workflow:
 

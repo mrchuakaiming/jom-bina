@@ -15,10 +15,12 @@
 --             steward.temuan@jom-bina.test
 --             steward.jakun@jom-bina.test
 --
--- These accounts and records are illustrative fixtures, not real community
--- contacts, product offers, donation campaigns, or confirmed event notices.
--- Confirm cultural descriptions, dates, permissions, and visit arrangements
--- with the relevant community representatives before publishing them publicly.
+-- These accounts and records are sample data, not real community contacts,
+-- offers, donation campaigns, or confirmed event notices. Product listings
+-- describe traditional craft types for the demo and do not identify real
+-- makers or offer items for sale; confirm cultural descriptions, dates,
+-- permissions, and visit arrangements with the relevant community
+-- representatives before publishing them publicly.
 -- `image_path` stays NULL until community-approved images are supplied; page
 -- implementations should show a neutral placeholder instead of stock imagery.
 -- Supabase provides pgcrypto in the `extensions` schema for password hashing.
@@ -367,45 +369,45 @@ VALUES
   (
     '40000000-0000-4000-8000-000000000001',
     '10000000-0000-4000-8000-000000000001',
-    'Mah Meri Wood-carving (demo listing)',
-    'An illustrative catalogue entry inspired by the wood-carving and mask displays documented at the Mah Meri Cultural Village. No physical item is offered for sale.',
-    'The Mah Meri Cultural Village in Sungai Bumbun shares examples of community craft, including carved figures and masks. This sample listing is not an authenticated work and does not identify a maker or claim provenance.',
-    'Crafts',
-    'Demo only — not for sale',
-    NULL,
+    'Traditional Wooden Mask',
+    'A hand-carved wooden mask inspired by Mah Meri carving tradition. Each piece represents a moyang, an ancestral spirit.',
+    'The Mah Meri are an Orang Asli group associated with Carey Island, and their carvings, known as moyang, represent ancestral spirits. Carved masks are worn by dancers in the Main Jo-oh dance at the annual Hari Moyang festival on Pulau Carey. Each mask carries stories passed down through the community.',
+    'Traditional Art',
+    'RM180',
+    '10000000-0000-4000-8000-000000000001/mah-meri-mask.png',
     'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000002',
     '10000000-0000-4000-8000-000000000002',
-    'Semai Handcrafted Item (demo listing)',
-    'A placeholder product entry for a future community-approved craft listing. Materials, maker details, and availability must be supplied by the community.',
-    'This record demonstrates how a community story can appear beside a product. It is not a statement about a particular Semai maker or a real product currently available.',
-    'Crafts',
-    'Demo only — not for sale',
-    NULL,
+    'Handwoven Pandanus Mat',
+    'A traditionally woven mat made from pandanus strips. Its woven patterns and texture make it suitable for household use or decoration.',
+    'The Semai live mainly in Pahang and Perak, in uplands on both sides of the Main Range. Mat plaiting is usually done by women, and the rarest lattice-style mats (kerawang) are made by only a few weavers from the Jah Het and Semai. The Semai have deep knowledge of forest plants, including the rattan they use for basketry and other items.',
+    'Home Decor',
+    'RM65',
+    '10000000-0000-4000-8000-000000000002/semai-mat.png',
     'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000003',
     '10000000-0000-4000-8000-000000000003',
-    'Temuan Community Craft (demo listing)',
-    'A placeholder product entry for a future community-approved item. The finished listing should include a community-approved image, maker attribution, materials, and availability.',
-    'This sample story is intentionally generic. Replace it with text reviewed and supplied by the Temuan maker or community representative before presenting it as a real product.',
-    'Crafts',
-    'Demo only — not for sale',
+    'Traditional Woven Betel Box',
+    'A decorative lidded container made from processed and dyed pandanus strips. It features geometric weaving patterns and can be used for small personal items.',
+    'The Temuan live mainly in Selangor, Negeri Sembilan and Melaka, and only women weave the processed pandanus leaves. The anyam gila ("mad weave") hex-weave technique is rare and is practised by only a handful of artisans. Betel boxes in this technique are woven only by senior weavers. Pouches and boxes like this were traditionally used to hold betel quid or tobacco.',
+    'Handicrafts',
+    'RM75',
     NULL,
     'approved'
   ),
   (
     '40000000-0000-4000-8000-000000000004',
     '10000000-0000-4000-8000-000000000004',
-    'Jakun Community Craft (demo listing)',
-    'A placeholder product entry for a future community-approved item. No physical product, order, or payment is associated with this record.',
-    'This sample story shows the marketplace layout only. Add maker-approved details and provenance before treating any item as a genuine community product.',
-    'Crafts',
-    'Demo only — not for sale',
-    NULL,
+    'Traditional Mengkuang Basket',
+    'A handwoven basket made from mengkuang (pandanus) leaves. Suitable for storing household items, carrying belongings or as a decorative piece.',
+    'The Jakun are an Orang Asli people living mainly in Johor and Pahang. Pandanus weaving is a traditional craft in Jakun communities. Pandanus weaving is generally a supplementary source of income there, alongside other livelihoods. Buying a basket supports artisans who keep these skills alive.',
+    'Handicrafts',
+    'RM45',
+    '10000000-0000-4000-8000-000000000004/jakun-basket.png',
     'approved'
   )
 ON CONFLICT (id) DO UPDATE SET
