@@ -32,6 +32,13 @@ const seededProducts = [
 	}
 ];
 
+const stewardProfile = {
+	role: 'steward',
+	communityId: '10000000-0000-4000-8000-000000000001'
+} as const;
+
+const userProfile = { role: 'user', communityId: null } as const;
+
 /* -------------------------------------------------------------------------- */
 /* Tests                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -48,6 +55,24 @@ describe('Marketplace page', () => {
 			expect(screen.getAllByText(product.category).length).toBeGreaterThan(0);
 			expect(screen.getAllByText(product.communityName).length).toBeGreaterThan(0);
 		}
+	});
+
+	it('shows the Manage products link for a signed-in steward', () => {
+		render(MarketplacePage, {
+			props: { data: { products: seededProducts, profile: stewardProfile } }
+		});
+
+		expect(screen.getByRole('link', { name: 'Manage products' }).getAttribute('href')).toBe(
+			'/steward/products'
+		);
+	});
+
+	it('hides the Manage products link for a non-steward user', () => {
+		render(MarketplacePage, {
+			props: { data: { products: seededProducts, profile: userProfile } }
+		});
+
+		expect(screen.queryByRole('link', { name: 'Manage products' })).toBeNull();
 	});
 
 	it('identifies the marketplace as a demo', () => {
