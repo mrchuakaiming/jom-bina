@@ -80,6 +80,10 @@ The current migrations are applied in this order:
    community's linked steward delete their own community's festival; the
    deletion removes the calendar entry immediately and takes any pending
    edit suggestions for it with it.
+10. `20261206200000_allow_partial_edit_suggestions.sql` — lets an edit
+   suggestion store unchanged fields as null so the steward review applies
+   only the proposed changes, matching the suggestion form's "leave a field
+   empty to keep its current value" behaviour.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
