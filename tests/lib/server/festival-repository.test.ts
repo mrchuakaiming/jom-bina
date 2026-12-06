@@ -66,6 +66,8 @@ describe('getFestivalById', () => {
 			name: 'Semai Community Arts Gathering (demo)',
 			communityName: 'Semai',
 			dateOrSeasonLabel: '22 May 2027',
+			datedEventDate: '2027-05-22',
+			seasonalDescription: null,
 			description: 'A community-led arts gathering.',
 			howItIsCelebrated: 'The community decides the shared programme.',
 			imageUrl: null
