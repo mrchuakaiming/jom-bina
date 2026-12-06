@@ -85,13 +85,13 @@ The system SHALL show a steward the review status and admin comment for missions
 #### Scenario: Steward views a rejected mission
 
 - **GIVEN** a steward who submitted a mission that an admin rejected with a reason
-- **WHEN** the steward opens the mission creation page
+- **WHEN** the steward opens the submitted missions page
 - **THEN** the system shows the mission as rejected and displays the admin's reason
 
 #### Scenario: Steward views a pending or approved mission
 
 - **GIVEN** a steward who submitted a mission
-- **WHEN** the steward opens the mission creation page
+- **WHEN** the steward opens the submitted missions page
 - **THEN** the system shows whether the mission is waiting for review or approved
 
 ### Requirement: Personal passport QR
