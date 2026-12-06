@@ -72,6 +72,10 @@ The current migrations are applied in this order:
 7. `20261206120000_add_festival_suggestions.sql` — adds the festival
    suggestion workflow: ordinary signed-in users can propose new festivals or
    edits, which stay pending until the community's steward reviews them.
+8. `20261206170000_add_festival_suggestion_review.sql` — adds the atomic
+   steward review step: only the community's linked steward can approve or
+   reject a suggestion, and an approval applies the festival creation or edit
+   in the same database operation.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
