@@ -11,6 +11,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isFestivalUuid } from '#lib/domain/festival-validation.js';
+import { formatFestivalDateLabel } from '#lib/domain/festival-date.js';
+import { isSteward, type PermissionProfile } from '#lib/domain/permissions.js';
+import type { FestivalSuggestionReviewInput } from '#lib/domain/festival-suggestion-review-validation.js';
 import type {
 	FestivalEditSuggestionInput,
 	NewFestivalSuggestionInput,
@@ -212,4 +215,163 @@ export async function getSuggestionCommunities(
 		const community = row as { id: string; name: string };
 		return { id: community.id, name: community.name };
 	});
+}
+
+/* -------------------------------------------------------------------------- */
+/* Steward suggestion review (task 4.7)                                       */
+/* -------------------------------------------------------------------------- */
+
+/** A pending suggestion shown in the steward review queue. */
+export type PendingFestivalSuggestion = {
+	id: string;
+	suggestionType: 'new_festival' | 'edit';
+	submitterEmail: string | null;
+	communityName: string;
+	targetFestivalId: string | null;
+	targetFestivalName: string | null;
+	proposedName: string;
+	proposedDescription: string;
+	proposedHowItIsCelebrated: string;
+	proposedEventDate: string | null;
+	proposedSeason: string | null;
+	note: string | null;
+	dateOrSeasonLabel: string | null;
+};
+
+type PendingSuggestionRow = {
+	id: string;
+	suggestion_type: 'new_festival' | 'edit';
+	submitter_id: string;
+	festival_id: string | null;
+	proposed_name: string;
+	proposed_description: string;
+	proposed_how_it_is_celebrated: string;
+	proposed_event_date: string | null;
+	proposed_season: string | null;
+	note: string | null;
+	communities: { name: string } | { name: string }[] | null;
+	festivals: { name: string } | { name: string }[] | null;
+};
+
+const PENDING_SUGGESTION_COLUMNS = `
+	id, suggestion_type, submitter_id, festival_id, proposed_name,
+	proposed_description, proposed_how_it_is_celebrated,
+	proposed_event_date, proposed_season, note,
+	communities ( name ),
+	festivals ( name )
+`;
+
+function toPendingSuggestion(row: PendingSuggestionRow): PendingFestivalSuggestion {
+	const community = Array.isArray(row.communities) ? row.communities[0] : row.communities;
+	const targetFestival = Array.isArray(row.festivals) ? row.festivals[0] : row.festivals;
+
+	if (!community || typeof community.name !== 'string') {
+		throw new FestivalSuggestionRepositoryError(
+			'A festival suggestion record has no community name.'
+		);
+	}
+
+	return {
+		id: row.id,
+		suggestionType: row.suggestion_type,
+		submitterEmail: null,
+		communityName: community.name,
+		targetFestivalId: row.festival_id,
+		targetFestivalName: targetFestival?.name ?? null,
+		proposedName: row.proposed_name,
+		proposedDescription: row.proposed_description,
+		proposedHowItIsCelebrated: row.proposed_how_it_is_celebrated,
+		proposedEventDate: row.proposed_event_date,
+		proposedSeason: row.proposed_season,
+		note: row.note,
+		dateOrSeasonLabel: formatFestivalDateLabel({
+			eventDate: row.proposed_event_date,
+			season: row.proposed_season
+		})
+	};
+}
+
+/**
+ * Loads the pending festival suggestions for the steward's own community.
+ *
+ * The scope is taken from the trusted profile, never from request input, and
+ * the RLS policy `festival_suggestions_steward_read` is the database
+ * boundary: a steward from another community receives nothing, and an
+ * ordinary account cannot read pending suggestions at all.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted profile loaded from the authenticated session.
+ * @returns Pending suggestions for the steward's community, newest first.
+ * @throws FestivalSuggestionRepositoryError when the profile lacks steward
+ *   scope or the query fails.
+ */
+export async function getPendingFestivalSuggestions(
+	supabase: SupabaseClient,
+	profile: PermissionProfile
+): Promise<PendingFestivalSuggestion[]> {
+	if (!isSteward(profile) || profile.communityId === null) {
+		throw new FestivalSuggestionRepositoryError(
+			'Only a community steward can review festival suggestions.'
+		);
+	}
+
+	const { data, error } = await supabase
+		.from('festival_suggestions')
+		.select(PENDING_SUGGESTION_COLUMNS)
+		.eq('community_id', profile.communityId)
+		.eq('status', 'pending')
+		.order('created_at', { ascending: true });
+
+	if (error || !data) {
+		throw new FestivalSuggestionRepositoryError(
+			'Unable to load the pending festival suggestions.'
+		);
+	}
+
+	return data.map((row) => toPendingSuggestion(row as PendingSuggestionRow));
+}
+
+/**
+ * Applies a steward's approve or reject decision to a pending suggestion.
+ *
+ * The decision and any resulting festival creation or update run inside the
+ * database function `public.review_festival_suggestion`, so review and
+ * application are atomic: a failure leaves the suggestion pending and the
+ * published calendar unchanged. The function re-checks the caller's steward
+ * scope for the suggestion's community, rejects a second review of a
+ * completed suggestion, and verifies that an edit suggestion's target
+ * festival still belongs to the same community.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted profile loaded from the authenticated session.
+ * @param input - Validated review request.
+ * @throws FestivalSuggestionRepositoryError when the caller is not the linked
+ *   steward, the suggestion is unknown or already reviewed, or the decision
+ *   cannot be applied.
+ */
+export async function reviewFestivalSuggestion(
+	supabase: SupabaseClient,
+	profile: PermissionProfile,
+	input: FestivalSuggestionReviewInput
+): Promise<void> {
+	if (!isSteward(profile) || profile.communityId === null) {
+		throw new FestivalSuggestionRepositoryError(
+			'Only a community steward can review festival suggestions.'
+		);
+	}
+
+	if (!isFestivalUuid(input.suggestionId)) {
+		throw new FestivalSuggestionRepositoryError('This festival suggestion is invalid.');
+	}
+
+	const { error: reviewError } = await supabase.rpc('review_festival_suggestion', {
+		suggestion_id: input.suggestionId,
+		decision: input.decision === 'approve' ? 'approved' : 'rejected'
+	});
+
+	if (reviewError) {
+		throw new FestivalSuggestionRepositoryError(
+			'We could not record this review. Please try again.'
+		);
+	}
 }
