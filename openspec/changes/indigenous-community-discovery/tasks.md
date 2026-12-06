@@ -44,7 +44,7 @@
 - [x] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
 - [x] 5.3 Implement admin mission verification so only approved missions appear in the catalog; verify approve/reject actions and non-admin rejection
 - [x] 5.4 Implement a personal user passport QR code and steward QR scan flow that awards a mission stamp for a published mission; verify valid scan awards a stamp and invalid/unpublished cases are rejected
-- [ ] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
+- [x] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
 - [ ] 5.6 Wire the protected-action gate to unsigned-in passport/QR access and document mission criteria and verification flow in README; verify sign-in prompt appears and docs match the demo flow
 
 ## 6. Marketplace mock (marketplace)
@@ -124,7 +124,7 @@
 - [x] 5.2 Implement steward mission creation for the linked community with pending admin verification; verify steward creation, cross-community rejection, and non-steward rejection
 - [x] 5.3 Implement admin mission verification so only approved missions appear in the catalog; verify approve/reject actions and non-admin rejection
 - [x] 5.4 Implement a personal user passport QR code and steward QR scan flow that awards a mission stamp for a published mission; verify valid scan awards a stamp and invalid/unpublished cases are rejected
-- [ ] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
+- [x] 5.5 Enforce one stamp per mission per user and show earned/unearned stamps, earn dates, and progress count; verify repeated scans create no duplicate and component tests cover new and returning users
 - [ ] 5.6 Wire the protected-action gate to unsigned-in passport/QR access and document mission criteria and verification flow in README; verify sign-in prompt appears and docs match the demo flow
 
 ## 6. Marketplace mock (marketplace)
