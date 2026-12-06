@@ -240,14 +240,15 @@ Steward workflow:
 
 ## Learning passport
 
-The Learning Passport is available at `/passport` for signed-in `user` and`steward` accounts. NGO organisation accounts do not have a personal passport.
+The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport.
 
 - **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, community, completion criteria, and stamp label.
-- **Passport QR/token:** the passport page shows the user's personal passport token. A steward can scan or enter this token to verify mission completion.
-- **Stamp awarding:** stewards select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
+- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. A steward can scan the QR code or enter the token to verify mission completion.
+- **Stamp awarding:** stewards use the **Steward Dashboard** (`/steward`) and open **Award a stamp** to select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
 - **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
-- **Steward mission creation:** stewards can submit new missions for their linked community. New missions stay pending until an admin approves them.
-- **Admin review:** admins can approve or reject pending missions from the passport page.
+- **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
+- **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
+- **Steward feedback:** stewards can see their submitted missions and the admin's review comment on the Create a mission page.
 
 ## Authentication setup
 
