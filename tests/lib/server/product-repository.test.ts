@@ -20,15 +20,18 @@ import {
 /* Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
 
+const COMMUNITY_ID_A = '10000000-0000-4000-8000-000000000001';
+const COMMUNITY_ID_B = '10000000-0000-4000-8000-000000000002';
+
 const stewardProfileA: PermissionProfile = {
 	role: 'steward',
-	communityId: '10000000-0000-4000-8000-000000000001',
+	communityId: COMMUNITY_ID_A,
 	organisationId: null
 };
 
 const stewardProfileB: PermissionProfile = {
 	role: 'steward',
-	communityId: '10000000-0000-4000-8000-000000000002',
+	communityId: COMMUNITY_ID_B,
 	organisationId: null
 };
 
@@ -59,7 +62,19 @@ function createSelectSingleResult(id: string) {
  * the repository: from().insert().select().single(), from().select().eq()...
  * .maybeSingle(), from().update().eq(), and from().delete().eq().
  */
-function createQueryBuilder(finalResult: { data: unknown; error: unknown }) {
+type QueryBuilderMock = {
+	insert: ReturnType<typeof vi.fn>;
+	select: ReturnType<typeof vi.fn>;
+	eq: ReturnType<typeof vi.fn>;
+	or: ReturnType<typeof vi.fn>;
+	order: ReturnType<typeof vi.fn>;
+	maybeSingle: ReturnType<typeof vi.fn>;
+	single: ReturnType<typeof vi.fn>;
+	update: ReturnType<typeof vi.fn>;
+	delete: ReturnType<typeof vi.fn>;
+};
+
+function createQueryBuilder(finalResult: { data: unknown; error: unknown }): QueryBuilderMock {
 	const builder: Record<string, unknown> = {};
 	const chain = () => builder;
 
@@ -77,7 +92,7 @@ function createQueryBuilder(finalResult: { data: unknown; error: unknown }) {
 	builder.update = vi.fn().mockReturnValue(chain());
 	builder.delete = vi.fn().mockReturnValue(chain());
 
-	return builder as never;
+	return builder as unknown as QueryBuilderMock;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -86,19 +101,17 @@ function createQueryBuilder(finalResult: { data: unknown; error: unknown }) {
 
 describe('requireProductManagementScope', () => {
 	it('allows a steward for their linked community', () => {
-		expect(() =>
-			requireProductManagementScope(stewardProfileA, stewardProfileA.communityId)
-		).not.toThrow();
+		expect(() => requireProductManagementScope(stewardProfileA, COMMUNITY_ID_A)).not.toThrow();
 	});
 
 	it('rejects a steward for another community', () => {
-		expect(() => requireProductManagementScope(stewardProfileA, stewardProfileB.communityId)).toThrow(
+		expect(() => requireProductManagementScope(stewardProfileA, COMMUNITY_ID_B)).toThrow(
 			ProductRepositoryError
 		);
 	});
 
 	it('rejects a non-steward profile', () => {
-		expect(() => requireProductManagementScope(userProfile, stewardProfileA.communityId)).toThrow(
+		expect(() => requireProductManagementScope(userProfile, COMMUNITY_ID_A)).toThrow(
 			ProductRepositoryError
 		);
 	});
