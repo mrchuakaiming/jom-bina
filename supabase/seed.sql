@@ -346,7 +346,8 @@ VALUES
     NULL,
     'Illustrative calendar entry for a community learning and heritage programme. The date and event are sample data only and have not been announced by a real organiser.',
     'Any programme content and visitor access would require approval from the relevant community representatives. Do not assume that cultural knowledge or activities are open for recording or participation.',
-    NULL  ),
+    NULL
+  ),
   (
     '30000000-0000-4000-8000-000000000011',
     '10000000-0000-4000-8000-000000000001',
@@ -385,7 +386,8 @@ VALUES
     NULL,
     'Perayaan Hari Orang Asal Sedunia (World Indigenous Peoples Day celebration) 2026 was hosted by the Jakun community at Kampung Selingkong near Pekan, Pahang, from 14 to 15 August 2026, organised with Persatuan Suku Jakun Pahang and joined by neighbouring communities. Contact the organisers or community representatives for any follow-up events.',
     'The two-day gathering featured traditional Jakun performances, communal feasting, and cultural exchanges with visiting Orang Asli communities and guests. The 2026 event drew hundreds of participants; future editions are organised by the community association and announced locally.',
-    NULL  )
+    NULL
+  )
 ON CONFLICT (id) DO UPDATE SET
   community_id = EXCLUDED.community_id,
   name = EXCLUDED.name,
@@ -571,6 +573,7 @@ INSERT INTO public.missions (
   completion_criteria,
   required_action,
   stamp_label,
+  mission_type,
   status,
   created_by,
   reviewed_by,
@@ -585,6 +588,7 @@ VALUES
     'Open a community profile from the directory and confirm your visit with a steward.',
     'view_community_profile',
     'Community Explorer',
+    'place visit',
     'approved',
     '20000000-0000-4000-8000-000000000002',
     '20000000-0000-4000-8000-000000000006',
@@ -598,6 +602,7 @@ VALUES
     'Open a festival detail page from the calendar and discuss it with a steward.',
     'view_festival',
     'Festival Discoverer',
+    'dance',
     'approved',
     '20000000-0000-4000-8000-000000000003',
     '20000000-0000-4000-8000-000000000006',
@@ -611,6 +616,7 @@ VALUES
     'Open a product detail page in the marketplace and share what you learned with a steward.',
     'view_product',
     'Marketplace Explorer',
+    'arts and crafts',
     'approved',
     '20000000-0000-4000-8000-000000000004',
     '20000000-0000-4000-8000-000000000006',
@@ -624,6 +630,7 @@ VALUES
     'Open an activity detail page and confirm participation with a steward.',
     'view_activity',
     'Community Supporter',
+    'making friends',
     'approved',
     '20000000-0000-4000-8000-000000000005',
     '20000000-0000-4000-8000-000000000006',
@@ -636,6 +643,7 @@ ON CONFLICT (id) DO UPDATE SET
   completion_criteria = EXCLUDED.completion_criteria,
   required_action = EXCLUDED.required_action,
   stamp_label = EXCLUDED.stamp_label,
+  mission_type = EXCLUDED.mission_type,
   status = EXCLUDED.status,
   created_by = EXCLUDED.created_by,
   reviewed_by = EXCLUDED.reviewed_by,

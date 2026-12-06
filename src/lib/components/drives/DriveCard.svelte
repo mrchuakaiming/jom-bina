@@ -3,19 +3,23 @@
 -->
 
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { DonationDrive } from '#lib/server/activities.js';
 
 	interface Props {
 		drive: DonationDrive;
+		/** Optional status badge rendered above the card title. */
+		badge?: Snippet;
 	}
 
-	let { drive }: Props = $props();
+	let { drive, badge }: Props = $props();
 
 	const isOnline = $derived(drive.eventDate === null && drive.location === null);
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
 <article class="drive-card">
+	{@render badge?.()}
 	<h2 class="drive-card__title">
 		<a class="drive-card__link" href={`/activities/${drive.id}`}>{drive.title}</a>
 	</h2>

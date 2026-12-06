@@ -61,30 +61,40 @@ The current migrations are applied in this order:
 3. `20261204182842_reconcile_four_role_model.sql` — reconciles the schema for
    the four-role model, adding organisations, applications, verification
    states, user QR tokens, and updated access policies.
-4. `20261205120000_add_product_moderation.sql` — adds marketplace product
+4. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
+   signed-in account withdraw its own donation drive participation.
+5. `20261205120000_add_product_moderation.sql` — adds marketplace product
    moderation: steward submissions start as pending, and only admin-approved
    products are publicly listed.
-5. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
+6. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
+   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
+7. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
    catalogue products without a signed-in steward session, because seed runs
    happen outside the app.
-6. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
-   signed-in account withdraw its own donation drive participation.
-7. `20261206120000_add_festival_suggestions.sql` — adds the festival
+8. `20261206120000_add_festival_suggestions.sql` — adds the festival
    suggestion workflow: ordinary signed-in users can propose new festivals or
    edits, which stay pending until the community's steward reviews them.
-8. `20261206170000_add_festival_suggestion_review.sql` — adds the atomic
+9. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
+   missions so admins can explain approve and reject decisions to stewards.
+10. `20261206170000_add_festival_suggestion_review.sql` — adds the atomic
    steward review step: only the community's linked steward can approve or
    reject a suggestion, and an approval applies the festival creation or edit
    in the same database operation.
-9. `20261206190000_add_festival_delete.sql` — adds the policy that lets a
+11. `20261206171000_add_product_review_comment.sql` — adds a review comment to
+   products so admins can explain approve and reject decisions to stewards.
+12. `20261206173000_add_mission_type.sql` — adds a mission type, such as
+   traditional games or traditional food, so missions describe the kind of
+   cultural activity to complete. (Renamed from timestamp 20261206170000,
+   which collided with the festival suggestion review migration.)
+13. `20261206190000_add_festival_delete.sql` — adds the policy that lets a
    community's linked steward delete their own community's festival; the
    deletion removes the calendar entry immediately and takes any pending
    edit suggestions for it with it.
-10. `20261206200000_allow_partial_edit_suggestions.sql` — lets an edit
+14. `20261206200000_allow_partial_edit_suggestions.sql` — lets an edit
    suggestion store unchanged fields as null so the steward review applies
    only the proposed changes, matching the suggestion form's "leave a field
    empty to keep its current value" behaviour.
-11. `20261206210000_fix_edit_suggestion_date_or_season.sql` — fixes the
+15. `20261206210000_fix_edit_suggestion_date_or_season.sql` — fixes the
    steward review so a proposed date-or-season change replaces the
    festival's stored pair; before, a date-to-season (or season-to-date)
    edit could never be approved.
@@ -200,9 +210,9 @@ Demo account: `demo.user@jom-bina.test`.
    the linked community, so steward actions are scoped to that one community.
 3. Community editing is currently a later OpenSpec task (task 3.5); stewards
    can browse the signed-in app like regular users today.
-4. Open **Manage products** features at `/steward/products` to list, add, edit,
-   and delete products for the linked community only. New products and edits
-   to approved products await admin approval before becoming public.
+4. Open the **Marketplace** page and choose **Manage products** to list, add,
+   edit, and delete products for the linked community only. New products and
+   edits to approved products await admin approval before becoming public.
 
 ### Marketplace
 
@@ -217,7 +227,8 @@ description, and community story. Listing and detail pages label the
 marketplace as a demo, and the product page's "Buy this product (demo)"
 control only shows a demonstration notice.
 
-Product categories used by the demo data and the steward form:
+Product categories available in the steward form (demo data uses Handicrafts,
+Traditional Art, and Home Decor):
 
 - **Handicrafts** — woven baskets, betel boxes, and other handmade items.
 - **Traditional Art** — carvings and masks tied to cultural traditions.
@@ -226,18 +237,19 @@ Product categories used by the demo data and the steward form:
 - **Accessories** — beads, jewellery, and small craft items.
 - **Food** — preserved and traditional food items.
 
-Steward workflow:
+Steward workflow: open the **Marketplace** page, choose **Manage products**
+(only stewards see this button), and from the management page:
 
-1. Sign in as a steward and open `/steward/products`.
-2. Choose **Add a product**, fill in the required fields, and submit; the
+1. Choose **Add a product**, fill in the required fields, and submit; the
    product is stored as *pending* and is not publicly visible.
-3. An admin approves the product in the database verification flow; only
-   approved products appear in the marketplace.
-4. Editing an approved product keeps the approved version public while the
+2. An admin reviews the product on the **Product approvals** page at
+   `/admin/products` (reachable from the Admin Dashboard); only approved
+   products appear in the marketplace.
+3. Editing an approved product keeps the approved version public while the
    edit awaits admin review. Editing a pending or rejected product updates it
    in place and it stays unpublished until approved.
-5. Deleting a product removes it from the marketplace and its detail page.
-6. All management actions are rejected for products belonging to another
+4. Deleting a product removes it from the marketplace and its detail page.
+5. All management actions are rejected for products belonging to another
    community, both in the UI and by Row Level Security at the database.
 
 ### NGO
@@ -253,7 +265,24 @@ Steward workflow:
 2. The database profile carries the `admin` role, granting platform-wide
    verification access for steward/NGO applications, missions, and donation
    drives once those flows are implemented (tasks 5.3 and 7.6).
-3. Admins can browse the signed-in app like regular users today.
+3. Open the **Admin Dashboard** (`/admin`) and choose **Product approvals** to
+   review steward product submissions and pending edits: approving a new
+   product makes it public, approving an edit replaces the public values, and
+   rejecting keeps the product or the previous values unpublished. A comment
+   is required when rejecting so the steward knows what to fix.
+4. Admins can browse the signed-in app like regular users today.
+
+## Learning passport
+
+The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport.
+
+- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, community, completion criteria, and stamp label.
+- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. A steward can scan the QR code or enter the token to verify mission completion.
+- **Stamp awarding:** stewards use the **Steward Dashboard** (`/steward`) and open **Award a stamp** to select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
+- **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
+- **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
+- **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
+- **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
 
 ## Authentication setup
 

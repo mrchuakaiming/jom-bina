@@ -17,34 +17,52 @@
 	interface Props {
 		children: Snippet;
 		isSignedIn?: boolean;
-		isSteward?: boolean;
+		role?: 'user' | 'steward' | 'ngo' | 'admin' | null;
 	}
 
 	/* -------------------------------------------------------------------------- */
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
 
-	let { children, isSignedIn = false, isSteward = false }: Props = $props();
+	let { children, isSignedIn = false, role = null }: Props = $props();
 
 	/* -------------------------------------------------------------------------- */
 	/* UI data                                                                    */
-	/* ------------------------------------------------------------------------ */
+	/* -------------------------------------------------------------------------- */
+	/* UI data                                                                     */
+	/* -------------------------------------------------------------------------- */
 
-	const navLinks: NavLink[] = [
-		{ href: '/communities', label: 'Communities' },
-		{ href: '/calendar', label: 'Calendar' },
-		{ href: '/passport', label: 'Passport' },
-		{ href: '/marketplace', label: 'Marketplace' },
-		{ href: '/activities', label: 'Donation Drives' },
-		{ href: '/settings', label: 'Settings' }
-	];
+	const navLinks = $derived.by((): NavLink[] => {
+		if (!isSignedIn) {
+			return [];
+		}
 
-	// Steward management lives outside the public navigation and is shown only
-	// to profiles carrying the steward role from the trusted server session.
-	const stewardNavLinks: NavLink[] = [
-		{ href: '/steward/products', label: 'Manage products' },
-		{ href: '/steward/festivals', label: 'Manage festivals' }
-	];
+		const links: NavLink[] = [
+			{ href: '/communities', label: 'Communities' },
+			{ href: '/calendar', label: 'Calendar' }
+		];
+
+		// Personal passport is only for user and steward accounts.
+		if (role === 'user' || role === 'steward') {
+			links.push({ href: '/passport', label: 'Passport' });
+		}
+
+		links.push({ href: '/marketplace', label: 'Marketplace' });
+		links.push({ href: '/activities', label: 'Donation Drives' });
+
+		if (role === 'steward') {
+			links.push({ href: '/steward', label: 'Steward Dashboard' });
+			links.push({ href: '/steward/products', label: 'Manage products' });
+			links.push({ href: '/steward/festivals', label: 'Manage festivals' });
+		}
+
+		if (role === 'admin') {
+			links.push({ href: '/admin', label: 'Admin Dashboard' });
+		}
+
+		links.push({ href: '/settings', label: 'Settings' });
+		return links;
+	});
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -64,13 +82,6 @@
 								<a class="site-nav__link" href={navLink.href}>{navLink.label}</a>
 							</li>
 						{/each}
-						{#if isSteward}
-							{#each stewardNavLinks as stewardNavLink (stewardNavLink.href)}
-								<li>
-									<a class="site-nav__link" href={stewardNavLink.href}>{stewardNavLink.label}</a>
-								</li>
-							{/each}
-						{/if}
 						<li>
 							<form method="POST" action="/auth/sign-out">
 								<button class="site-nav__button" type="submit">Sign out</button>
