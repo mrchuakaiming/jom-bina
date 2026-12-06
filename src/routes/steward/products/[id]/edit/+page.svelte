@@ -22,23 +22,32 @@
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
-{#if form?.success}
-	<p class="edit-saved" role="status">
-		Your edit has been saved and awaits admin review. The approved version stays public in the
-		meantime.
-	</p>
-{/if}
+<div class="steward-product-page">
+	<p class="steward-product-page__back"><a href="/steward/products">Back to Manage products</a></p>
 
-<ProductForm
-	title="Edit product"
-	actionName="edit"
-	productId={data.product.id}
-	initialValues={data.product}
-	{form}
-	submitLabel="Save edit"
-/>
+	{#if form?.success}
+		<p class="edit-saved" role="status">
+			Your edit has been saved and awaits admin review. The approved version stays public in the
+			meantime.
+		</p>
+	{/if}
+
+	<ProductForm
+		title="Edit product"
+		actionName="edit"
+		productId={data.product.id}
+		initialValues={data.product}
+		{form}
+		submitLabel="Save edit"
+	/>
+</div>
 
 <style>
+	.steward-product-page__back {
+		width: min(100% - 2rem, 40rem);
+		margin: 0 auto 1rem;
+	}
+
 	.edit-saved {
 		max-width: 40rem;
 		margin: 0 auto 1rem;
