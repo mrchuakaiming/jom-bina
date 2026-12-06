@@ -61,21 +61,23 @@ The current migrations are applied in this order:
 3. `20261204182842_reconcile_four_role_model.sql` — reconciles the schema for
    the four-role model, adding organisations, applications, verification
    states, user QR tokens, and updated access policies.
-4. `20261205120000_add_product_moderation.sql` — adds marketplace product
+4. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
+   signed-in account withdraw its own donation drive participation.
+5. `20261205120000_add_product_moderation.sql` — adds marketplace product
    moderation: steward submissions start as pending, and only admin-approved
    products are publicly listed.
-5. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
+6. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
+   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
+7. `20261205163000_allow_seed_product_inserts.sql` — lets the seed data load
    catalogue products without a signed-in steward session, because seed runs
    happen outside the app.
-6. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
-   signed-in account withdraw its own donation drive participation.
-7. `20261205152438_add_passport_qr_lookup_rpc.sql` — adds a safe lookup function
-   that lets a signed-in steward confirm a passport QR token when awarding a stamp.
 8. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
    missions so admins can explain approve and reject decisions to stewards.
 9. `20261206170000_add_mission_type.sql` — adds a mission type, such as
    traditional games or traditional food, so missions describe the kind of
    cultural activity to complete.
+10. `20261206171000_add_product_review_comment.sql` — adds a review comment to
+   products so admins can explain approve and reject decisions to stewards.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -188,9 +190,9 @@ Demo account: `demo.user@jom-bina.test`.
    the linked community, so steward actions are scoped to that one community.
 3. Community editing is currently a later OpenSpec task (task 3.5); stewards
    can browse the signed-in app like regular users today.
-4. Open **Manage products** features at `/steward/products` to list, add, edit,
-   and delete products for the linked community only. New products and edits
-   to approved products await admin approval before becoming public.
+4. Open the **Marketplace** page and choose **Manage products** to list, add,
+   edit, and delete products for the linked community only. New products and
+   edits to approved products await admin approval before becoming public.
 
 ### Marketplace
 
@@ -205,7 +207,8 @@ description, and community story. Listing and detail pages label the
 marketplace as a demo, and the product page's "Buy this product (demo)"
 control only shows a demonstration notice.
 
-Product categories used by the demo data and the steward form:
+Product categories available in the steward form (demo data uses Handicrafts,
+Traditional Art, and Home Decor):
 
 - **Handicrafts** — woven baskets, betel boxes, and other handmade items.
 - **Traditional Art** — carvings and masks tied to cultural traditions.
@@ -214,18 +217,19 @@ Product categories used by the demo data and the steward form:
 - **Accessories** — beads, jewellery, and small craft items.
 - **Food** — preserved and traditional food items.
 
-Steward workflow:
+Steward workflow: open the **Marketplace** page, choose **Manage products**
+(only stewards see this button), and from the management page:
 
-1. Sign in as a steward and open `/steward/products`.
-2. Choose **Add a product**, fill in the required fields, and submit; the
+1. Choose **Add a product**, fill in the required fields, and submit; the
    product is stored as *pending* and is not publicly visible.
-3. An admin approves the product in the database verification flow; only
-   approved products appear in the marketplace.
-4. Editing an approved product keeps the approved version public while the
+2. An admin reviews the product on the **Product approvals** page at
+   `/admin/products` (reachable from the Admin Dashboard); only approved
+   products appear in the marketplace.
+3. Editing an approved product keeps the approved version public while the
    edit awaits admin review. Editing a pending or rejected product updates it
    in place and it stays unpublished until approved.
-5. Deleting a product removes it from the marketplace and its detail page.
-6. All management actions are rejected for products belonging to another
+4. Deleting a product removes it from the marketplace and its detail page.
+5. All management actions are rejected for products belonging to another
    community, both in the UI and by Row Level Security at the database.
 
 ### NGO
@@ -241,7 +245,12 @@ Steward workflow:
 2. The database profile carries the `admin` role, granting platform-wide
    verification access for steward/NGO applications, missions, and donation
    drives once those flows are implemented (tasks 5.3 and 7.6).
-3. Admins can browse the signed-in app like regular users today.
+3. Open the **Admin Dashboard** (`/admin`) and choose **Product approvals** to
+   review steward product submissions and pending edits: approving a new
+   product makes it public, approving an edit replaces the public values, and
+   rejecting keeps the product or the previous values unpublished. A comment
+   is required when rejecting so the steward knows what to fix.
+4. Admins can browse the signed-in app like regular users today.
 
 ## Learning passport
 

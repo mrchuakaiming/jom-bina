@@ -17,7 +17,8 @@
 	/* Derived UI state                                                           */
 	/* -------------------------------------------------------------------------- */
 
-	// The role comes from the server-loaded trusted profile, never from the browser.
+	// The role comes from the server-loaded trusted profile, never from the
+	// browser, so navigation hides itself correctly on the client too.
 	const isSignedIn = $derived(Boolean(data.session));
 	const role = $derived(data.profile?.role ?? null);
 </script>
