@@ -5,7 +5,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 import { isAdmin } from '#lib/domain/permissions.js';
-import { listDonationDrivesByStatus } from '#lib/server/activities.js';
+import { deleteDonationDrive, listDonationDrivesByStatus } from '#lib/server/activities.js';
 import { requireSession } from '#lib/server/protected-action.js';
 
 /**
@@ -104,5 +104,34 @@ export const actions: Actions = {
 		}
 
 		return { actionSuccess: 'Donation drive rejected and kept unpublished.' };
+	},
+
+	/**
+	 * Deletes a donation drive and its participation records.
+	 *
+	 * Admin-only through both the trusted profile check and the
+	 * `activities_admin_delete` RLS policy. The database cascade on
+	 * `activity_joins.activity_id` removes participation rows with the drive.
+	 */
+	delete: async (event) => {
+		const { profile } = await requireSession(event);
+
+		if (!isAdmin(profile)) {
+			return fail(403, { error: 'Only administrators can delete donation drives.' });
+		}
+
+		const driveId = event.url.searchParams.get('id');
+
+		if (!driveId) {
+			return fail(400, { error: 'Missing donation drive identifier.' });
+		}
+
+		const deleteError = await deleteDonationDrive(event.locals.supabase, profile, driveId);
+
+		if (deleteError) {
+			return fail(500, { error: deleteError });
+		}
+
+		return { actionSuccess: 'Donation drive deleted.' };
 	}
 };

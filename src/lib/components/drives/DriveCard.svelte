@@ -10,9 +10,11 @@
 		drive: DonationDrive;
 		/** Optional status badge rendered above the card title. */
 		badge?: Snippet;
+		/** Optional action controls (e.g. admin delete) rendered after the summary. */
+		actions?: Snippet;
 	}
 
-	let { drive, badge }: Props = $props();
+	let { drive, badge, actions }: Props = $props();
 
 	const isOnline = $derived(drive.eventDate === null && drive.location === null);
 </script>
@@ -43,6 +45,7 @@
 		{/if}
 	</p>
 	<p class="drive-card__summary">{drive.summary}</p>
+	{@render actions?.()}
 </article>
 
 <style>

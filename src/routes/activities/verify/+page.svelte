@@ -58,6 +58,17 @@
 								<form method="POST" action="?/reject&id={drive.id}">
 									<button class="verify-button verify-button--reject" type="submit">Reject</button>
 								</form>
+								<form
+									method="POST"
+									action="?/delete&id={drive.id}"
+									onsubmit={(submitEvent) => {
+										if (!confirm('Delete this donation drive and its participation records?')) {
+											submitEvent.preventDefault();
+										}
+									}}
+								>
+									<button class="verify-button verify-button--delete" type="submit">Delete</button>
+								</form>
 							</div>
 						</li>
 					{/each}
@@ -81,6 +92,19 @@
 							<p class="verify-item__meta">
 								Rejected drives stay unpublished and are shown here for record only.
 							</p>
+							<div class="verify-item__actions">
+								<form
+									method="POST"
+									action="?/delete&id={drive.id}"
+									onsubmit={(submitEvent) => {
+										if (!confirm('Delete this donation drive and its participation records?')) {
+											submitEvent.preventDefault();
+										}
+									}}
+								>
+									<button class="verify-button verify-button--delete" type="submit">Delete</button>
+								</form>
+							</div>
 						</li>
 					{/each}
 				</ul>
@@ -162,6 +186,15 @@
 	.verify-button--reject {
 		background: #b91c1c;
 		color: #ffffff;
+	}
+
+	.verify-button--delete {
+		background: #6b7280;
+		color: #ffffff;
+	}
+
+	.verify-button--delete:hover {
+		background: #4b5563;
 	}
 
 	.verify-button--reject:hover {

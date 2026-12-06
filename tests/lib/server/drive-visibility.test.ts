@@ -25,6 +25,7 @@ import { ensureUserProfile, type UserProfile } from "../../../src/lib/server/use
 vi.mock('../../../src/lib/server/activities', () => ({
 	listDonationDrives: vi.fn().mockResolvedValue([]),
 	listDonationDrivesByStatus: vi.fn().mockResolvedValue([]),
+	getParticipationCounts: vi.fn().mockResolvedValue(new Map()),
 	getDonationDrive: vi.fn(),
 	hasUserJoined: vi.fn().mockResolvedValue(false),
 	joinDonationDrive: vi.fn(),

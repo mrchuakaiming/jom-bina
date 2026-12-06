@@ -98,6 +98,13 @@ The current migrations are applied in this order:
    steward review so a proposed date-or-season change replaces the
    festival's stored pair; before, a date-to-season (or season-to-date)
    edit could never be approved.
+16. `20261206220000_drive_delete_and_join_counts.sql` — adds the admin-only
+   donation drive deletion policy and the aggregate participation count
+   function used by the NGO and admin management views.
+17. `20261206231500_expose_join_counts_rpc.sql` — recreates the participation
+   count function in the public schema so the Supabase API can execute it
+   (PostgREST exposes only public functions, which is why counts previously
+   stayed at zero).
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -192,7 +199,7 @@ original destination preserved in the address.
 1. Open the website and select **Register**.
 2. Enter a **Name**, **Email address**, and **Password** (at least 8
    characters), then choose **Create account**.
-3. Sign in from the **Sign in** page with the same email address and password.
+3. Sign in from the **Sign-in** page with the same email address and password.
 4. The home page ("Discover Indigenous cultures in Malaysia") shows the
    signed-in app shell with navigation for **Communities**, **Calendar**,
    **Passport**, **Marketplace**, and **Donation Drives**.
@@ -461,7 +468,7 @@ records participation only.
 | `/activities/[id]` | All signed-in users | Drive details (goal, impact explanation, joining instructions, date/location) plus the **Join** / **Joined — withdraw** control. |
 | `/activities/new` | NGO accounts only | Create form for a drive belonging to the NGO's own organisation. |
 | `/activities/[id]/edit` | NGO accounts only | Edit form for one of the NGO's own drives. |
-| `/activities/verify` | Admin accounts only | Review pending submissions with **Approve** and **Reject** controls. |
+| `/activities/verify` | Admin accounts only | Review pending submissions with **Approve** and **Reject** controls; **Delete** removes a drive (with a confirmation prompt) and its participation records. |
 
 ### Required donation drive information
 
@@ -482,7 +489,11 @@ server before any database write.
 ### NGO organisation scope
 
 An NGO account's `user_profiles.organisation_id` links it to exactly one
-organisation. Drive creation and editing always attach that organisation ID
+organisation. In the **Your organisation's submissions** section, each drive
+shows an aggregate **Participants** count maintained from the participation
+records; counts never expose individual participant identities and are
+restricted to the organisation's own drives (admins see counts for the
+published list). Drive creation and editing always attach that organisation ID
 from the server-side profile, never from the form, and Row Level Security
 policies (`activities_ngo_insert`, `activities_ngo_update`,
 `activities_owner_read`) reject writes to another organisation's drives.
@@ -509,7 +520,13 @@ policy. Records persist across sign-out and sign-in.
    `/activities` and their details on `/activities/[id]`.
 4. **User joins and withdraws:** on the drive detail page, choose **Join**;
    the page confirms and shows **Joined — withdraw**. Choosing it again
-   removes the participation record and restores **Join**.
+   removes the participation record and restores **Join**. The NGO's
+   Participants count updates on the next listing visit because the server
+   re-queries the database each time.
+5. **Admin deletes a drive (optional):** in the verification view, choose
+   **Delete** and confirm. The drive and its participation records are
+   removed immediately from every listing; a failure message is shown and
+   the drive stays listed if deletion fails.
 
 ### Database and seed notes
 

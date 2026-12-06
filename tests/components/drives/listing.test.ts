@@ -9,7 +9,7 @@ import DonationDrivesPage from '../../../src/routes/activities/+page.svelte';
 afterEach(cleanup);
 
 function createData(drives: unknown[]) {
-	return { drives, ownSubmissions: [], hasError: false, profile: null };
+	return { drives, ownSubmissions: [], participationCounts: {}, hasError: false, profile: null };
 }
 
 const approvedListedDrive = {
@@ -107,6 +107,7 @@ describe('/activities listing page', () => {
 						status: 'rejected'
 					}
 				],
+				participationCounts: {},
 				profile: { role: 'ngo', organisationId: 'org-a' }
 			}
 		});
