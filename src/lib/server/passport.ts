@@ -67,6 +67,19 @@ export const MISSION_TYPES = [
 
 export type MissionType = (typeof MISSION_TYPES)[number];
 
+/** Title-case labels shown to users for each stored mission type value. */
+export const MISSION_TYPE_LABELS: Record<MissionType, string> = {
+	'place visit': 'Place Visit',
+	'traditional games': 'Traditional Games',
+	dance: 'Dance',
+	singing: 'Singing',
+	'arts and crafts': 'Arts and Crafts',
+	language: 'Language',
+	'traditional food': 'Traditional Food',
+	'making friends': 'Making Friends',
+	other: 'Other',
+};
+
 function getCommunityName(value: MissionRow['communities']): string {
 	if (!value) {
 		return 'Unknown community';
@@ -152,7 +165,7 @@ export async function loadPassportData(
 		return {
 			id: mission.id,
 			title: mission.title,
-			missionType: mission.mission_type,
+			missionType: MISSION_TYPE_LABELS[mission.mission_type as MissionType] ?? mission.mission_type,
 			description: mission.description,
 			completionCriteria: mission.completion_criteria,
 			stampLabel: mission.stamp_label,
