@@ -66,6 +66,13 @@ describe('Festival calendar page', () => {
 		expect(screen.getByRole('table', { name: 'Festivals for March 2026' })).toBeTruthy();
 	});
 
+	it('uses the Malaysia month when server time is still in the previous UTC month', () => {
+		vi.setSystemTime(new Date('2026-03-31T17:00:00Z'));
+		renderCalendar();
+
+		expect(screen.getByRole('heading', { level: 2, name: 'April 2026' })).toBeTruthy();
+	});
+
 	it('navigates both directions across a year boundary', async () => {
 		renderCalendar('2026-12');
 
