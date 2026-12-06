@@ -52,7 +52,7 @@ The system SHALL allow a steward to create a mission for their linked community.
 
 ### Requirement: Admin mission verification
 
-The system SHALL allow an admin to approve or reject a submitted mission; only approved missions SHALL appear in the passport catalog.
+The system SHALL allow an admin to approve or reject a submitted mission; only approved missions SHALL appear in the passport catalog. When rejecting a mission, the admin SHALL provide a reason so the steward can understand what to fix.
 
 #### Scenario: Admin approves a mission
 
@@ -60,17 +60,39 @@ The system SHALL allow an admin to approve or reject a submitted mission; only a
 - **WHEN** an `admin` approves it
 - **THEN** the system publishes the mission and makes it available in the passport catalog
 
-#### Scenario: Admin rejects a mission
+#### Scenario: Admin rejects a mission with a reason
 
 - **GIVEN** a pending mission
-- **WHEN** an `admin` rejects it
-- **THEN** the system keeps the mission out of the passport catalog
+- **WHEN** an `admin` rejects it and provides a reason
+- **THEN** the system keeps the mission out of the passport catalog and stores the reason
+
+#### Scenario: Admin rejects a mission without a reason
+
+- **GIVEN** a pending mission
+- **WHEN** an `admin` attempts to reject it without a reason
+- **THEN** the system rejects the attempt and records no verification decision
 
 #### Scenario: Non-admin verifies a mission
 
 - **GIVEN** a signed-in account without the `admin` role
 - **WHEN** it attempts to approve or reject a mission
 - **THEN** the system rejects the attempt and records no verification decision
+
+### Requirement: Steward mission review feedback
+
+The system SHALL show a steward the review status and admin comment for missions they submitted for their linked community.
+
+#### Scenario: Steward views a rejected mission
+
+- **GIVEN** a steward who submitted a mission that an admin rejected with a reason
+- **WHEN** the steward opens the mission creation page
+- **THEN** the system shows the mission as rejected and displays the admin's reason
+
+#### Scenario: Steward views a pending or approved mission
+
+- **GIVEN** a steward who submitted a mission
+- **WHEN** the steward opens the mission creation page
+- **THEN** the system shows whether the mission is waiting for review or approved
 
 ### Requirement: Personal passport QR
 
