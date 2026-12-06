@@ -24,7 +24,7 @@
 <section class="admin-page" aria-labelledby="mission-approvals-title">
 	<p class="admin-page__back"><a href="/admin">Back to Admin Dashboard</a></p>
 	<h1 id="mission-approvals-title">Mission approvals</h1>
-	<p class="admin-page__intro">Approve or reject missions submitted by stewards. Only approved missions appear in the passport.</p>
+	<p class="admin-page__intro">Approve or reject missions submitted by stewards. If you reject a mission, add a reason so the steward knows what to fix.</p>
 
 	{#if form?.message}
 		<p class="admin-message" class:admin-message--error={!form.ok} role="status">{form.message}</p>
@@ -49,18 +49,17 @@
 							<dd>{mission.stampLabel}</dd>
 						</div>
 					</dl>
-					<div class="review-card__actions">
-						<form method="POST" use:enhance>
-							<input type="hidden" name="missionId" value={mission.id} />
-							<input type="hidden" name="decision" value="approved" />
-							<button type="submit" class="admin-button">Approve</button>
-						</form>
-						<form method="POST" use:enhance>
-							<input type="hidden" name="missionId" value={mission.id} />
-							<input type="hidden" name="decision" value="rejected" />
-							<button type="submit" class="admin-button admin-button--secondary">Reject</button>
-						</form>
-					</div>
+					<form method="POST" use:enhance class="review-card__form">
+						<input type="hidden" name="missionId" value={mission.id} />
+						<label class="review-card__field">
+							<span>Comment for steward (required if rejecting)</span>
+							<textarea name="reviewComment" class="review-card__input" rows="3" placeholder="Explain why this mission is rejected or what to improve"></textarea>
+						</label>
+						<div class="review-card__actions">
+							<button type="submit" name="decision" value="approved" class="admin-button">Approve</button>
+							<button type="submit" name="decision" value="rejected" class="admin-button admin-button--secondary">Reject</button>
+						</div>
+					</form>
 				</li>
 			{/each}
 		</ul>
@@ -82,7 +81,11 @@
 	.review-card__details { margin: 1rem 0 0; display: grid; gap: 0.75rem; }
 	.review-card__details dt { font-weight: 600; }
 	.review-card__details dd { margin: 0.25rem 0 0; }
-	.review-card__actions { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+	.review-card__form { margin-top: 1rem; display: grid; gap: 0.75rem; }
+	.review-card__field { display: grid; gap: 0.375rem; }
+	.review-card__field span { font-weight: 600; font-size: 0.95rem; }
+	.review-card__input { width: 100%; padding: 0.75rem 0.875rem; border: 1px solid #9aa5b1; border-radius: 0.5rem; font: inherit; color: inherit; background: #fff; }
+	.review-card__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 	.admin-button { padding: 0.75rem 1rem; border: 0; border-radius: 0.5rem; background: var(--color-accent-strong); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 	.admin-button--secondary { background: #6b7280; }
 </style>
