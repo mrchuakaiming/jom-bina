@@ -69,6 +69,9 @@ The current migrations are applied in this order:
    happen outside the app.
 6. `20261205103000_activity_join_withdraw.sql` — adds the policy that lets a
    signed-in account withdraw its own donation drive participation.
+7. `20261206120000_add_festival_suggestions.sql` — adds the festival
+   suggestion workflow: ordinary signed-in users can propose new festivals or
+   edits, which stay pending until the community's steward reviews them.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
