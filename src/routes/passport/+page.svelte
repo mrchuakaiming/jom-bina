@@ -174,6 +174,7 @@
 						<li class="mission-card" class:mission-card--earned={mission.isEarned}>
 							<div class="mission-card__header">
 								<p class="mission-card__community">{mission.communityName}</p>
+								<p class="mission-card__type">{mission.missionType}</p>
 								<p class="mission-card__status">
 									{mission.isEarned ? 'Stamp earned' : 'Not earned yet'}
 								</p>
@@ -183,6 +184,10 @@
 							<p class="mission-card__description">{mission.description}</p>
 
 							<dl class="mission-card__details">
+								<div>
+									<dt>Type</dt>
+									<dd>{mission.missionType}</dd>
+								</div>
 								<div>
 									<dt>How to complete</dt>
 									<dd>{mission.completionCriteria}</dd>
@@ -233,6 +238,7 @@
 	.mission-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
 	.mission-card__header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
 	.mission-card__community { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
+	.mission-card__type { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); text-transform: capitalize; }
 	.mission-card__status { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
 	.mission-card--earned .mission-card__status { color: #166534; }
 	.mission-card__title { margin: 0.5rem 0; }
