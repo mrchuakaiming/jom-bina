@@ -71,6 +71,8 @@ describe('GET /calendar/[id] load', () => {
 			name: datedFestival.name,
 			communityName: 'Semai',
 			dateOrSeasonLabel: '22 May 2027',
+			datedEventDate: '2027-05-22',
+			seasonalDescription: null,
 			description: datedFestival.description,
 			howItIsCelebrated: datedFestival.how_it_is_celebrated,
 			imageUrl: null
@@ -87,6 +89,8 @@ describe('GET /calendar/[id] load', () => {
 			name: 'Semai Community Arts Gathering (demo)',
 			communityName: 'Semai',
 			dateOrSeasonLabel: '22 May 2027',
+			datedEventDate: '2027-05-22',
+			seasonalDescription: null,
 			description: 'A community-led arts gathering.',
 			howItIsCelebrated: 'The community decides the shared programme.',
 			imageUrl: null
@@ -99,6 +103,8 @@ describe('GET /calendar/[id] load', () => {
 			name: seasonalFestival.name,
 			communityName: 'Mah Meri',
 			dateOrSeasonLabel: 'Around March–April; confirm the annual date with organisers',
+			datedEventDate: null,
+			seasonalDescription: 'Around March–April; confirm the annual date with organisers',
 			description: seasonalFestival.description,
 			howItIsCelebrated: seasonalFestival.how_it_is_celebrated,
 			imageUrl: null
@@ -117,6 +123,8 @@ describe('GET /calendar/[id] load', () => {
 			name: datedFestival.name,
 			communityName: 'Semai',
 			dateOrSeasonLabel: '22 May 2027',
+			datedEventDate: '2027-05-22',
+			seasonalDescription: null,
 			description: datedFestival.description,
 			howItIsCelebrated: datedFestival.how_it_is_celebrated,
 			imageUrl:
