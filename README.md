@@ -263,6 +263,142 @@ Row Level Security policies in `supabase/migrations/` enforce the same role
 and scope rules at the database boundary; the application checks are an
 additional layer, not a replacement.
 
+## Festival calendar workflow
+
+The festival calendar shows each participating community's celebrations in a
+month grid or a chronological list, with a detail page per festival, direct
+steward management, and an ordinary-user suggestion workflow.
+
+### Festival fields
+
+A festival record stores the community it belongs to, its name, description,
+how-it-is-celebrated explanation, an optional image, and timing information
+through **exactly one** of two fields:
+
+| Field | Meaning | Rules |
+| --- | --- | --- |
+| `event_date` | An exact Gregorian calendar date | Stored as a date-only value (`YYYY-MM-DD`, e.g. `2027-05-22`); timestamps are rejected. Dates are formatted without timezone shifts, e.g. `22 May 2027`. |
+| `season` | A free-text seasonal or approximate description | Displayed exactly as stored, e.g. `Around March–April; confirm the annual date with organisers`. The system never converts a lunar or culturally determined period into a Gregorian date. |
+
+Filling in both fields, or leaving both empty, is rejected by form
+validation and by the database constraint
+`festivals_date_or_season_check`. Field length limits are 120 characters for
+the name, 200 for the season, and 3,000 for the description and
+celebration explanation.
+
+### Exact-date versus seasonal festivals
+
+- **Exact-date festivals** appear on their day in the month grid, in the
+  chronological list, and with their formatted date on the detail page.
+- **Seasonal festivals** never appear on a calendar day. They are shown in a
+  separate **Seasonal festivals** section under the dated results, with their
+  stored seasonal text and community. The page explains that seasonal
+  entries have no fixed month and are not part of the selected month's
+  dated results.
+
+### Month/year filtering and recurrence
+
+The calendar opens on the current month and year (in Malaysian time) and
+supports previous/next month navigation across year boundaries. Results
+combine the selected month/year and community filter using AND logic for
+dated festivals: only festivals whose date falls within the selected month
+and year and whose community matches the filter are shown. Seasonal entries
+are filtered by community only, never by month/year. Switching between the
+month grid and the chronological list keeps the selected month, year, and
+community filter, and every festival sharing the same date is shown.
+
+**Recurrence limitation:** the app does **not** repeat a dated festival in
+later years. A stored date is the date of that one occurrence; the festival
+does not appear again in another year until the steward updates its date.
+Dated results with no matches show an empty state, and a **Clear community
+filter** control restores all communities.
+
+### Optional images
+
+Festival images are optional. A festival without an image is created,
+displayed, and edited normally, and its detail page shows the text
+information with no broken-image error (an image that fails to load is also
+handled gracefully). Stewards can upload, replace, or remove an image in
+the `public-images` bucket using a community-scoped path; uploads accept
+JPEG, PNG, or WebP files up to 5 MiB, and anything else is rejected with an
+explanation of the supported formats. Ordinary-user suggestions cannot
+upload or change images; a steward may add or change an image while
+reviewing a suggestion or during direct management.
+
+### Routes and navigation
+
+| Route | Who sees it | Purpose |
+| --- | --- | --- |
+| `/calendar` | All signed-in users | Month grid and chronological list with community filter, month navigation, and the **Suggest a festival** action. |
+| `/calendar/[id]` | All signed-in users | Festival detail page (name, community, date or season, description, how it is celebrated) with the **Suggest an edit to this festival** action; unknown IDs return a not-found page. |
+| `/calendar/suggest` | `user` role | Suggest a new festival for a community. |
+| `/steward/festivals` | Linked stewards | List their own community's festivals, with **Add a festival** and **Review suggestions**. |
+| `/steward/festivals/new` | Linked stewards | Create a festival for their linked community. |
+| `/steward/festivals/[id]/edit` | Linked stewards | Edit one of their own community's festivals, including image upload, replacement, and removal. |
+| `/steward/festivals/suggestions` | Linked stewards | Review pending suggestions for their community. |
+
+### Steward management and immediate publication
+
+A steward signs in and opens **Manage festivals** in the header
+(`/steward/festivals`). The managed community is always taken from the
+authenticated steward profile, never from the form, and Row Level Security
+(`festivals_steward_insert`, `festivals_steward_update`) rejects writes to
+any other community.
+
+**Festival management needs no admin approval.** A steward's successful
+create or edit is published immediately: the saved festival or change
+appears in the community calendar as soon as the save succeeds, with a
+confirmation shown in the management list. A submission is rejected when
+both or neither of the date and season fields are filled, when a required
+text field is missing, or when the image is not JPEG/PNG/WebP or exceeds
+5 MiB.
+
+### Ordinary-user suggestion workflow
+
+Signed-in accounts with the `user` role can propose calendar content
+without changing anything that is already published:
+
+1. **Suggest a new festival** from `/calendar` (choose **Suggest a
+   festival**): pick a community, then fill in the proposed name,
+   description, celebration explanation, and exactly one of an exact date
+   or a seasonal description. An optional note for the steward (up to 1,000
+   characters) can share the source or context.
+2. **Suggest an edit** from a festival detail page (choose **Suggest an
+   edit to this festival**): leave a field empty to keep its current value;
+   at least one supported text field must be changed. A suggestion can
+   never change a festival's community assignment or image.
+3. Suggestions are stored with `pending` status in `festival_suggestions`
+   and do not modify the published `festivals` table. The public calendar
+   is unchanged until the community's steward approves the suggestion.
+   Ordinary users cannot write to `festivals` at all under RLS, and each
+   submitter can read only their own suggestions.
+
+Non-user roles (stewards, NGOs, admins) manage festivals directly instead
+of using the suggestion forms; their suggestion submissions are rejected.
+
+### Steward review rules
+
+A steward reviews their community's pending suggestions at
+`/steward/festivals/suggestions`:
+
+- Only the steward linked to the suggestion's community can read or review
+  it; other stewards' queues and unrelated users cannot see pending
+  suggestions.
+- **Approve:** a new-festival suggestion creates a published festival, and
+  an edit suggestion applies its proposed changes to the target festival.
+  The decision and the application happen together in one atomic database
+  operation (`public.review_festival_suggestion`), which also re-checks
+  the steward's community scope.
+- **Reject:** the calendar stays unchanged.
+- Each review records the status, submitter, reviewer, and review
+  timestamp. A suggestion that is already approved or rejected cannot be
+  reviewed a second time.
+
+Run `npm run db:reset` to apply all migrations and the demo seed. The
+relevant demo accounts are listed under [Demo accounts](#demo-accounts)
+(`demo.user@jom-bina.test` for suggestions, and a steward account such as
+`steward.mahmeri@jom-bina.test` for festival management and review).
+
 ## Donation drives workflow
 
 Donation drives let verified NGO organisations publish community-led
