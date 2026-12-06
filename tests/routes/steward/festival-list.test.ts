@@ -8,7 +8,7 @@ vi.mock('$app/env/public', () => ({
 	PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'test-key'
 }));
 
-import { load } from '../../../src/routes/steward/festivals/+page.server';
+import { actions, load } from '../../../src/routes/steward/festivals/+page.server';
 import { ensureUserProfile, type UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -21,11 +21,16 @@ vi.mock('../../../src/lib/server/user-profile', () => ({
 }));
 
 vi.mock('#lib/server/repositories/festival-repository', () => ({
+	deleteFestival: vi.fn(),
 	getStewardFestivals: vi.fn(),
 	FestivalRepositoryError: class FestivalRepositoryError extends Error {}
 }));
 
-import { getStewardFestivals, FestivalRepositoryError } from '#lib/server/repositories/festival-repository';
+import {
+	deleteFestival,
+	getStewardFestivals,
+	FestivalRepositoryError
+} from '#lib/server/repositories/festival-repository';
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -47,15 +52,21 @@ const userProfile: UserProfile = {
 
 function createEvent({
 	profile,
-	search = ''
+	search = '',
+	formData = new FormData()
 }: {
 	profile: UserProfile | null;
 	search?: string;
+	formData?: FormData;
 }) {
 	ensureUserProfileMock.mockResolvedValue(profile);
 
 	return {
 		url: new URL(`http://localhost/steward/festivals${search}`),
+		request: new Request('http://localhost/steward/festivals', {
+			method: 'POST',
+			body: formData
+		}),
 		locals: {
 			safeGetSession: vi
 				.fn()
@@ -67,6 +78,12 @@ function createEvent({
 			supabase: { marker: 'request-scoped-client' }
 		}
 	};
+}
+
+function createDeleteFormData(festivalId: string): FormData {
+	const formData = new FormData();
+	formData.set('festivalId', festivalId);
+	return formData;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -164,5 +181,76 @@ describe('GET /steward/festivals load', () => {
 		await expect(load(createEvent({ profile: stewardProfile }) as never)).rejects.toMatchObject({
 			status: 500
 		});
+	});
+});
+
+describe('POST /steward/festivals delete action', () => {
+	const FESTIVAL_ID = '30000000-0000-4000-8000-000000000002';
+
+	it('deletes the own-community festival and redirects with the confirmation flag', async () => {
+		vi.mocked(deleteFestival).mockResolvedValue(undefined);
+
+		await expect(
+			actions.delete(
+				createEvent({
+					profile: stewardProfile,
+					formData: createDeleteFormData(FESTIVAL_ID)
+				}) as never
+			)
+		).rejects.toMatchObject({ status: 303, location: '/steward/festivals?deleted=1' });
+
+		expect(deleteFestival).toHaveBeenCalledWith(
+			{ marker: 'request-scoped-client' },
+			FESTIVAL_ID,
+			stewardProfile
+		);
+	});
+
+	it('rejects a malformed festival ID without deleting', async () => {
+		const result = (await actions.delete(
+			createEvent({ profile: stewardProfile, formData: createDeleteFormData('not-a-uuid') }) as never
+		)) as { status: number; data: { message: string } };
+
+		expect(result.status).toBe(400);
+		expect(deleteFestival).not.toHaveBeenCalled();
+	});
+
+	it('rejects a cross-community deletion with 403 and deletes nothing', async () => {
+		vi.mocked(deleteFestival).mockRejectedValue(
+			new FestivalRepositoryError('You cannot manage festivals for this community.')
+		);
+
+		const result = (await actions.delete(
+			createEvent({ profile: stewardProfile, formData: createDeleteFormData(FESTIVAL_ID) }) as never
+		)) as { status: number; data: { message: string } };
+
+		expect(result.status).toBe(403);
+		expect(result.data.message).toBe('You cannot manage festivals for this community.');
+	});
+
+	it('returns a friendly failure when the delete is rejected', async () => {
+		vi.mocked(deleteFestival).mockRejectedValue(
+			new FestivalRepositoryError('Unable to delete this festival. Please try again.')
+		);
+
+		const result = (await actions.delete(
+			createEvent({ profile: stewardProfile, formData: createDeleteFormData(FESTIVAL_ID) }) as never
+		)) as { status: number; data: { message: string } };
+
+		expect(result.status).toBe(400);
+		expect(result.data.message).toBe('Unable to delete this festival. Please try again.');
+	});
+
+	it('redirects an unauthenticated deletion attempt and deletes nothing', async () => {
+		await expect(
+			actions.delete(
+				createEvent({
+					profile: null,
+					formData: createDeleteFormData(FESTIVAL_ID)
+				}) as never
+			)
+		).rejects.toMatchObject({ status: 303 });
+
+		expect(deleteFestival).not.toHaveBeenCalled();
 	});
 });
