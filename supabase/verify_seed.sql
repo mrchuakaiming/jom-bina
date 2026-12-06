@@ -41,7 +41,11 @@ BEGIN
     '30000000-0000-4000-8000-000000000001',
     '30000000-0000-4000-8000-000000000002',
     '30000000-0000-4000-8000-000000000003',
-    '30000000-0000-4000-8000-000000000004'
+    '30000000-0000-4000-8000-000000000004',
+    '30000000-0000-4000-8000-000000000011',
+    '30000000-0000-4000-8000-000000000012',
+    '30000000-0000-4000-8000-000000000013',
+    '30000000-0000-4000-8000-000000000014'
   );
 
   SELECT count(*) INTO product_count
@@ -135,7 +139,7 @@ BEGIN
     );
 
   IF community_count <> 4
-    OR festival_count <> 4
+    OR festival_count <> 8
     OR product_count <> 4
     OR activity_count <> 4
     OR mission_count <> 4
@@ -175,7 +179,6 @@ DO $$
 DECLARE
   community_count integer;
   festival_count integer;
-  product_count integer;
   activity_count integer;
   mission_count integer;
 BEGIN
@@ -194,16 +197,11 @@ BEGIN
     '30000000-0000-4000-8000-000000000001',
     '30000000-0000-4000-8000-000000000002',
     '30000000-0000-4000-8000-000000000003',
-    '30000000-0000-4000-8000-000000000004'
-  );
-
-  SELECT count(*) INTO product_count
-  FROM public.products
-  WHERE id IN (
-    '40000000-0000-4000-8000-000000000001',
-    '40000000-0000-4000-8000-000000000002',
-    '40000000-0000-4000-8000-000000000003',
-    '40000000-0000-4000-8000-000000000004'
+    '30000000-0000-4000-8000-000000000004',
+    '30000000-0000-4000-8000-000000000011',
+    '30000000-0000-4000-8000-000000000012',
+    '30000000-0000-4000-8000-000000000013',
+    '30000000-0000-4000-8000-000000000014'
   );
 
   SELECT count(*) INTO activity_count
@@ -225,21 +223,19 @@ BEGIN
   );
 
   IF community_count <> 4
-    OR festival_count <> 4
-    OR product_count <> 4
+    OR festival_count <> 8
     OR activity_count <> 4
     OR mission_count <> 4 THEN
     RAISE EXCEPTION
-      'Anonymous public reads failed: communities %, festivals %, products %, activities %, missions %',
+      'Anonymous public reads failed: communities %, festivals %, activities %, missions %',
       community_count,
       festival_count,
-      product_count,
       activity_count,
       mission_count;
   END IF;
 
   RAISE NOTICE
-    'Anonymous public reads verified: 4 communities, 4 festivals, 4 products, 4 approved activities, and 4 approved missions.';
+    'Anonymous public reads verified: 4 communities, 8 festivals, 4 approved activities, and 4 approved missions. Products are restricted to signed-in users and are not readable anonymously.';
 END;
 $$;
 
