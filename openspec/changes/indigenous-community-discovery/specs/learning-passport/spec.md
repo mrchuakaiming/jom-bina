@@ -102,7 +102,7 @@ The system SHALL show a steward the review status and admin comment for missions
 
 ### Requirement: Personal passport QR
 
-The system SHALL show each signed-in `user` or `steward` account a personal passport QR code that represents their account's passport token. NGO accounts do not receive a personal learning passport.
+The system SHALL show each signed-in `user` or `steward` account a personal passport QR code that represents their account's passport token. NGO and admin accounts SHALL never receive a personal learning passport.
 
 #### Scenario: User opens their passport QR
 
@@ -115,6 +115,12 @@ The system SHALL show each signed-in `user` or `steward` account a personal pass
 - **GIVEN** a signed-in `ngo` account
 - **WHEN** they attempt to open a learning passport
 - **THEN** the system shows a clear message that NGO organisation accounts do not have a personal learning passport
+
+#### Scenario: Admin account opens passport
+
+- **GIVEN** a signed-in `admin` account
+- **WHEN** they attempt to open a learning passport
+- **THEN** the system shows a clear message that admin accounts do not have a personal learning passport
 
 #### Scenario: Unsigned-in person requests a passport QR
 
