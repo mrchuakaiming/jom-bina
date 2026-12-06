@@ -43,6 +43,9 @@
 
 	<p class="steward-festivals__add">
 		<a class="steward-festivals__add-link" href="/steward/festivals/new">Add a festival</a>
+		<a class="steward-festivals__review-link" href="/steward/festivals/suggestions">
+			Review suggestions
+		</a>
 	</p>
 
 	{#if data.festivals.length === 0}
@@ -105,6 +108,16 @@
 		border-radius: 0.35rem;
 		background: var(--color-accent-strong, #2f6f4f);
 		color: #ffffff;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.steward-festivals__review-link {
+		display: inline-block;
+		margin-left: 0.75rem;
+		padding: 0.5rem 1.25rem;
+		border-radius: 0.35rem;
+		border: 1px solid var(--color-border);
 		font-weight: 600;
 		text-decoration: none;
 	}
