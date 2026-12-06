@@ -15,7 +15,7 @@ describe('Passport page', () => {
 		cleanup();
 	});
 
-	it('renders approved missions and shows the personal QR code when requested', async () => {
+	it('shows the personal QR code, progress, and a link to missions', async () => {
 		render(PassportPage, {
 			props: {
 				data: {
@@ -55,13 +55,11 @@ describe('Passport page', () => {
 		});
 
 		expect(screen.getByRole('heading', { name: 'Learning Passport' })).toBeTruthy();
-		expect(screen.getByText('Visit a community event')).toBeTruthy();
-		expect(screen.getByText('Attend and check in with a steward.')).toBeTruthy();
-		expect(screen.getByText('Community Explorer')).toBeTruthy();
-		expect(screen.getAllByText('Place Visit').length).toBeGreaterThan(0);
-		expect(screen.getByText('Stamp earned')).toBeTruthy();
-		expect(screen.getByText('Not earned yet')).toBeTruthy();
+		expect(screen.getByText('1')).toBeTruthy();
+		expect(screen.getByText('of 2 stamps earned')).toBeTruthy();
 		expect(screen.getByText('qr-token-123')).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Go to your missions' })).toBeTruthy();
+		expect(screen.queryByText('Visit a community event')).toBeNull();
 
 		const qrButton = screen.getByRole('button', { name: 'Show my QR code' });
 		await fireEvent.click(qrButton);
@@ -127,7 +125,6 @@ describe('Passport page', () => {
 
 		expect(screen.getByText('0')).toBeTruthy();
 		expect(screen.getByText('of 2 stamps earned')).toBeTruthy();
-		expect(screen.getAllByText('Not earned yet').length).toBe(2);
-		expect(screen.queryByText('Stamp earned')).toBeNull();
+		expect(screen.queryByRole('list')).toBeNull();
 	});
 });
