@@ -40,12 +40,13 @@ export const actions: Actions = {
 		const formData = await event.request.formData();
 		const missionId = String(formData.get('missionId') ?? '').trim();
 		const decision = String(formData.get('decision') ?? '').trim();
+		const reviewComment = String(formData.get('reviewComment') ?? '').trim();
 
 		if (!missionId || (decision !== 'approved' && decision !== 'rejected')) {
 			return fail(400, { ok: false, message: 'Invalid review request.' });
 		}
 
-		const result = await reviewMission(event.locals.supabase, profile, missionId, decision);
+		const result = await reviewMission(event.locals.supabase, profile, missionId, decision, reviewComment);
 		if (!result.ok) {
 			return fail(400, result);
 		}
