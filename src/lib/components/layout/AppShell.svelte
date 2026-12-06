@@ -41,7 +41,10 @@
 
 	// Steward management lives outside the public navigation and is shown only
 	// to profiles carrying the steward role from the trusted server session.
-	const stewardNavLinks: NavLink[] = [{ href: '/steward/products', label: 'Manage products' }];
+	const stewardNavLinks: NavLink[] = [
+		{ href: '/steward/products', label: 'Manage products' },
+		{ href: '/steward/festivals', label: 'Manage festivals' }
+	];
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
