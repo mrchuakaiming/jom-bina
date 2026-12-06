@@ -1,8 +1,8 @@
 /**
  * Tests for the learning passport page.
  */
-import { fireEvent, render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import PassportPage from '../../../src/routes/passport/+page.svelte';
 
@@ -11,6 +11,10 @@ import PassportPage from '../../../src/routes/passport/+page.svelte';
 /* -------------------------------------------------------------------------- */
 
 describe('Passport page', () => {
+	afterEach(() => {
+		cleanup();
+	});
+
 	it('renders approved missions and shows the personal QR code when requested', async () => {
 		render(PassportPage, {
 			props: {
@@ -78,5 +82,47 @@ describe('Passport page', () => {
 		expect(
 			screen.getByRole('heading', { name: 'No personal passport for this account' }),
 		).toBeTruthy();
+	});
+	it('shows zero progress and unearned missions for a new user', () => {
+		render(PassportPage, {
+			props: {
+				data: {
+					hasPersonalPassport: true,
+					passportQrDataUrl: 'data:image/png;base64,qr-code',
+					passport: {
+						qrToken: 'qr-token-new',
+						earnedCount: 0,
+						totalCount: 2,
+						missions: [
+							{
+								id: 'mission-1',
+								title: 'Visit a community event',
+								description: 'Join a local cultural event.',
+								completionCriteria: 'Attend and check in with a steward.',
+								stampLabel: 'Community Explorer',
+								communityName: 'Mah Meri',
+								isEarned: false,
+								earnedAt: null,
+							},
+							{
+								id: 'mission-2',
+								title: 'Learn a traditional craft',
+								description: 'Learn about a traditional craft.',
+								completionCriteria: 'Complete a craft activity with a steward.',
+								stampLabel: 'Craft Learner',
+								communityName: 'Semai',
+								isEarned: false,
+								earnedAt: null,
+							},
+						],
+					},
+				},
+			},
+		});
+
+		expect(screen.getByText('0')).toBeTruthy();
+		expect(screen.getByText('of 2 stamps earned')).toBeTruthy();
+		expect(screen.getAllByText('Not earned yet').length).toBe(2);
+		expect(screen.queryByText('Stamp earned')).toBeNull();
 	});
 });
