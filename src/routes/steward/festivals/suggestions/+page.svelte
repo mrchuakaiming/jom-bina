@@ -69,7 +69,9 @@
 						&middot; Community: {suggestion.communityName}
 					</p>
 
-					<h2 class="suggestion-review__name">{suggestion.proposedName}</h2>
+					<h2 class="suggestion-review__name">
+						{suggestion.proposedName ?? 'Unchanged — keeps the current name'}
+					</h2>
 
 					<p class="suggestion-review__meta">
 						{#if suggestion.dateOrSeasonLabel !== null}
