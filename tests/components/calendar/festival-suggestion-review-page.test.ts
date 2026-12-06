@@ -109,6 +109,31 @@ describe('Steward festival suggestion review page', () => {
 		).toBeTruthy();
 	});
 
+	it('shows unchanged fields of a partial edit suggestion as keeping the current value', () => {
+		render(SuggestionReviewPage, {
+			props: {
+				data: {
+					suggestions: [
+						{
+							...editSuggestion,
+							proposedDescription: null,
+							proposedHowItIsCelebrated: null
+						}
+					],
+					isJustReviewed: false
+				},
+				form: null
+			}
+		});
+
+		expect(
+			screen.getByText('Unchanged — keeps the current description')
+		).toBeTruthy();
+		expect(
+			screen.getByText('Unchanged — keeps the current celebration text')
+		).toBeTruthy();
+	});
+
 	it('submits a decision for the displayed suggestion ID', () => {
 		render(SuggestionReviewPage, {
 			props: {
