@@ -29,6 +29,8 @@
 	/* -------------------------------------------------------------------------- */
 	/* UI data                                                                    */
 	/* -------------------------------------------------------------------------- */
+	/* UI data                                                                     */
+	/* -------------------------------------------------------------------------- */
 
 	const navLinks = $derived.by((): NavLink[] => {
 		if (!isSignedIn) {
@@ -37,7 +39,7 @@
 
 		const links: NavLink[] = [
 			{ href: '/communities', label: 'Communities' },
-			{ href: '/calendar', label: 'Calendar' },
+			{ href: '/calendar', label: 'Calendar' }
 		];
 
 		// Personal passport is only for user and steward accounts.
@@ -50,6 +52,8 @@
 
 		if (role === 'steward') {
 			links.push({ href: '/steward', label: 'Steward Dashboard' });
+			links.push({ href: '/steward/products', label: 'Manage products' });
+			links.push({ href: '/steward/festivals', label: 'Manage festivals' });
 		}
 
 		if (role === 'admin') {
