@@ -8,7 +8,13 @@ Turns exploration into a guided learning experience where users follow verified 
 
 ### Requirement: Published mission catalog
 
-The system SHALL present only admin-verified missions on a dedicated missions page, reachable from a `Missions` navigation link beside the `Passport` link. Each mission shows its title, mission type, linked community, completion criteria, stamp label, and progress status.
+The system SHALL present only admin-verified missions on a dedicated missions page, reachable from a `Missions` navigation link beside the `Passport` link. Each mission shows its title, mission type, linked community, completion criteria, stamp label, and progress status. The missions page SHALL offer mission type and community filters so users can narrow the listing.
+
+#### Scenario: User filters missions by mission type and community
+
+- **GIVEN** approved missions from several communities with several mission types
+- **WHEN** the user selects a mission type or community filter
+- **THEN** the system shows only the missions matching both selections, and clearing the filters shows every mission again
 
 #### Scenario: User opens the missions page
 
