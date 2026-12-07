@@ -16,6 +16,7 @@ import {
 	resetMissionProgress,
 	reviewMission,
 	startMission,
+	submitMissionSuggestion,
 	updateMissionAsAdmin,
 } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
@@ -226,18 +227,22 @@ describe('reviewMission', () => {
 			});
 
 			expect(from).toHaveBeenCalledWith('missions');
-			expect(update).toHaveBeenCalledWith(
-				{
-					title: 'Visit a heritage site',
-					mission_type: 'place visit',
-					description: 'Learn about local heritage.',
-					completion_criteria: 'Visit with a steward.',
-					required_action: 'Visit with a steward.',
-					stamp_label: 'Heritage Explorer',
-				},
-				{ count: 'exact' },
-			);
-			expect(eq).toHaveBeenCalledWith('id', 'mission-1');
+		// The admin's verified edit discards any pending steward suggestion
+		// rather than leaving it to be applied on top of the new content.
+		expect(update).toHaveBeenCalledWith(
+			expect.objectContaining({
+				title: 'Visit a heritage site',
+				mission_type: 'place visit',
+				description: 'Learn about local heritage.',
+				completion_criteria: 'Visit with a steward.',
+				required_action: 'Visit with a steward.',
+				stamp_label: 'Heritage Explorer',
+				suggestion_status: null,
+				suggestion_kind: null,
+			}),
+			{ count: 'exact' },
+		);
+		eq !== undefined && expect(eq).toHaveBeenCalledWith('id', 'mission-1');
 			expect(result).toEqual({ ok: true, message: 'Mission updated.' });
 		});
 
@@ -674,7 +679,7 @@ describe('loadStewardMissions', () => {
 		return { supabase: { from }, from, eqCommunity };
 	}
 
-	it('returns submitted missions with review status for the steward community', async () => {
+	it('returns submitted missions with review status and suggestion state for the steward community', async () => {
 		const { supabase, eqCommunity } = createStewardMissionsMock({
 			data: [
 				{
@@ -683,6 +688,29 @@ describe('loadStewardMissions', () => {
 					status: 'pending',
 					review_comment: null,
 					created_at: '2026-12-07T09:00:00.000Z',
+					suggestion_kind: 'edit',
+					suggestion_status: 'pending',
+					suggested_title: 'Learn the Zapin dance',
+					suggested_mission_type: 'dance',
+					suggested_description: 'Learn about the dance.',
+					suggested_completion_criteria: 'Perform the steps with a steward.',
+					suggested_stamp_label: 'Dance Learner',
+					suggestion_review_comment: null,
+				},
+				{
+					id: 'mission-2',
+					title: 'Try a traditional dish',
+					status: 'approved',
+					review_comment: null,
+					created_at: '2026-12-06T09:00:00.000Z',
+					suggestion_kind: null,
+					suggestion_status: null,
+					suggested_title: null,
+					suggested_mission_type: null,
+					suggested_description: null,
+					suggested_completion_criteria: null,
+					suggested_stamp_label: null,
+					suggestion_review_comment: null,
 				},
 			],
 			error: null,
@@ -691,9 +719,20 @@ describe('loadStewardMissions', () => {
 		const missions = await loadStewardMissions(supabase as never, STEWARD_PROFILE);
 
 		expect(eqCommunity).toHaveBeenCalledWith('community_id', STEWARD_PROFILE.communityId);
-		expect(missions).toHaveLength(1);
+		expect(missions).toHaveLength(2);
 		expect(missions[0]?.status).toBe('pending');
 		expect(missions[0]?.reviewComment).toBeNull();
+		expect(missions[0]?.suggestion).toEqual({
+			kind: 'edit',
+			status: 'pending',
+			title: 'Learn the Zapin dance',
+			missionType: 'dance',
+			description: 'Learn about the dance.',
+			completionCriteria: 'Perform the steps with a steward.',
+			stampLabel: 'Dance Learner',
+			reviewComment: null,
+		});
+		expect(missions[1]?.suggestion).toBeNull();
 	});
 
 	it('throws instead of returning an empty list when the query fails', async () => {
@@ -714,5 +753,116 @@ describe('loadStewardMissions', () => {
 		const missions = await loadStewardMissions(supabase as never, unlinkedSteward);
 
 		expect(missions).toEqual([]);
+	});
+});
+
+describe('submitMissionSuggestion', () => {
+	const EDIT_INPUT = {
+		kind: 'edit' as const,
+		title: 'Learn the Zapin dance',
+		missionType: 'dance' as (typeof MISSION_TYPES)[number],
+		description: 'Learn about the dance.',
+		completionCriteria: 'Perform the steps with a steward.',
+		stampLabel: 'Dance Learner',
+	};
+
+	function createRpcMock(result: { error: unknown }) {
+		const rpc = vi.fn().mockResolvedValue(result);
+		return { supabase: { rpc }, rpc };
+	}
+
+	it('submits an edit suggestion without changing the published mission', async () => {
+		const { supabase, rpc } = createRpcMock({ error: null });
+
+		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-1', EDIT_INPUT);
+
+		expect(rpc).toHaveBeenCalledWith('suggest_mission_change', {
+			mission_id: 'mission-1',
+			suggested_kind: 'edit',
+			suggested_title: 'Learn the Zapin dance',
+			suggested_mission_type: 'dance',
+			suggested_description: 'Learn about the dance.',
+			suggested_completion_criteria: 'Perform the steps with a steward.',
+			suggested_stamp_label: 'Dance Learner',
+		});
+		expect(result).toEqual({ ok: true, message: 'Edit suggestion submitted for admin review.' });
+	});
+
+	it('submits a deletion suggestion with no proposed content', async () => {
+		const { supabase, rpc } = createRpcMock({ error: null });
+
+		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-1', {
+			...EDIT_INPUT,
+			kind: 'delete',
+		});
+
+		expect(rpc).toHaveBeenCalledWith('suggest_mission_change', {
+			mission_id: 'mission-1',
+			suggested_kind: 'delete',
+			suggested_title: null,
+			suggested_mission_type: null,
+			suggested_description: null,
+			suggested_completion_criteria: null,
+			suggested_stamp_label: null,
+		});
+		expect(result).toEqual({ ok: true, message: 'Deletion suggestion submitted for admin review.' });
+	});
+
+	it('rejects a non-steward account', async () => {
+		const { supabase, rpc } = createRpcMock({ error: null });
+		const userProfile: UserProfile = { ...STEWARD_PROFILE, role: 'user', communityId: null };
+
+		const result = await submitMissionSuggestion(supabase as never, userProfile, 'mission-1', EDIT_INPUT);
+
+		expect(rpc).not.toHaveBeenCalled();
+		expect(result).toEqual({
+			ok: false,
+			message: 'Only a steward linked to a community can suggest mission changes.',
+		});
+	});
+
+	it('rejects a mission type outside the supported set', async () => {
+		const { supabase, rpc } = createRpcMock({ error: null });
+
+		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-1', {
+			...EDIT_INPUT,
+			missionType: 'extreme sports' as (typeof MISSION_TYPES)[number],
+		});
+
+		expect(rpc).not.toHaveBeenCalled();
+		expect(result).toEqual({ ok: false, message: 'Please choose a mission type from the list.' });
+	});
+
+	it('reports a second suggestion while one is already pending', async () => {
+		const { supabase } = createRpcMock({ error: { message: 'This mission already has a pending suggestion' } });
+
+		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-1', EDIT_INPUT);
+
+		expect(result).toEqual({
+			ok: false,
+			message: 'This mission already has a pending suggestion. Please wait for the admin decision.',
+		});
+	});
+
+	it('reports a steward suggesting for another community', async () => {
+		const { supabase } = createRpcMock({ error: { message: 'Only the linked community steward can suggest changes to this mission' } });
+
+		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-9', EDIT_INPUT);
+
+		expect(result).toEqual({
+			ok: false,
+			message: 'You can only suggest changes for missions in your own community.',
+		});
+	});
+
+	it('returns a clear error for an unexpected failure', async () => {
+		const { supabase } = createRpcMock({ error: { message: 'connection reset' } });
+
+		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-1', EDIT_INPUT);
+
+		expect(result).toEqual({
+			ok: false,
+			message: 'We could not submit your suggestion. Please try again.',
+		});
 	});
 });
