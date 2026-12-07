@@ -120,6 +120,10 @@ The current migrations are applied in this order:
 22. `20261207140000_add_mission_admin_delete.sql` — grants admins the delete
     privilege and policy on missions so an admin can delete any mission;
     the database cascade removes its earned stamps and progress records.
+23. `20261207150000_add_mission_suggestions.sql` — adds steward mission
+    suggestions: a steward proposes an edit or deletion for a mission in
+    their community, stored as pending fields on the mission itself and
+    applied only after an admin decision.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -315,6 +319,7 @@ The Learning Passport is available at `/passport` for signed-in `user` and `stew
 - **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
 - **Admin editing and deletion:** the admin missions page lists missions in every status from every community. An admin can edit a mission's title, mission type, description, completion criteria, and stamp label; the edit applies immediately and keeps the mission's current status. **Delete mission** removes the mission together with its earned stamps and progress records after a confirmation prompt. Only admins can edit or delete missions directly; steward edits and deletions go through suggestions that an admin must approve.
 - **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
+- **Steward suggestions:** stewards cannot edit or delete a mission directly. From **Submitted missions**, a steward of the mission's community can suggest an **edit** (with proposed title, mission type, description, completion criteria, and stamp label) or a **deletion** for any mission in their community, regardless of who submitted it. A suggestion is stored as pending and changes nothing publicly; only one suggestion can be pending per mission, and a suggestion can never move a mission to another community. The steward sees the suggestion's status there, including the admin's reason when it is rejected.
 
 ## Authentication setup
 
