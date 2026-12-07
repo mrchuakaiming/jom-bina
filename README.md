@@ -225,8 +225,8 @@ original destination preserved in the address.
    characters), then choose **Create account**.
 3. Sign in from the **Sign-in** page with the same email address and password.
 4. The home page ("Discover Indigenous cultures in Malaysia") shows the
-   signed-in app shell with navigation for **Communities**, **Calendar**,
-   **Passport**, **Missions**, **Marketplace**, and **Donation Drives**.
+   signed-in app shell with navigation for **Calendar**, **Passport**,
+   **Missions**, **Marketplace**, and **Donation Drives**.
 5. First sign-in creates a `user_profiles` record with the `user` role
    automatically; no community or organisation scope is assigned.
 6. Open **Passport** to see the personal QR code and stamp progress, or
@@ -242,7 +242,7 @@ Demo account: `demo.user@jom-bina.test`.
    `steward.mahmeri@jom-bina.test` (Mah Meri community).
 2. The profile record loaded from the database carries the `steward` role and
    the linked community, so steward actions are scoped to that one community.
-3. Community editing is currently a later OpenSpec task (task 3.5); stewards
+3. Community profile editing is no longer part of the product scope; stewards
    can browse the signed-in app like regular users today.
 4. Open the **Marketplace** page and choose **Manage products** to list, add,
    edit, and delete products for the linked community only. New products and
