@@ -85,6 +85,35 @@ describe('getDonationDrive', () => {
 		});
 	});
 
+	it('maps object-shaped embedded relations, as PostgREST returns for FK embeds', async () => {
+		// PostgREST returns many-to-one embeds such as `organisations ( name )`
+		// as a single object, not an array; both shapes must resolve to the name.
+		const objectShapedRow = {
+			...DRIVE_ROW,
+			organisations: { name: 'Jom Bina Demo NGO' },
+			communities: { name: 'Semai' }
+		};
+		const builder = createQueryBuilder({ data: objectShapedRow });
+		const supabase = createSupabaseMock(builder);
+
+		const drive = await getDonationDrive(supabase as never, DRIVE_ID);
+
+		expect(drive).toMatchObject({
+			organisationName: 'Jom Bina Demo NGO',
+			communityName: 'Semai'
+		});
+	});
+
+	it('falls back to the organizer text when the organisation link is missing', async () => {
+		const unlinkedRow = { ...DRIVE_ROW, organisation_id: null, organisations: null };
+		const builder = createQueryBuilder({ data: unlinkedRow });
+		const supabase = createSupabaseMock(builder);
+
+		const drive = await getDonationDrive(supabase as never, DRIVE_ID);
+
+		expect(drive).toMatchObject({ organisationName: 'Jom Bina Demo NGO' });
+	});
+
 	it('returns null when the drive is missing', async () => {
 		const supabase = createSupabaseMock(createQueryBuilder({}));
 
