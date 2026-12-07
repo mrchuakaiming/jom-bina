@@ -9,8 +9,25 @@ import DonationDrivesPage from '../../../src/routes/activities/+page.svelte';
 afterEach(cleanup);
 
 function createData(drives: unknown[]) {
-	return { drives, hasError: false, profile: null };
+	return { drives, ownSubmissions: [], participationCounts: {}, hasError: false, profile: null };
 }
+
+const approvedListedDrive = {
+	id: 'drive-1',
+	title: 'Community Nursery Support Drive (demo)',
+	organizer: 'Jom Bina Demo NGO',
+	summary: 'A sample activity card.',
+	goal: 'Goal',
+	impactExplanation: 'Impact',
+	joiningInstructions: 'Instructions',
+	eventDate: '2027-06-12',
+	location: 'Pos Dipang area, Perak',
+	status: 'approved',
+	communityId: 'community-a',
+	organisationId: 'org-a',
+	organisationName: 'Jom Bina Demo NGO',
+	communityName: 'Semai'
+};
 
 describe('/activities listing page', () => {
 	it('renders each published donation drive with its required fields', () => {
@@ -72,6 +89,40 @@ describe('/activities listing page', () => {
 
 		expect(screen.queryByRole('link', { name: 'New donation drive' })).toBeNull();
 		expect(screen.queryByRole('link', { name: 'Verify pending donation drives' })).toBeNull();
+	});
+
+	it('shows the NGO\u2019s own pending and rejected submissions with status badges, separate from the published list', () => {
+		render(DonationDrivesPage, {
+			data: {
+				...createData([approvedListedDrive]),
+				ownSubmissions: [
+					{
+						...approvedListedDrive,
+						id: 'drive-2',
+						status: 'pending'
+					},
+					{
+						...approvedListedDrive,
+						id: 'drive-3',
+						status: 'rejected'
+					}
+				],
+				participationCounts: {},
+				profile: { role: 'ngo', organisationId: 'org-a' }
+			}
+		});
+
+		expect(
+			screen.getByRole('heading', { name: "Your organisation's submissions" })
+		).toBeTruthy();
+		expect(screen.getAllByText('Pending verification')).toHaveLength(1);
+		expect(screen.getAllByText('Rejected — not public')).toHaveLength(1);
+		// The published list shows the approved drive; the management section
+		// shows the pending and rejected submissions plus its section heading.
+		const driveTitles = screen
+			.getAllByRole('heading', { level: 2 })
+			.filter((heading) => heading.textContent !== "Your organisation's submissions");
+		expect(driveTitles).toHaveLength(3);
 	});
 
 	it('shows the admin verify link only for admin profiles', () => {

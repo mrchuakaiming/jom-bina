@@ -1,7 +1,7 @@
 /**
  * Server load and actions for editing an organisation's own donation drive.
  */
-import { fail, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 import { getDonationDrive } from '#lib/server/activities.js';
@@ -28,7 +28,7 @@ export const load: PageServerLoad = async (event) => {
 	const drive = await getDonationDrive(event.locals.supabase, event.params.id);
 
 	if (!drive) {
-		throw redirect(404, '/activities');
+		throw error(404, 'Donation drive not found.');
 	}
 
 	const { data: communities } = await event.locals.supabase

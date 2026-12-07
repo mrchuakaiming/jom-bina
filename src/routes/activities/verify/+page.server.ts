@@ -5,36 +5,16 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 import { isAdmin } from '#lib/domain/permissions.js';
+import { deleteDonationDrive, listDonationDrivesByStatus } from '#lib/server/activities.js';
 import { requireSession } from '#lib/server/protected-action.js';
 
-/** Row shape for the pending-drive query. */
-type PendingDriveRow = {
-	id: string;
-	title: string;
-	organizer: string;
-	summary: string;
-	goal: string;
-	impact_explanation: string;
-	joining_instructions: string;
-	event_date: string | null;
-	location: string | null;
-	organisations: { name: string }[] | null;
-	communities: { name: string }[] | null;
-};
-
-const PENDING_DRIVE_COLUMNS = `
-	id, title, organizer, summary, goal, impact_explanation,
-	joining_instructions, event_date, location,
-	organisations ( name ),
-	communities ( name )
-`;
-
 /**
- * Lists all pending donation drives for admin review.
+ * Lists pending and rejected donation drives for admin review.
  *
  * Non-admin accounts are redirected; the RLS policies also hide pending
  * drives from everyone except the owning NGO and admins, so this page is
- * doubly protected.
+ * doubly protected. Rejected drives stay listed here so admins can see the
+ * outcome of past decisions.
  */
 export const load: PageServerLoad = async (event) => {
 	const { profile } = await requireSession(event);
@@ -43,35 +23,16 @@ export const load: PageServerLoad = async (event) => {
 		throw redirect(303, '/activities');
 	}
 
-	const { data, error } = await event.locals.supabase
-		.from('activities')
-		.select(PENDING_DRIVE_COLUMNS)
-		.eq('status', 'pending')
-		.order('id', { ascending: true });
+	const [pendingDrives, rejectedDrives] = await Promise.all([
+		listDonationDrivesByStatus(event.locals.supabase, 'pending'),
+		listDonationDrivesByStatus(event.locals.supabase, 'rejected')
+	]);
 
-	if (error) {
-		return { pendingDrives: [], hasError: true };
-	}
-
-	const pendingDrives = (data ?? []).map((row) => {
-		const pendingRow = row as PendingDriveRow;
-
-		return {
-			id: pendingRow.id,
-			title: pendingRow.title,
-			organizer: pendingRow.organizer,
-			summary: pendingRow.summary,
-			goal: pendingRow.goal,
-			impactExplanation: pendingRow.impact_explanation,
-			joiningInstructions: pendingRow.joining_instructions,
-			eventDate: pendingRow.event_date,
-			location: pendingRow.location,
-			organisationName: pendingRow.organisations?.[0]?.name ?? null,
-			communityName: pendingRow.communities?.[0]?.name ?? null
-		};
-	});
-
-	return { pendingDrives, hasError: false };
+	return {
+		pendingDrives,
+		rejectedDrives,
+		hasError: false
+	};
 };
 
 /* -------------------------------------------------------------------------- */
@@ -143,5 +104,34 @@ export const actions: Actions = {
 		}
 
 		return { actionSuccess: 'Donation drive rejected and kept unpublished.' };
+	},
+
+	/**
+	 * Deletes a donation drive and its participation records.
+	 *
+	 * Admin-only through both the trusted profile check and the
+	 * `activities_admin_delete` RLS policy. The database cascade on
+	 * `activity_joins.activity_id` removes participation rows with the drive.
+	 */
+	delete: async (event) => {
+		const { profile } = await requireSession(event);
+
+		if (!isAdmin(profile)) {
+			return fail(403, { error: 'Only administrators can delete donation drives.' });
+		}
+
+		const driveId = event.url.searchParams.get('id');
+
+		if (!driveId) {
+			return fail(400, { error: 'Missing donation drive identifier.' });
+		}
+
+		const deleteError = await deleteDonationDrive(event.locals.supabase, profile, driveId);
+
+		if (deleteError) {
+			return fail(500, { error: deleteError });
+		}
+
+		return { actionSuccess: 'Donation drive deleted.' };
 	}
 };

@@ -12,11 +12,13 @@
 -- `festivals`, so published content cannot be touched outside steward review.
 
 BEGIN;
+
 -- ---------------------------------------------------------------------------
 -- Table
 -- ---------------------------------------------------------------------------
 CREATE TYPE public.festival_suggestion_type AS ENUM ('new_festival', 'edit');
 CREATE TYPE public.festival_suggestion_status AS ENUM ('pending', 'approved', 'rejected');
+
 CREATE TABLE public.festival_suggestions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   submitter_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -51,24 +53,30 @@ CREATE TABLE public.festival_suggestions (
     OR (status IN ('approved', 'rejected') AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)
   )
 );
+
 ALTER TABLE public.festival_suggestions ENABLE ROW LEVEL SECURITY;
+
 CREATE INDEX festival_suggestions_community_status_idx
   ON public.festival_suggestions (community_id, status);
 CREATE INDEX festival_suggestions_submitter_idx
   ON public.festival_suggestions (submitter_id);
+
 -- ---------------------------------------------------------------------------
 -- Grants and policies
 -- ---------------------------------------------------------------------------
 REVOKE ALL ON TABLE public.festival_suggestions FROM anon, authenticated;
+
 -- Pending suggestions stay private: only the submitter and the linked
 -- community's steward can read them. Reviewers are stewards of the
 -- suggestion's community, never the wider public.
 GRANT SELECT, INSERT, UPDATE ON public.festival_suggestions TO authenticated;
+
 CREATE POLICY festival_suggestions_submitter_read
   ON public.festival_suggestions
   FOR SELECT
   TO authenticated
   USING (submitter_id = (SELECT auth.uid()));
+
 CREATE POLICY festival_suggestions_steward_read
   ON public.festival_suggestions
   FOR SELECT
@@ -77,6 +85,7 @@ CREATE POLICY festival_suggestions_steward_read
     status = 'pending'
     AND (SELECT private.is_community_steward(community_id::text))
   );
+
 -- Only ordinary `user` accounts may submit suggestions, and the row must
 -- remain pending with no reviewer metadata. The submitter is always the
 -- authenticated account, so ownership cannot be forged.
@@ -91,6 +100,7 @@ CREATE POLICY festival_suggestions_user_insert
     AND reviewed_by IS NULL
     AND reviewed_at IS NULL
   );
+
 -- Submitters may only update their own pending suggestions to withdraw or
 -- clarify them; review status and reviewer metadata cannot be self-assigned.
 -- (Steward review writes arrive with task 4.7.)
@@ -108,4 +118,5 @@ CREATE POLICY festival_suggestions_submitter_update
     AND reviewed_by IS NULL
     AND reviewed_at IS NULL
   );
+
 COMMIT;

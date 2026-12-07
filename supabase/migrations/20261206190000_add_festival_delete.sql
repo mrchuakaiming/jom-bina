@@ -8,11 +8,14 @@
 -- the authenticated profile, never a client-supplied community ID.
 
 BEGIN;
+
 -- Only the steward linked to the festival's community may delete it.
 CREATE POLICY festivals_steward_delete
   ON public.festivals
   FOR DELETE
   TO authenticated
   USING ((SELECT private.is_community_steward(community_id::text)));
+
 GRANT DELETE ON public.festivals TO authenticated;
+
 COMMIT;
