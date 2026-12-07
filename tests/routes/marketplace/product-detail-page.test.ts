@@ -13,7 +13,12 @@ vi.mock('#lib/server/repositories/product-repository', () => ({
 	ProductRepositoryError: class ProductRepositoryError extends Error {}
 }));
 
+vi.mock('#lib/domain/product-validation', () => ({
+	ProductValidationError: class ProductValidationError extends Error {}
+}));
+
 import { getApprovedProductById, ProductRepositoryError } from '#lib/server/repositories/product-repository';
+import { ProductValidationError } from '#lib/domain/product-validation';
 import { load } from '../../../src/routes/marketplace/[id]/+page.server';
 
 /* -------------------------------------------------------------------------- */
@@ -98,6 +103,18 @@ describe('GET /marketplace/[id] load', () => {
 
 		await expect(load(createEvent(approvedProduct.id) as never)).rejects.toMatchObject({
 			status: 500
+		});
+	});
+
+	it('throws a 404 error for a malformed product ID instead of a 500', async () => {
+		vi.mocked(getApprovedProductById).mockRejectedValue(
+			new ProductValidationError('The product ID is invalid.')
+		);
+
+		await expect(
+			load(createEvent('not-a-uuid') as never)
+		).rejects.toMatchObject({
+			status: 404
 		});
 	});
 });
