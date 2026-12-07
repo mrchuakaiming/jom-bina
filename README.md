@@ -129,6 +129,11 @@ The current migrations are applied in this order:
     or reject, an approved edit replaces the mission content and marks it
     approved, an approved deletion removes the mission with its stamps and
     progress records, and a rejection requires a reason for the steward.
+25. `20261207190000_fix_mission_suggestion_param_ambiguity.sql` — renames the
+    `suggest_mission_change` function's parameters with a `p_` prefix so they
+    cannot collide with the `missions` columns they write; the collision made
+    every mission edit/deletion suggestion fail with a database "ambiguous
+    column" error.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
