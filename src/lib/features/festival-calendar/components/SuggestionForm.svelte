@@ -69,6 +69,17 @@
 	);
 
 	const errorByField = $derived(new Map(form?.errors?.map((e) => [e.field, e.message]) ?? []));
+
+	// True once the form has been submitted. The plain form POST navigates
+	// away (and a server validation failure re-renders the page), so the flag
+	// only needs to cover the window between the first click and the response:
+	// an impatient double-click otherwise submits the suggestion twice, and
+	// duplicate pending suggestions are not blocked anywhere else.
+	let isSubmitting = $state(false);
+
+	function handleSubmit() {
+		isSubmitting = true;
+	}
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -83,7 +94,12 @@
 		<p class="suggestion-form__message" role="alert">{form.message}</p>
 	{/if}
 
-	<form class="suggestion-form__form" method="POST" action="?/{actionName}">
+	<form
+		class="suggestion-form__form"
+		method="POST"
+		action="?/{actionName}"
+		onsubmit={handleSubmit}
+	>
 		{#if actionName === 'new'}
 			<div class="suggestion-form__field">
 				<label class="suggestion-form__label" for="communityId">Community</label>
@@ -224,7 +240,14 @@
 			{/if}
 		</div>
 
-		<button class="suggestion-form__submit" type="submit">{submitLabel}</button>
+		<button
+			class="suggestion-form__submit"
+			type="submit"
+			disabled={isSubmitting}
+			aria-busy={isSubmitting}
+		>
+			{isSubmitting ? 'Submitting…' : submitLabel}
+		</button>
 	</form>
 </section>
 
@@ -307,5 +330,10 @@
 		background: var(--color-accent-strong, #2f6f4f);
 		color: #ffffff;
 		font-weight: 600;
+	}
+
+	.suggestion-form__submit:disabled {
+		opacity: 0.6;
+		cursor: progress;
 	}
 </style>
