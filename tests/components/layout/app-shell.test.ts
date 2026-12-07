@@ -39,9 +39,6 @@ describe('AppShell', () => {
 
 		render(AppShell, { props: { children, isSignedIn: true, role: 'user' } });
 
-		expect(screen.getByRole('link', { name: 'Communities' }).getAttribute('href')).toBe(
-			'/communities',
-		);
 		expect(screen.getByRole('link', { name: 'Calendar' }).getAttribute('href')).toBe('/calendar');
 		expect(screen.getByRole('link', { name: 'Passport' }).getAttribute('href')).toBe('/passport');
 		expect(screen.getByRole('link', { name: 'Marketplace' }).getAttribute('href')).toBe(
@@ -60,7 +57,7 @@ describe('AppShell', () => {
 
 		render(AppShell, { props: { children, isSignedIn: false } });
 
-		expect(screen.queryByRole('link', { name: 'Communities' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Calendar' })).toBeNull();
 		expect(screen.queryByRole('link', { name: 'Register' })).toBeNull();
 		expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
