@@ -289,11 +289,17 @@ Steward workflow: open the **Marketplace** page, choose **Manage products**
 
 ## Learning passport
 
-The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport.
+The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport. Every passport page requires a signed-in account: opening `/passport`, `/passport/missions`, or the scanned award URL without signing in redirects to **Sign in** and returns to the original page afterwards.
 
-- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, community, completion criteria, and stamp label.
-- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. A steward can scan the QR code or enter the token to verify mission completion.
-- **Stamp awarding:** stewards use the **Steward Dashboard** (`/steward`) and open **Award a stamp** to select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
+- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, mission type, community, completion criteria, stamp label, and progress state. The **Missions** page offers **Mission type** and **Community** filters to search the listing.
+- **Mission criteria:** a mission's completion criteria describe exactly what a user must do (for example, "attend and check in with a steward"). Users read the criteria before starting; the steward confirms the criteria were met when awarding.
+- **Self-reported progress:** on the Missions page, users mark a mission as **In Progress** while working on it and back to **Not Started** if needed. A mission awarded by a steward always shows as **Completed** with the earn date, regardless of the self-reported state.
+- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. The QR encodes the award page URL with the user's token.
+- **Verification flow (steward):**
+  1. The user completes a mission and opens their passport QR code.
+  2. The steward scans the QR code (or opens the encoded link, or enters the token manually at `/steward/award-stamp`). Scanning requires a signed-in steward; an unsigned-in scanner is asked to sign in first and lands back on the award page with the token pre-filled.
+  3. The award page shows a scan confirmation with the token and lists **only the steward's own community's** approved missions; the steward selects the one the user completed.
+  4. Submitting awards the stamp with the earn date and awarding steward. The server re-checks that the mission belongs to the steward's community, so stamps can only be awarded from the steward's representative community.
 - **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
 - **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
 - **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
