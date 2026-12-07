@@ -15,6 +15,10 @@
 	</p>
 
 	<nav class="admin-dashboard__nav" aria-label="Admin dashboard pages">
+		<a class="admin-dashboard__card" href="/admin/steward-applications">
+			<h2 class="admin-dashboard__card-title">Steward applications</h2>
+			<p class="admin-dashboard__card-text">Review users who applied to become stewards; approving promotes the account.</p>
+		</a>
 		<a class="admin-dashboard__card" href="/admin/missions">
 			<h2 class="admin-dashboard__card-title">Mission approvals</h2>
 			<p class="admin-dashboard__card-text">Review steward-submitted missions and approve or reject them; approved missions become visible to users.</p>
