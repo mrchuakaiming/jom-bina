@@ -778,13 +778,13 @@ describe('submitMissionSuggestion', () => {
 		const result = await submitMissionSuggestion(supabase as never, STEWARD_PROFILE, 'mission-1', EDIT_INPUT);
 
 		expect(rpc).toHaveBeenCalledWith('suggest_mission_change', {
-			mission_id: 'mission-1',
-			suggested_kind: 'edit',
-			suggested_title: 'Learn the Zapin dance',
-			suggested_mission_type: 'dance',
-			suggested_description: 'Learn about the dance.',
-			suggested_completion_criteria: 'Perform the steps with a steward.',
-			suggested_stamp_label: 'Dance Learner',
+			p_mission_id: 'mission-1',
+			p_suggested_kind: 'edit',
+			p_suggested_title: 'Learn the Zapin dance',
+			p_suggested_mission_type: 'dance',
+			p_suggested_description: 'Learn about the dance.',
+			p_suggested_completion_criteria: 'Perform the steps with a steward.',
+			p_suggested_stamp_label: 'Dance Learner',
 		});
 		expect(result).toEqual({ ok: true, message: 'Edit suggestion submitted for admin review.' });
 	});
@@ -798,13 +798,13 @@ describe('submitMissionSuggestion', () => {
 		});
 
 		expect(rpc).toHaveBeenCalledWith('suggest_mission_change', {
-			mission_id: 'mission-1',
-			suggested_kind: 'delete',
-			suggested_title: null,
-			suggested_mission_type: null,
-			suggested_description: null,
-			suggested_completion_criteria: null,
-			suggested_stamp_label: null,
+			p_mission_id: 'mission-1',
+			p_suggested_kind: 'delete',
+			p_suggested_title: null,
+			p_suggested_mission_type: null,
+			p_suggested_description: null,
+			p_suggested_completion_criteria: null,
+			p_suggested_stamp_label: null,
 		});
 		expect(result).toEqual({ ok: true, message: 'Deletion suggestion submitted for admin review.' });
 	});
