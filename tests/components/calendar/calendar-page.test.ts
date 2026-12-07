@@ -1,6 +1,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// The calendar mirrors its state into the URL with a browser-only effect; the
+// component tests have no SvelteKit router, so the effect must stay dormant.
+vi.mock('$app/env', () => ({ browser: false }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
+
 import CalendarPage from '../../../src/routes/calendar/+page.svelte';
 
 afterEach(() => {
