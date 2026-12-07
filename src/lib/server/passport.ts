@@ -259,6 +259,49 @@ export async function resetMissionProgress(
 }
 
 /**
+ * Loads the steward's linked community's approved missions for stamp awarding.
+ *
+ * A steward may only award stamps for their own community's missions, so the
+ * list is scoped by the trusted profile's community, never client input.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted steward profile with a linked community.
+ * @returns The community's approved missions, newest title first.
+ * @throws Error when missions cannot be loaded or the steward has no community.
+ */
+export async function loadStewardAwardableMissions(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+): Promise<PassportMission[]> {
+	if (profile.role !== 'steward' || !profile.communityId) {
+		throw new Error('Only a steward linked to a community can award stamps.');
+	}
+
+	const { data: missionData, error: missionsError } = await supabase
+		.from('missions')
+		.select(MISSION_COLUMNS)
+		.eq('status', 'approved')
+		.eq('community_id', profile.communityId)
+		.order('title', { ascending: true });
+
+	if (missionsError || !missionData) {
+		throw new Error('Unable to load missions.');
+	}
+
+	return (missionData as MissionRow[]).map((mission) => ({
+		id: mission.id,
+		title: mission.title,
+		missionType: MISSION_TYPE_LABELS[mission.mission_type as MissionType] ?? mission.mission_type,
+		description: mission.description,
+		completionCriteria: mission.completion_criteria,
+		stampLabel: mission.stamp_label,
+		communityName: getCommunityName(mission.communities),
+		progressStatus: 'not_started',
+		earnedAt: null,
+	}));
+}
+
+/**
  * Loads approved missions and the user's earned stamps for the passport page.
  *
  * @param supabase - Cookie-aware server Supabase client.
