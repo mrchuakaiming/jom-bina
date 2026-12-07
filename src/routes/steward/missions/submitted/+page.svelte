@@ -23,6 +23,26 @@
 		if (status === 'rejected') return 'Rejected';
 		return 'Waiting for admin review';
 	}
+
+	/**
+	 * Formats an ISO date string for display.
+	 */
+	function formatSubmittedDate(value: string | null): string {
+		if (!value) {
+			return '';
+		}
+
+		const date = new Date(value);
+		if (Number.isNaN(date.getTime())) {
+			return '';
+		}
+
+		return date.toLocaleDateString('en-MY', {
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric',
+		});
+	}
 </script>
 
 <svelte:head>
@@ -41,11 +61,14 @@
 	{:else}
 		<ul class="submitted-missions__list">
 			{#each data.missions as mission (mission.id)}
-				<li class="submitted-missions__item">
+				<li class="submitted-missions__item submitted-missions__item--{mission.status}">
 					<div class="submitted-missions__header">
 						<p class="submitted-missions__title">{mission.title}</p>
 						<p class="submitted-missions__status submitted-missions__status--{mission.status}">{statusLabel(mission.status)}</p>
 					</div>
+					{#if formatSubmittedDate(mission.createdAt)}
+						<p class="submitted-missions__date">Submitted on {formatSubmittedDate(mission.createdAt)}</p>
+					{/if}
 					{#if mission.reviewComment}
 						<p class="submitted-missions__comment"><strong>Admin comment:</strong> {mission.reviewComment}</p>
 					{/if}
@@ -68,5 +91,9 @@
 	.submitted-missions__status--approved { color: #166534; }
 	.submitted-missions__status--rejected { color: #b91c1c; }
 	.submitted-missions__status--pending { color: #92400e; }
+	.submitted-missions__item--pending { background: #fffbeb; border-color: #fcd34d; }
+	.submitted-missions__item--approved { background: #f0fdf4; border-color: #86efac; }
+	.submitted-missions__item--rejected { background: #fef2f2; border-color: #fca5a5; }
+	.submitted-missions__date { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--color-muted); }
 	.submitted-missions__comment { margin: 0.75rem 0 0; padding: 0.75rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 0.5rem; color: #7c2d12; }
 </style>

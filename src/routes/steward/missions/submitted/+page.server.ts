@@ -21,6 +21,12 @@ export const load: PageServerLoad = async (event) => {
 		throw error(403, 'Only steward accounts can access this page.');
 	}
 
-	const missions = await loadStewardMissions(event.locals.supabase, profile);
+	let missions;
+	try {
+		missions = await loadStewardMissions(event.locals.supabase, profile);
+	} catch {
+		throw error(500, 'We could not load your submitted missions right now. Please try again.');
+	}
+
 	return { missions };
 };

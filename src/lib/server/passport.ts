@@ -504,7 +504,11 @@ export async function loadStewardMissions(
 		.eq('community_id', profile.communityId)
 		.order('created_at', { ascending: false });
 
-	if (error || !data) {
+	if (error) {
+		throw new Error('Unable to load submitted missions.');
+	}
+
+	if (!data) {
 		return [];
 	}
 
