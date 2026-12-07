@@ -117,6 +117,9 @@ The current migrations are applied in this order:
     under Row Level Security.
 21. `20261207110000_add_mission_created_at.sql` — records when each mission
     was submitted so stewards see their submissions newest first.
+22. `20261207140000_add_mission_admin_delete.sql` — grants admins the delete
+    privilege and policy on missions so an admin can delete any mission;
+    the database cascade removes its earned stamps and progress records.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -310,6 +313,7 @@ The Learning Passport is available at `/passport` for signed-in `user` and `stew
 - **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
 - **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
 - **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
+- **Admin editing and deletion:** the admin missions page lists missions in every status from every community. An admin can edit a mission's title, mission type, description, completion criteria, and stamp label; the edit applies immediately and keeps the mission's current status. **Delete mission** removes the mission together with its earned stamps and progress records after a confirmation prompt. Only admins can edit or delete missions directly; steward edits and deletions go through suggestions that an admin must approve.
 - **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
 
 ## Authentication setup
