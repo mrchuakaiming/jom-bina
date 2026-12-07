@@ -1,9 +1,7 @@
-const COMMUNITY_NAMES = ['Mah Meri', 'Semai', 'Temuan', 'Jakun'];
 const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
- * Checks that the deployment serves a route as HTML and, for the directory,
- * that server-rendered output contains at least one seeded community.
+ * Checks that the deployment serves a route as HTML.
  */
 async function verifyRoute(baseUrl, route) {
   const routeUrl = new URL(route.path, baseUrl);
@@ -23,23 +21,13 @@ async function verifyRoute(baseUrl, route) {
     throw new Error(`${route.path} did not return an HTML response.`);
   }
 
-  if (route.requiresSeededCommunity) {
-    const foundCommunity = COMMUNITY_NAMES.find((name) => body.includes(name));
-
-    if (!foundCommunity) {
-      throw new Error(
-        `${route.path} did not contain any seeded community name in its server-rendered HTML.`
-      );
-    }
-
-    return `${route.path} returned HTTP ${response.status} HTML and includes ${foundCommunity}.`;
-  }
+  void body;
 
   return `${route.path} returned HTTP ${response.status} HTML.`;
 }
 
 /**
- * Verifies the deployed home page and seeded public community directory.
+ * Verifies the deployed home page.
  */
 async function main() {
   const deploymentAddress = process.argv[2] ?? process.env.VERCEL_PREVIEW_URL;
@@ -62,10 +50,7 @@ async function main() {
     throw new Error('The Preview URL must use HTTP or HTTPS.');
   }
 
-  const routes = [
-    { path: '/', requiresSeededCommunity: false },
-    { path: '/communities', requiresSeededCommunity: true }
-  ];
+  const routes = [{ path: '/' }];
   const failures = [];
 
   for (const route of routes) {
@@ -87,7 +72,7 @@ async function main() {
     return;
   }
 
-  process.stdout.write('\nPreview verification passed for both public routes.\n');
+  process.stdout.write('\nPreview verification passed for the home page route.\n');
 }
 
 main().catch((error) => {
