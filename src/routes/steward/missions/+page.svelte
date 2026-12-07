@@ -2,7 +2,6 @@
 	/**
 	 * Steward page for creating missions for admin review.
 	 */
-	import { enhance } from '$app/forms';
 	import type { ActionData } from './$types';
 
 	/* -------------------------------------------------------------------------- */
@@ -15,6 +14,17 @@
 	}
 
 	let { form, data }: Props = $props();
+
+	// True once the form has been submitted. The plain form POST navigates
+	// away (and a server validation failure re-renders the page), so the flag
+	// only needs to cover the window between the first click and the response:
+	// an impatient double-click otherwise submits the mission twice, creating
+	// duplicate pending missions for the admin to review.
+	let isSubmitting = $state(false);
+
+	function handleSubmit() {
+		isSubmitting = true;
+	}
 </script>
 
 <svelte:head>
@@ -33,7 +43,7 @@
 		<p class="steward-message" class:steward-message--error={!form.ok} role="status">{form.message}</p>
 	{/if}
 
-	<form method="POST" use:enhance class="steward-form">
+	<form method="POST" onsubmit={handleSubmit} class="steward-form">
 		<label class="steward-form__field">
 			<span>Title</span>
 			<input name="title" type="text" required class="steward-form__input" />
@@ -59,7 +69,14 @@
 			<span>Stamp label</span>
 			<input name="stampLabel" type="text" required class="steward-form__input" />
 		</label>
-		<button type="submit" class="steward-form__button">Submit mission for review</button>
+		<button
+			type="submit"
+			class="steward-form__button"
+			disabled={isSubmitting}
+			aria-busy={isSubmitting}
+		>
+			{isSubmitting ? 'Submitting…' : 'Submit mission for review'}
+		</button>
 	</form>
 
 	<p class="steward-page__link">Want to check review feedback? <a href="/steward/missions/submitted">See submitted missions</a>.</p>
@@ -77,5 +94,6 @@
 	.steward-form__input { width: 100%; padding: 0.75rem 0.875rem; border: 1px solid #9aa5b1; border-radius: 0.5rem; font: inherit; color: inherit; background: #fff; }
 	.steward-form__button { justify-self: start; padding: 0.75rem 1rem; border: 0; border-radius: 0.5rem; background: var(--color-accent-strong); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 	.steward-form__button:hover { background: var(--color-accent); }
+	.steward-form__button:disabled { opacity: 0.6; cursor: progress; }
 	.steward-page__link { margin: 0; color: var(--color-muted); }
 </style>
