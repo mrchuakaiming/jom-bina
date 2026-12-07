@@ -1,14 +1,14 @@
-# jom-bina
+# Warisan
 Jom Bina Hackathon 2026 - Team High IQ Beings
 
 
-Jom Bina is a demo web app for discovering Malaysia's Indigenous communities,
+Warisan is a web app for discovering Malaysia's Indigenous communities,
 learning about their cultural celebrations, exploring community products, and
 finding community-led activities. Community stewards are intended to manage
 content for their own community only.
 
-This repository is the SvelteKit + TypeScript application for the Jom Bina
-Hackathon 2026 project.
+This repository is the SvelteKit + TypeScript application for Warisan, the
+Jom Bina Hackathon 2026 project.
 
 ## Prerequisites
 
@@ -231,7 +231,7 @@ They all use the same demo password:
 | --- | --- | --- |
 | User | `demo.user@jom-bina.test` | Personal account, no community or organisation scope |
 | Admin | `demo.admin@jom-bina.test` | Platform-wide verification access |
-| NGO | `demo.ngo@jom-bina.test` | Jom Bina Demo NGO |
+| NGO | `demo.ngo@jom-bina.test` | Warisan Demo NGO |
 | Steward | `steward.mahmeri@jom-bina.test` | Mah Meri |
 | Steward | `steward.semai@jom-bina.test` | Semai |
 | Steward | `steward.temuan@jom-bina.test` | Temuan |
@@ -339,7 +339,7 @@ Steward workflow: open the **Marketplace** page, choose **Manage products**
 
 ### NGO
 
-1. Sign in with `demo.ngo@jom-bina.test` (Jom Bina Demo NGO).
+1. Sign in with `demo.ngo@jom-bina.test` (Warisan Demo NGO).
 2. The database profile carries the `ngo` role and the linked organisation, so
    donation-drive management will be scoped to that organisation (task 7.5).
 3. NGO accounts can browse the signed-in app like regular users today.
@@ -618,7 +618,7 @@ policy. Records persist across sign-out and sign-in.
 ### Database and seed notes
 
 Run `npm run db:reset` to apply all migrations and the demo seed. The seed
-creates four approved demo drives organised by the Jom Bina Demo NGO.
+creates four approved demo drives organised by the Warisan Demo NGO.
 The relevant demo accounts are listed under [Demo accounts](#demo-accounts)
 (`demo.ngo@jom-bina.test`, `demo.admin@jom-bina.test`, and
 `demo.user@jom-bina.test`).
