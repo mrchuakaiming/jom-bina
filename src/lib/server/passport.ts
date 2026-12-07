@@ -469,12 +469,33 @@ export type PendingMission = {
 	status: string;
 };
 
+/** Suggestion state attached to a mission for its community steward. */
+export type MissionSuggestion = {
+	kind: 'edit' | 'delete';
+	status: 'pending' | 'approved' | 'rejected';
+	/** Proposed content; null for a delete suggestion. */
+	title: string | null;
+	missionType: string | null;
+	description: string | null;
+	completionCriteria: string | null;
+	stampLabel: string | null;
+	/** Admin's reason, shown to the steward when rejected. */
+	reviewComment: string | null;
+};
+
 export type StewardMission = {
 	id: string;
 	title: string;
+	/** Mission content shown in the edit suggestion form. */
+	description: string;
+	completionCriteria: string;
+	missionType: string;
+	stampLabel: string;
 	status: 'pending' | 'approved' | 'rejected';
 	reviewComment: string | null;
 	createdAt: string | null;
+	/** Current suggestion on the mission, or null when none exists. */
+	suggestion: MissionSuggestion | null;
 };
 
 /**
@@ -500,7 +521,9 @@ export async function loadStewardMissions(
 
 	const { data, error } = await supabase
 		.from('missions')
-		.select('id, title, status, review_comment, created_at')
+		.select(
+			'id, title, mission_type, description, completion_criteria, stamp_label, status, review_comment, created_at, suggestion_kind, suggestion_status, suggested_title, suggested_mission_type, suggested_description, suggested_completion_criteria, suggested_stamp_label, suggestion_review_comment'
+		)
 		.eq('community_id', profile.communityId)
 		.order('created_at', { ascending: false });
 
@@ -515,16 +538,63 @@ export async function loadStewardMissions(
 	return (data as Array<{
 		id: string;
 		title: string;
+		mission_type: string;
+		description: string;
+		completion_criteria: string;
+		stamp_label: string;
 		status: 'pending' | 'approved' | 'rejected';
 		review_comment: string | null;
 		created_at: string | null;
+		suggestion_kind: 'edit' | 'delete' | null;
+		suggestion_status: 'pending' | 'approved' | 'rejected' | null;
+		suggested_title: string | null;
+		suggested_mission_type: string | null;
+		suggested_description: string | null;
+		suggested_completion_criteria: string | null;
+		suggested_stamp_label: string | null;
+		suggestion_review_comment: string | null;
 	}>).map((row) => ({
 		id: row.id,
 		title: row.title,
+		description: row.description,
+		completionCriteria: row.completion_criteria,
+		missionType: row.mission_type,
+		stampLabel: row.stamp_label,
 		status: row.status,
 		reviewComment: row.review_comment,
 		createdAt: row.created_at,
+		suggestion: toMissionSuggestion(row),
 	}));
+}
+
+/**
+ * Maps a mission row's suggestion columns to the suggestion shape shown to
+ * stewards, or null when the mission has no suggestion.
+ */
+function toMissionSuggestion(row: {
+	suggestion_kind: 'edit' | 'delete' | null;
+	suggestion_status: 'pending' | 'approved' | 'rejected' | null;
+	suggested_title: string | null;
+	suggested_mission_type: string | null;
+	suggested_description: string | null;
+	suggested_completion_criteria: string | null;
+	suggested_stamp_label: string | null;
+	suggestion_review_comment: string | null;
+}): MissionSuggestion | null {
+	if (!row.suggestion_kind || !row.suggestion_status) {
+		return null;
+	}
+
+	return {
+		kind: row.suggestion_kind,
+		status: row.suggestion_status,
+		title: row.suggested_title,
+		missionType: row.suggested_mission_type,
+		description: row.suggested_description,
+		completionCriteria: row.suggested_completion_criteria,
+		stampLabel: row.suggested_stamp_label,
+		reviewComment: row.suggestion_review_comment,
+	};
 }
 export async function loadPendingMissions(supabase: SupabaseClient): Promise<PendingMission[]> {
 	const { data, error } = await supabase
@@ -689,7 +759,9 @@ export async function updateMissionAsAdmin(
 	}
 
 	// `required_action` is a legacy NOT NULL column kept in sync with
-	// completion_criteria so the database stays consistent.
+	// completion_criteria so the database stays consistent. An admin edit is
+	// the verified content, so any pending steward suggestion is discarded
+	// rather than left to be applied on top of it.
 	const { error, count } = await supabase
 		.from('missions')
 		.update({
@@ -699,6 +771,18 @@ export async function updateMissionAsAdmin(
 			completion_criteria: input.completionCriteria,
 			required_action: input.completionCriteria,
 			stamp_label: input.stampLabel,
+			suggestion_kind: null,
+			suggested_title: null,
+			suggested_mission_type: null,
+			suggested_description: null,
+			suggested_completion_criteria: null,
+			suggested_stamp_label: null,
+			suggestion_status: null,
+			suggested_by: null,
+			suggested_at: null,
+			suggestion_reviewed_by: null,
+			suggestion_reviewed_at: null,
+			suggestion_review_comment: null,
 		}, { count: 'exact' })
 		.eq('id', missionId);
 
@@ -711,6 +795,94 @@ export async function updateMissionAsAdmin(
 	}
 
 	return { ok: true, message: 'Mission updated.' };
+}
+
+/** Input for suggesting a mission change as a steward. */
+export type MissionSuggestionInput = {
+	kind: 'edit' | 'delete';
+	/** Proposed content; ignored for a delete suggestion. */
+	title: string;
+	missionType: MissionType;
+	description: string;
+	completionCriteria: string;
+	stampLabel: string;
+};
+
+/**
+ * Submits a steward's edit or delete suggestion for a community mission.
+ *
+ * A suggestion never changes the mission's published content, community, or
+ * verification status; it is stored as pending until an admin decides on
+ * it. The `suggest_mission_change` database function re-checks the
+ * steward's community scope, rejects a second suggestion while one is
+ * pending, and validates the mission type, so a forged request cannot write
+ * suggestion state directly.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - Trusted profile from the protected-action gate.
+ * @param missionId - Mission the suggestion targets.
+ * @param input - Suggested change.
+ * @returns Result message for the user.
+ */
+export async function submitMissionSuggestion(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+	missionId: string,
+	input: MissionSuggestionInput,
+): Promise<AwardStampResult> {
+	if (profile.role !== 'steward' || !profile.communityId) {
+		return { ok: false, message: 'Only a steward linked to a community can suggest mission changes.' };
+	}
+
+	if (input.kind !== 'edit' && input.kind !== 'delete') {
+		return { ok: false, message: 'A suggestion must be an edit or a deletion.' };
+	}
+
+	if (input.kind === 'edit' && !MISSION_TYPES.includes(input.missionType)) {
+		return { ok: false, message: 'Please choose a mission type from the list.' };
+	}
+
+	const { error } = await supabase.rpc('suggest_mission_change', {
+		mission_id: missionId,
+		suggested_kind: input.kind,
+		suggested_title: input.kind === 'edit' ? input.title : null,
+		suggested_mission_type: input.kind === 'edit' ? input.missionType : null,
+		suggested_description: input.kind === 'edit' ? input.description : null,
+		suggested_completion_criteria: input.kind === 'edit' ? input.completionCriteria : null,
+		suggested_stamp_label: input.kind === 'edit' ? input.stampLabel : null,
+	});
+
+	if (error) {
+		const message = mapSuggestionError(error.message);
+		return { ok: false, message };
+	}
+
+	return {
+		ok: true,
+		message: input.kind === 'edit'
+			? 'Edit suggestion submitted for admin review.'
+			: 'Deletion suggestion submitted for admin review.',
+	};
+}
+
+/**
+ * Maps a suggestion rejection raised by the database function to a clear
+ * user-facing message; unexpected errors stay generic.
+ */
+function mapSuggestionError(dbMessage: string): string {
+	if (dbMessage.includes('pending suggestion')) {
+		return 'This mission already has a pending suggestion. Please wait for the admin decision.';
+	}
+
+	if (dbMessage.includes('community steward')) {
+		return 'You can only suggest changes for missions in your own community.';
+	}
+
+	if (dbMessage.includes('does not exist')) {
+		return 'That mission no longer exists.';
+	}
+
+	return 'We could not submit your suggestion. Please try again.';
 }
 
 /**
