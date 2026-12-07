@@ -15,6 +15,30 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	// True while an award submission is in flight. This form uses
+	// use:enhance and the action returns a result without navigating, so the
+	// flag must reset when the action result arrives. The database's
+	// one-stamp-per-mission constraint already blocks duplicate awards; the
+	// guard stops the steward from seeing the confusing duplicate error
+	// after an impatient double-click.
+	let isSubmitting = $state(false);
+
+	async function handleAwardSubmit({ cancel }: { cancel: () => void }) {
+		if (isSubmitting) {
+			// A second submission while the first request is running submits nothing.
+			cancel();
+			return;
+		}
+
+		isSubmitting = true;
+
+		// The default enhance behaviour submits the form; the returned callback
+		// runs when the action result arrives and re-enables the button.
+		return async () => {
+			isSubmitting = false;
+		};
+	}
 </script>
 
 <svelte:head>
@@ -46,7 +70,7 @@
 			awarding stamps.
 		</p>
 	{:else}
-		<form method="POST" use:enhance class="steward-form">
+		<form method="POST" use:enhance={handleAwardSubmit} class="steward-form">
 			<label class="steward-form__field">
 				<span>Passport token</span>
 				<input name="qrToken" type="text" required class="steward-form__input" value={data.awardTokenPrefill} />
@@ -60,7 +84,14 @@
 					{/each}
 				</select>
 			</label>
-			<button type="submit" class="steward-form__button">Award stamp</button>
+			<button
+				type="submit"
+				class="steward-form__button"
+				disabled={isSubmitting}
+				aria-busy={isSubmitting}
+			>
+				{isSubmitting ? 'Submitting…' : 'Award stamp'}
+			</button>
 		</form>
 	{/if}
 </section>
@@ -75,6 +106,7 @@
 	.steward-form__input { width: 100%; padding: 0.75rem 0.875rem; border: 1px solid #9aa5b1; border-radius: 0.5rem; font: inherit; color: inherit; background: #fff; }
 	.steward-form__button { justify-self: start; padding: 0.75rem 1rem; border: 0; border-radius: 0.5rem; background: var(--color-accent-strong); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 	.steward-form__button:hover { background: var(--color-accent); }
+	.steward-form__button:disabled { opacity: 0.6; cursor: progress; }
 	.award-scan { padding: 0.875rem 1rem; border-radius: 0.5rem; background: #ecfdf5; border: 1px solid #a7f3d0; }
 	.award-scan__title { margin: 0 0 0.25rem; font-weight: 600; }
 	.award-scan__text { margin: 0; color: var(--color-muted); }
