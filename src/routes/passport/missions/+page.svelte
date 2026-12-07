@@ -5,6 +5,8 @@
 	import { enhance } from '$app/forms';
 	import type { ActionData, PageData } from './$types';
 
+	import { createMissionsViewModel } from './missions.viewmodel.svelte.js';
+
 	/* -------------------------------------------------------------------------- */
 	/* Props                                                                      */
 	/* -------------------------------------------------------------------------- */
@@ -15,6 +17,15 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	/* -------------------------------------------------------------------------- */
+	/* State                                                                      */
+	/* -------------------------------------------------------------------------- */
+
+	// The catalogue comes from the server load and does not change while the
+	// page is open, so the ViewModel works on the loaded snapshot.
+	// svelte-ignore state_referenced_locally
+	const missionsView = createMissionsViewModel(data.missions);
 
 	/* -------------------------------------------------------------------------- */
 	/* Helpers                                                                    */
@@ -78,8 +89,50 @@
 	{:else if data.missions.length === 0}
 		<p class="missions-empty">No missions are available yet. Please check back later.</p>
 	{:else}
+		<form class="missions-filters" aria-label="Mission filters">
+			<div class="missions-filters__field">
+				<label class="missions-filters__label" for="mission-type-filter">Mission type</label>
+				<select
+					class="missions-filters__select"
+					id="mission-type-filter"
+					bind:value={missionsView.missionTypeFilter}
+				>
+					<option value="">All mission types</option>
+					{#each missionsView.missionTypes as missionType (missionType)}
+						<option value={missionType}>{missionType}</option>
+					{/each}
+				</select>
+			</div>
+
+			<div class="missions-filters__field">
+				<label class="missions-filters__label" for="community-filter">Community</label>
+				<select
+					class="missions-filters__select"
+					id="community-filter"
+					bind:value={missionsView.communityFilter}
+				>
+					<option value="">All communities</option>
+					{#each missionsView.communities as community (community)}
+						<option value={community}>{community}</option>
+					{/each}
+				</select>
+			</div>
+
+			<button
+				class="missions-filters__clear-button"
+				type="button"
+				disabled={!missionsView.hasActiveFilters}
+				onclick={() => missionsView.clearFilters()}
+			>
+				Clear filters
+			</button>
+		</form>
+
+		{#if missionsView.filteredMissions.length === 0}
+			<p class="missions-empty">No missions match the selected filters. Try clearing the filters.</p>
+		{:else}
 		<ul class="mission-list">
-			{#each data.missions as mission (mission.id)}
+			{#each missionsView.filteredMissions as mission (mission.id)}
 				<li
 					class="mission-card mission-card--{mission.progressStatus}"
 					class:mission-card--completed={mission.progressStatus === 'completed'}
@@ -130,6 +183,7 @@
 				</li>
 			{/each}
 		</ul>
+		{/if}
 	{/if}
 </section>
 
@@ -147,6 +201,12 @@
 	.mission-card--completed { background: #f0fdf4; border-color: #86efac; }
 	.missions-notice__text { color: var(--color-muted); }
 	.missions-empty { color: var(--color-muted); }
+	.missions-filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+	.missions-filters__field { display: grid; gap: 0.375rem; }
+	.missions-filters__label { font-weight: 600; }
+	.missions-filters__select { min-width: 12rem; padding: 0.625rem 0.75rem; border: 1px solid #9aa5b1; border-radius: 0.5rem; font: inherit; color: inherit; background: #fff; }
+	.missions-filters__clear-button { padding: 0.625rem 1rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+	.missions-filters__clear-button:disabled { opacity: 0.5; cursor: not-allowed; }
 	.mission-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 	.mission-card__header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
 	.mission-card__community { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
