@@ -9,6 +9,7 @@ import {
 	deleteMissionAsAdmin,
 	loadAdminMissions,
 	reviewMission,
+	reviewMissionSuggestion,
 	updateMissionAsAdmin,
 } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
@@ -27,6 +28,7 @@ vi.mock('../../../src/lib/server/passport', () => ({
 	loadAdminMissions: (...args: unknown[]) => loadAdminMissionsMock(...args),
 	deleteMissionAsAdmin: vi.fn(),
 	reviewMission: vi.fn(),
+	reviewMissionSuggestion: vi.fn(),
 	updateMissionAsAdmin: vi.fn(),
 	MISSION_TYPES: ['place visit', 'dance'],
 	MISSION_TYPE_LABELS: { 'place visit': 'Place Visit', dance: 'Dance' },
@@ -345,6 +347,124 @@ describe('admin mission delete action', () => {
 		);
 
 		expect(deleteMissionAsAdmin).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 400 });
+	});
+});
+
+describe('admin mission suggestion review action', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.mocked(reviewMissionSuggestion).mockResolvedValue({
+			ok: true,
+			message: 'Suggestion approved and applied.',
+		});
+	});
+
+	it('approves a pending suggestion through the server module', async () => {
+		const result = await actions.reviewSuggestion(
+			createEvent({
+				profile: adminProfile,
+				body: { missionId: MISSION_ID, decision: 'approved' }
+			}) as never
+		);
+
+		expect(reviewMissionSuggestion).toHaveBeenCalledWith(
+			expect.anything(),
+			adminProfile,
+			MISSION_ID,
+			'approved',
+			''
+		);
+		expect(result).toEqual({ ok: true, message: 'Suggestion approved and applied.' });
+	});
+
+	it('passes the rejection reason when rejecting a suggestion', async () => {
+		vi.mocked(reviewMissionSuggestion).mockResolvedValue({
+			ok: true,
+			message: 'Suggestion rejected.',
+		});
+
+		await actions.reviewSuggestion(
+			createEvent({
+				profile: adminProfile,
+				body: { missionId: MISSION_ID, decision: 'rejected', rejectionReason: 'The criteria are unclear.' }
+			}) as never
+		);
+
+		expect(reviewMissionSuggestion).toHaveBeenCalledWith(
+			expect.anything(),
+			adminProfile,
+			MISSION_ID,
+			'rejected',
+			'The criteria are unclear.'
+		);
+	});
+
+	it('rejects a non-admin suggestion review attempt', async () => {
+		const userProfile: UserProfile = {
+			id: '20000000-0000-4000-8000-000000000001',
+			role: 'user',
+			communityId: null,
+			organisationId: null
+		};
+
+		const result = await actions.reviewSuggestion(
+			createEvent({
+				profile: userProfile,
+				body: { missionId: MISSION_ID, decision: 'approved' }
+			}) as never
+		);
+
+		expect(reviewMissionSuggestion).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 403 });
+	});
+
+	it('rejects an unauthenticated suggestion review attempt', async () => {
+		await expect(
+			actions.reviewSuggestion(
+				createEvent({
+					profile: null,
+					body: { missionId: MISSION_ID, decision: 'approved' }
+				}) as never
+			)
+		).rejects.toMatchObject({ status: 303 });
+		expect(reviewMissionSuggestion).not.toHaveBeenCalled();
+	});
+
+	it('fails with 400 when the mission ID is missing', async () => {
+		const result = await actions.reviewSuggestion(
+			createEvent({ profile: adminProfile, body: { decision: 'approved' } }) as never
+		);
+
+		expect(reviewMissionSuggestion).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 400 });
+	});
+
+	it('fails with 400 when the decision is not approved or rejected', async () => {
+		const result = await actions.reviewSuggestion(
+			createEvent({
+				profile: adminProfile,
+				body: { missionId: MISSION_ID, decision: 'maybe' }
+			}) as never
+		);
+
+		expect(reviewMissionSuggestion).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 400 });
+	});
+
+	it('returns the failure result when the review cannot be recorded', async () => {
+		vi.mocked(reviewMissionSuggestion).mockResolvedValue({
+			ok: false,
+			message: 'Please add a reason when rejecting a suggestion.',
+		});
+
+		const result = await actions.reviewSuggestion(
+			createEvent({
+				profile: adminProfile,
+				body: { missionId: MISSION_ID, decision: 'rejected' }
+			}) as never
+		);
+
 		expect(result).toMatchObject({ status: 400 });
 	});
 });
