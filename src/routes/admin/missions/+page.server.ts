@@ -9,6 +9,7 @@ import {
 	MISSION_TYPES,
 	MISSION_TYPE_LABELS,
 	reviewMission,
+	reviewMissionSuggestion,
 	updateMissionAsAdmin,
 } from '#lib/server/passport.js';
 import { requireSession } from '#lib/server/protected-action.js';
@@ -123,6 +124,35 @@ export const actions: Actions = {
 		}
 
 		const result = await deleteMissionAsAdmin(event.locals.supabase, profile, missionId);
+		if (!result.ok) {
+			return fail(400, result);
+		}
+
+		return result;
+	},
+
+	reviewSuggestion: async (event) => {
+		const { profile } = await requireSession(event);
+		if (profile.role !== 'admin') {
+			return fail(403, { ok: false, message: 'Only admins can review mission suggestions.' });
+		}
+
+		const formData = await event.request.formData();
+		const missionId = String(formData.get('missionId') ?? '').trim();
+		const decision = String(formData.get('decision') ?? '').trim();
+		const rejectionReason = String(formData.get('rejectionReason') ?? '').trim();
+
+		if (!missionId || (decision !== 'approved' && decision !== 'rejected')) {
+			return fail(400, { ok: false, message: 'Invalid suggestion review request.' });
+		}
+
+		const result = await reviewMissionSuggestion(
+			event.locals.supabase,
+			profile,
+			missionId,
+			decision,
+			rejectionReason,
+		);
 		if (!result.ok) {
 			return fail(400, result);
 		}
