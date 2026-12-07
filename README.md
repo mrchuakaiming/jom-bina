@@ -270,9 +270,11 @@ Demo account: `demo.user@jom-bina.test`.
 
 ### Becoming a steward
 
-Steward accounts cannot be registered directly. A signed-in `user` applies at
-**Apply to be a steward** (`/steward/apply`): choose one community to represent
-and write a statement of connection (at least 20 characters). The application
+Steward accounts cannot be registered directly. A signed-in `user` opens
+**Apply to be a steward** (`/steward/apply`), a dashboard with two tiles:
+**New application** (choose one community to represent and write a statement of
+connection of at least 20 characters) and **Your applications** (review status
+history). The application
 stays pending with the role unchanged until an admin reviews it in the Admin
 Dashboard under **Steward applications**. Approval promotes the account to a
 steward linked to that community; rejection requires an admin comment that the
