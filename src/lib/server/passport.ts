@@ -461,6 +461,7 @@ export async function createMissionForSteward(
 export type PendingMission = {
 	id: string;
 	title: string;
+	missionType: string;
 	description: string;
 	completionCriteria: string;
 	stampLabel: string;
@@ -524,7 +525,9 @@ export async function loadStewardMissions(
 export async function loadPendingMissions(supabase: SupabaseClient): Promise<PendingMission[]> {
 	const { data, error } = await supabase
 		.from('missions')
-		.select('id, title, description, completion_criteria, stamp_label, status, communities(name)')
+		.select(
+			'id, title, mission_type, description, completion_criteria, stamp_label, status, communities(name)'
+		)
 		.eq('status', 'pending')
 		.order('title', { ascending: true });
 
@@ -535,6 +538,7 @@ export async function loadPendingMissions(supabase: SupabaseClient): Promise<Pen
 	return (data as Array<{
 		id: string;
 		title: string;
+		mission_type: string;
 		description: string;
 		completion_criteria: string;
 		stamp_label: string;
@@ -543,6 +547,7 @@ export async function loadPendingMissions(supabase: SupabaseClient): Promise<Pen
 	}>).map((row) => ({
 		id: row.id,
 		title: row.title,
+		missionType: MISSION_TYPE_LABELS[row.mission_type as MissionType] ?? row.mission_type,
 		description: row.description,
 		completionCriteria: row.completion_criteria,
 		stampLabel: row.stamp_label,
