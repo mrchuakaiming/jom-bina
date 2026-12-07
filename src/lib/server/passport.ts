@@ -858,13 +858,13 @@ export async function submitMissionSuggestion(
 	}
 
 	const { error } = await supabase.rpc('suggest_mission_change', {
-		mission_id: missionId,
-		suggested_kind: input.kind,
-		suggested_title: input.kind === 'edit' ? input.title : null,
-		suggested_mission_type: input.kind === 'edit' ? input.missionType : null,
-		suggested_description: input.kind === 'edit' ? input.description : null,
-		suggested_completion_criteria: input.kind === 'edit' ? input.completionCriteria : null,
-		suggested_stamp_label: input.kind === 'edit' ? input.stampLabel : null,
+		p_mission_id: missionId,
+		p_suggested_kind: input.kind,
+		p_suggested_title: input.kind === 'edit' ? input.title : null,
+		p_suggested_mission_type: input.kind === 'edit' ? input.missionType : null,
+		p_suggested_description: input.kind === 'edit' ? input.description : null,
+		p_suggested_completion_criteria: input.kind === 'edit' ? input.completionCriteria : null,
+		p_suggested_stamp_label: input.kind === 'edit' ? input.stampLabel : null,
 	});
 
 	if (error) {
