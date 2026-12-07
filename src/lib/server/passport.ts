@@ -605,3 +605,148 @@ export async function reviewMission(
 		message: decision === 'approved' ? 'Mission approved.' : 'Mission rejected.',
 	};
 }
+
+/**
+ * Loads every mission in any verification status for admin management.
+ *
+ * Unlike the public catalog, this lists pending and rejected missions too so
+ * admins can edit or delete them. RLS restricts the rows to admins and the
+ * linked community's steward.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @returns Missions ordered by title, or an empty list when none can be read.
+ */
+export async function loadAdminMissions(
+	supabase: SupabaseClient,
+): Promise<PendingMission[]> {
+	const { data, error } = await supabase
+		.from('missions')
+		.select(
+			'id, title, mission_type, description, completion_criteria, stamp_label, status, communities(name)'
+		)
+		.order('title', { ascending: true });
+
+	if (error || !data) {
+		return [];
+	}
+
+	return (data as Array<{
+		id: string;
+		title: string;
+		mission_type: string;
+		description: string;
+		completion_criteria: string;
+		stamp_label: string;
+		status: string;
+		communities: { name: string } | { name: string }[] | null;
+	}>).map((row) => ({
+		id: row.id,
+		title: row.title,
+		missionType: row.mission_type,
+		description: row.description,
+		completionCriteria: row.completion_criteria,
+		stampLabel: row.stamp_label,
+		communityName: getCommunityName(row.communities),
+		status: row.status,
+	}));
+}
+
+/** Input for editing a mission as admin. */
+export type EditMissionInput = {
+	title: string;
+	missionType: MissionType;
+	description: string;
+	completionCriteria: string;
+	stampLabel: string;
+};
+
+/**
+ * Edits any mission as admin.
+ *
+ * The edit applies immediately and keeps the mission's current verification
+ * status, because the admin who edits the content is the authority that
+ * published it. Stewards and other roles cannot edit missions directly, so
+ * RLS (`missions_admin_update`) rejects their writes as well.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - The trusted profile from the protected-action gate.
+ * @param missionId - Mission to edit.
+ * @param input - Edited mission content.
+ * @returns Result message for the user.
+ */
+export async function updateMissionAsAdmin(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+	missionId: string,
+	input: EditMissionInput,
+): Promise<AwardStampResult> {
+	if (profile.role !== 'admin') {
+		return { ok: false, message: 'Only admins can edit missions.' };
+	}
+
+	if (!MISSION_TYPES.includes(input.missionType)) {
+		return { ok: false, message: 'Please choose a mission type from the list.' };
+	}
+
+	// `required_action` is a legacy NOT NULL column kept in sync with
+	// completion_criteria so the database stays consistent.
+	const { error, count } = await supabase
+		.from('missions')
+		.update({
+			title: input.title,
+			mission_type: input.missionType,
+			description: input.description,
+			completion_criteria: input.completionCriteria,
+			required_action: input.completionCriteria,
+			stamp_label: input.stampLabel,
+		}, { count: 'exact' })
+		.eq('id', missionId);
+
+	if (error) {
+		return { ok: false, message: 'We could not update the mission. Please try again.' };
+	}
+
+	if (count === 0) {
+		return { ok: false, message: 'That mission no longer exists.' };
+	}
+
+	return { ok: true, message: 'Mission updated.' };
+}
+
+/**
+ * Deletes any mission as admin.
+ *
+ * The database cascade on mission_stamps.mission_id and
+ * mission_progress.mission_id removes earned stamps and self-reported
+ * progress with the mission. Steward and other non-admin deletes are rejected
+ * here and by RLS (`missions_admin_delete`).
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - The trusted profile from the protected-action gate.
+ * @param missionId - Mission to delete.
+ * @returns Result message for the user.
+ */
+export async function deleteMissionAsAdmin(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+	missionId: string,
+): Promise<AwardStampResult> {
+	if (profile.role !== 'admin') {
+		return { ok: false, message: 'Only admins can delete missions.' };
+	}
+
+	const { error, count } = await supabase
+		.from('missions')
+		.delete({ count: 'exact' })
+		.eq('id', missionId);
+
+	if (error) {
+		return { ok: false, message: 'We could not delete the mission. Please try again.' };
+	}
+
+	if (count === 0) {
+		return { ok: false, message: 'That mission no longer exists.' };
+	}
+
+	return { ok: true, message: 'Mission deleted.' };
+}
