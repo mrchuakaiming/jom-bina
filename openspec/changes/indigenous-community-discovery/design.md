@@ -2,7 +2,7 @@
 
 ## Context
 
-The repository is greenfield (one initial commit, README only), so there is no existing application, schema, or deployment pipeline to preserve. The 7-day hackathon and the requirement for a demo-ready MVP constrain the approach: favour a single SvelteKit application with Supabase-managed data and auth over a distributed architecture. Motivation and scope are in `proposal.md`; observable behavior is in the six capability specs under `specs/`.
+The repository is greenfield (one initial commit, README only), so there is no existing application, schema, or deployment pipeline to preserve. The 7-day hackathon and the requirement for a demo-ready MVP constrain the approach: favour a single SvelteKit application with Supabase-managed data and auth over a distributed architecture. Motivation and scope are in `proposal.md`; observable behavior is in the five capability specs under `specs/` (the community directory capability was dropped from the scope before implementation).
 
 ## Tech Stack
 
@@ -18,7 +18,7 @@ The repository is greenfield (one initial commit, README only), so there is no e
 
 **Goals:**
 
-- Ship one deployable website that covers all six capabilities in the proposal.
+- Ship one deployable website that covers all five capabilities in the proposal.
 - Require sign-in before browsing app pages, and protect writes and personal progress with Supabase Row Level Security (RLS).
 - Make steward, NGO, and admin permissions explicit and enforce them by role and linked scope.
 - Make steward edits safe by scoping every write to the steward's linked community.
@@ -54,7 +54,7 @@ The repository is greenfield (one initial commit, README only), so there is no e
 ## Risks / Trade-offs
 
 - **Cultural misrepresentation or inaccurate content** → use community-reviewed seed text where available, label demo content clearly, and let stewards correct their own profile, festivals, products, and activities.
-- **Seven-day timebox** → freeze scope to the six specs; keep marketplace non-transactional and reuse a single responsive layout system across routes.
+- **Seven-day timebox** → freeze scope to the five specs; keep marketplace non-transactional and reuse a single responsive layout system across routes.
 - **RLS policy mistakes allowing cross-community writes** → keep authorization in SQL policies, add Vitest coverage for helper predicates, and manually verify two steward accounts during the demo rehearsal.
 - **Magic-link delivery delays during judging** → provide seeded demo accounts and instructions for obtaining a sign-in link locally.
 - **Public Storage bucket costs/abuse** → limit upload size in the client and bucket policy; use placeholder images for seeded data.
@@ -77,7 +77,7 @@ This is a greenfield build, so there is no production migration.
 1. Create the Supabase project and apply the initial SQL migration for tables, enums, indexes, RLS policies, and Storage bucket.
 2. Run the seed script with the sample communities, festivals, products, activities, missions, and steward profiles; verify seeded stewards can sign in.
 3. Configure Vercel environment variables for Supabase URL, anon key, and site URL; deploy the first SvelteKit build.
-4. Smoke-test public pages, visitor stamp/join flows, and steward edit scoping on the preview deployment.
+4. Smoke-test public pages and visitor stamp/join flows on the preview deployment.
 5. Rollback: redeploy the previous Vercel commit; for database issues, restore from the Supabase backup or re-run a down migration. No production data exists during the hackathon.
 
 ## Open Questions
