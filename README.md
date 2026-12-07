@@ -104,13 +104,17 @@ The current migrations are applied in this order:
    count function in the public schema so the Supabase API can execute it
    (PostgREST exposes only public functions, which is why counts previously
    stayed at zero).
-18. `20261206180000_add_mission_progress.sql` — adds self-reported mission
+18. `20261206235000_grant_activities_delete.sql` — grants the delete
+   privilege on donation drives so the existing admin-only deletion policy
+   can actually run; without this grant every admin delete failed with a
+   database permission error.
+19. `20261206180000_add_mission_progress.sql` — adds self-reported mission
     progress so users can mark missions as in progress; earned stamps still
     decide completion.
-19. `20261207100000_add_mission_progress_update_policy.sql` — adds the update
+20. `20261207100000_add_mission_progress_update_policy.sql` — adds the update
     policy for mission progress so re-marking a mission in progress works
     under Row Level Security.
-20. `20261207110000_add_mission_created_at.sql` — records when each mission
+21. `20261207110000_add_mission_created_at.sql` — records when each mission
     was submitted so stewards see their submissions newest first.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
@@ -582,4 +586,3 @@ A fresh setup should not require editing tracked files, installing global
 packages, or creating missing project configuration by hand. If setup fails,
 check that the supported Node.js version is active, the Docker-compatible
 runtime is running, `.env` contains both public Supabase values, and the
-Supabase services have started successfully.
