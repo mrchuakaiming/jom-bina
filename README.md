@@ -52,6 +52,27 @@ uploads the demo product images from `supabase/seed-assets/` into the
 It is intentionally destructive to local database data. Do not use this reset
 workflow against a shared or production database.
 
+### Seeding a hosted Supabase project's images
+
+The image upload step does not run against a hosted project automatically: the
+migrations and `seed.sql` create the product rows (and their `image_path`
+values), but the image files themselves must be uploaded once by hand, or the
+marketplace shows broken images. From the Supabase Dashboard of the hosted
+project, copy the project URL and the service role key
+(**Settings → API**), then run from the repository root:
+
+```sh
+SUPABASE_URL=https://your-project.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key \
+node scripts/seed-images.mjs
+```
+
+The script is idempotent: re-running replaces the existing objects. Pass the
+service role key only through the environment; it is a secret and must never
+be committed or placed in a `PUBLIC_` variable. When neither variable is set,
+the script uploads to the local stack with the local demo service key, which
+is what `npm run db:reset` relies on.
+
 The current migrations are applied in this order:
 
 1. `20261203144438_initial_schema.sql` — creates the core community, profile,
