@@ -680,19 +680,19 @@ export async function reviewMission(
  * Loads every mission in any verification status for admin management.
  *
  * Unlike the public catalog, this lists pending and rejected missions too so
- * admins can edit or delete them. RLS restricts the rows to admins and the
- * linked community's steward.
+ * admins can edit, delete, or review suggestions on them. RLS restricts the
+ * rows to admins and the linked community's steward.
  *
  * @param supabase - Cookie-aware server Supabase client.
  * @returns Missions ordered by title, or an empty list when none can be read.
  */
 export async function loadAdminMissions(
 	supabase: SupabaseClient,
-): Promise<PendingMission[]> {
+): Promise<AdminMission[]> {
 	const { data, error } = await supabase
 		.from('missions')
 		.select(
-			'id, title, mission_type, description, completion_criteria, stamp_label, status, communities(name)'
+			'id, title, mission_type, description, completion_criteria, stamp_label, status, suggestion_kind, suggestion_status, suggested_title, suggested_mission_type, suggested_description, suggested_completion_criteria, suggested_stamp_label, suggestion_review_comment, communities(name)'
 		)
 		.order('title', { ascending: true });
 
@@ -708,6 +708,14 @@ export async function loadAdminMissions(
 		completion_criteria: string;
 		stamp_label: string;
 		status: string;
+		suggestion_kind: 'edit' | 'delete' | null;
+		suggestion_status: 'pending' | 'approved' | 'rejected' | null;
+		suggested_title: string | null;
+		suggested_mission_type: string | null;
+		suggested_description: string | null;
+		suggested_completion_criteria: string | null;
+		suggested_stamp_label: string | null;
+		suggestion_review_comment: string | null;
 		communities: { name: string } | { name: string }[] | null;
 	}>).map((row) => ({
 		id: row.id,
@@ -718,8 +726,15 @@ export async function loadAdminMissions(
 		stampLabel: row.stamp_label,
 		communityName: getCommunityName(row.communities),
 		status: row.status,
+		suggestion: toMissionSuggestion(row),
 	}));
 }
+
+/** A mission with its suggestion state, shown in the admin review queue. */
+export type AdminMission = PendingMission & {
+	/** Current suggestion on the mission, or null when none exists. */
+	suggestion: MissionSuggestion | null;
+};
 
 /** Input for editing a mission as admin. */
 export type EditMissionInput = {
@@ -883,6 +898,78 @@ function mapSuggestionError(dbMessage: string): string {
 	}
 
 	return 'We could not submit your suggestion. Please try again.';
+}
+
+/**
+ * Reviews a pending steward mission suggestion as admin.
+ *
+ * The decision is applied by the database function
+ * `public.review_mission_suggestion`, which re-checks that the caller is an
+ * admin and that the suggestion is still pending. Approving an edit writes
+ * the suggested content and marks the mission approved; approving a
+ * deletion removes the mission with its progress records and stamps; a
+ * rejection requires a reason that is shown to the suggesting steward.
+ *
+ * @param supabase - Cookie-aware server Supabase client.
+ * @param profile - The trusted profile from the protected-action gate.
+ * @param missionId - Mission carrying the pending suggestion to review.
+ * @param decision - Approved or rejected.
+ * @param rejectionReason - Reason shown to the steward; required to reject.
+ * @returns Result message for the user.
+ */
+export async function reviewMissionSuggestion(
+	supabase: SupabaseClient,
+	profile: UserProfile,
+	missionId: string,
+	decision: 'approved' | 'rejected',
+	rejectionReason = '',
+): Promise<AwardStampResult> {
+	if (profile.role !== 'admin') {
+		return { ok: false, message: 'Only admins can review mission suggestions.' };
+	}
+
+	const trimmedReason = rejectionReason.trim();
+	if (decision === 'rejected' && !trimmedReason) {
+		return { ok: false, message: 'Please add a reason when rejecting a suggestion.' };
+	}
+
+	const { error } = await supabase.rpc('review_mission_suggestion', {
+		mission_id: missionId,
+		decision,
+		rejection_reason: decision === 'rejected' ? trimmedReason : null,
+	});
+
+	if (error) {
+		const message = mapSuggestionReviewError(error.message);
+		return { ok: false, message };
+	}
+
+	return {
+		ok: true,
+		message: decision === 'approved'
+			? 'Suggestion approved and applied.'
+			: 'Suggestion rejected.',
+	};
+}
+
+/**
+ * Maps a suggestion-review rejection raised by the database function to a
+ * clear user-facing message; unexpected errors stay generic.
+ */
+function mapSuggestionReviewError(dbMessage: string): string {
+	if (dbMessage.includes('no pending suggestion')) {
+		return 'This mission has no pending suggestion to review.';
+	}
+
+	if (dbMessage.includes('rejection reason is required')) {
+		return 'Please add a reason when rejecting a suggestion.';
+	}
+
+	if (dbMessage.includes('does not exist')) {
+		return 'That mission no longer exists.';
+	}
+
+	return 'We could not record this review. Please try again.';
 }
 
 /**
