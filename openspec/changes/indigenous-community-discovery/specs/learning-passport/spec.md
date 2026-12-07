@@ -158,13 +158,25 @@ The system SHALL show each signed-in `user` or `steward` account a personal pass
 
 ### Requirement: Stamp awarding by steward scan
 
-The system SHALL award a mission stamp only when a steward verifies a user's passport QR token and confirms completion of an admin-approved mission. The steward flow SHALL let the steward scan a QR code with a camera or enter the passport token manually, then select an approved mission to award.
+The system SHALL award a mission stamp only when a signed-in steward verifies a user's passport QR token and confirms completion of an admin-approved mission. The steward flow SHALL let the steward scan a QR code with a camera or enter the passport token manually, then select an approved mission from the steward's own linked community only.
+
+#### Scenario: Signed-in steward scans a user QR
+
+- **GIVEN** a signed-in `steward` linked to Community A and a user's passport QR code
+- **WHEN** the steward scans the QR code or enters its token
+- **THEN** the system shows the award form with only Community A's approved missions available to award
 
 #### Scenario: Steward verifies a completed mission
 
 - **GIVEN** a `steward` and a signed-in user account that completed an admin-approved mission
 - **WHEN** the steward scans or enters the user's passport token and confirms that mission
 - **THEN** the system adds that mission's stamp to the user's passport with the earn date and the awarding steward
+
+#### Scenario: Unsigned-in person scans a user QR
+
+- **GIVEN** an unsigned-in person who scans a user's passport QR code
+- **WHEN** the scanned page opens
+- **THEN** the system prompts the person to sign in as a steward and awards no stamp
 
 #### Scenario: Steward scans for an unpublished mission
 
