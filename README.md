@@ -124,6 +124,11 @@ The current migrations are applied in this order:
     suggestions: a steward proposes an edit or deletion for a mission in
     their community, stored as pending fields on the mission itself and
     applied only after an admin decision.
+24. `20261207160000_add_mission_suggestion_review.sql` — adds the atomic
+    admin review of steward mission suggestions: only an admin can approve
+    or reject, an approved edit replaces the mission content and marks it
+    approved, an approved deletion removes the mission with its stamps and
+    progress records, and a rejection requires a reason for the steward.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -320,6 +325,7 @@ The Learning Passport is available at `/passport` for signed-in `user` and `stew
 - **Admin editing and deletion:** the admin missions page lists missions in every status from every community. An admin can edit a mission's title, mission type, description, completion criteria, and stamp label; the edit applies immediately and keeps the mission's current status. **Delete mission** removes the mission together with its earned stamps and progress records after a confirmation prompt. Only admins can edit or delete missions directly; steward edits and deletions go through suggestions that an admin must approve.
 - **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
 - **Steward suggestions:** stewards cannot edit or delete a mission directly. From **Submitted missions**, a steward of the mission's community can suggest an **edit** (with proposed title, mission type, description, completion criteria, and stamp label) or a **deletion** for any mission in their community, regardless of who submitted it. A suggestion is stored as pending and changes nothing publicly; only one suggestion can be pending per mission, and a suggestion can never move a mission to another community. The steward sees the suggestion's status there, including the admin's reason when it is rejected.
+- **Admin review of suggestions:** admins review pending steward suggestions in the **Pending mission suggestions** queue on the mission management page (`/admin/missions`). Approving an **edit** suggestion replaces the mission's content with the suggested values and marks the mission approved — the admin decision is itself verification, so this is also how a rejected mission returns to the catalog. Approving a **deletion** suggestion removes the mission together with its progress records and earned stamps, and passport progress counts update accordingly. **Reject suggestion** keeps the mission unchanged and requires a reason, which is shown to the suggesting steward on **Submitted missions**. Only admins can decide suggestions; steward, user, NGO, and anonymous attempts are rejected by server validation and Row Level Security.
 
 ## Authentication setup
 
