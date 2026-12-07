@@ -82,7 +82,7 @@ The current migrations are applied in this order:
    steward review step: only the community's linked steward can approve or
    reject a suggestion, and an approval applies the festival creation or edit
    in the same database operation.
-12. `20261206170000_add_mission_type.sql` — adds a mission type, such as
+12. `20261206173000_add_mission_type.sql` — adds a mission type, such as
    traditional games or traditional food, so missions describe the kind of
    cultural activity to complete.
 13. `20261206190000_add_festival_delete.sql` — adds the policy that lets a
