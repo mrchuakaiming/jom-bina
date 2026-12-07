@@ -141,6 +141,9 @@ The current migrations are applied in this order:
 22. `20261207120000_ensure_public_images_bucket.sql` — recreates the
     public-images bucket when a database rebuild lost it, so product and
     festival images resolve again.
+23. `20261207130000_add_steward_application_statement.sql` — adds the statement
+    of connection, applicant name snapshot, and review comment to steward
+    applications so admins can make and explain their decision.
 22. `20261207140000_add_mission_admin_delete.sql` — grants admins the delete
     privilege and policy on missions so an admin can delete any mission;
     the database cascade removes its earned stamps and progress records.
@@ -264,6 +267,17 @@ original destination preserved in the address.
 7. Choose **Sign out** in the header to end the session.
 
 Demo account: `demo.user@jom-bina.test`.
+
+### Becoming a steward
+
+Steward accounts cannot be registered directly. A signed-in `user` applies at
+**Apply to be a steward** (`/steward/apply`): choose one community to represent
+and write a statement of connection (at least 20 characters). The application
+stays pending with the role unchanged until an admin reviews it in the Admin
+Dashboard under **Steward applications**. Approval promotes the account to a
+steward linked to that community; rejection requires an admin comment that the
+applicant can read on the application page. Seeded steward accounts
+(`steward.mahmeri@jom-bina.test` and friends) exist for demo purposes.
 
 ### Steward
 
