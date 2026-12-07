@@ -64,6 +64,10 @@ describe('Passport missions page', () => {
 		expect(screen.getByText('Completed')).toBeTruthy();
 		expect(screen.getByText('In Progress')).toBeTruthy();
 		expect(screen.getByText('Not Started')).toBeTruthy();
+		const listItems = screen.getAllByRole('listitem');
+		expect(listItems.some((item) => item.className.includes('mission-card--completed'))).toBe(true);
+		expect(listItems.some((item) => item.className.includes('mission-card--in_progress'))).toBe(true);
+		expect(listItems.some((item) => item.className.includes('mission-card--not_started'))).toBe(true);
 		expect(screen.getByRole('button', { name: 'Mark as not started' })).toBeTruthy();
 		expect(screen.getByRole('button', { name: 'Mark as in progress' })).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Mark as in progress', exact: false })).toBeTruthy();
