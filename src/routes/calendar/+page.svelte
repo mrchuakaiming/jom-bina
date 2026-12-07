@@ -1,9 +1,15 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { browser } from '$app/env';
 	import type { PageData } from './$types';
 	import { createFestivalCalendarViewModel } from '#lib/features/festival-calendar/festival-calendar.viewmodel.svelte.js';
 
 	interface Props {
-		data: Omit<PageData, 'month'> & { month?: string };
+		data: Omit<PageData, 'month' | 'communityId' | 'view'> & {
+			month?: string;
+			communityId?: string;
+			view?: string;
+		};
 	}
 
 	let { data }: Props = $props();
@@ -11,9 +17,31 @@
 	// The fallback keeps the current month correct for a direct, unparameterized visit.
 	// svelte-ignore state_referenced_locally
 	const calendar = createFestivalCalendarViewModel(data.festivals, data.communities, {
-		month: data.month
+		month: data.month,
+		communityId: data.communityId,
+		view: data.view === 'list' || data.view === 'grid' ? data.view : undefined
 	});
 	const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+	// Mirror the selected month, community, and view into the URL so a reload
+	// or shared link restores the same calendar position. replaceState keeps
+	// every month click from flooding the browser history. Browser-only: the
+	// server render and component tests have no router to navigate with.
+	$effect(() => {
+		if (!browser) {
+			return;
+		}
+
+		const params = new URLSearchParams();
+		params.set('month', calendar.month);
+		if (calendar.communityId) {
+			params.set('community', calendar.communityId);
+		}
+		if (calendar.view === 'list') {
+			params.set('view', 'list');
+		}
+		void goto(`?${params.toString()}`, { replaceState: true });
+	});
 </script>
 
 <svelte:head>
