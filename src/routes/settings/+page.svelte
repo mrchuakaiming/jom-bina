@@ -34,6 +34,18 @@
 				<dt>Account type</dt>
 				<dd>{data.accountType}</dd>
 			</div>
+			{#if data.communityName}
+				<div>
+					<dt>Represented community</dt>
+					<dd>{data.communityName}</dd>
+				</div>
+			{/if}
+			{#if data.organisationName}
+				<div>
+					<dt>Represented organisation</dt>
+					<dd>{data.organisationName}</dd>
+				</div>
+			{/if}
 		</dl>
 	</section>
 
