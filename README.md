@@ -244,9 +244,15 @@ Demo account: `demo.user@jom-bina.test`.
    the linked community, so steward actions are scoped to that one community.
 3. Community profile editing is no longer part of the product scope; stewards
    can browse the signed-in app like regular users today.
-4. Open the **Marketplace** page and choose **Manage products** to list, add,
-   edit, and delete products for the linked community only. New products and
-   edits to approved products await admin approval before becoming public.
+4. Besides the regular navigation, the header shows three extra links for
+   stewards: **Steward Dashboard**, **Manage products**, and **Manage
+   festivals**.
+5. Open **Manage products** (header link, or the **Manage products** button on
+   the Marketplace page) to list, add, edit, and delete products for the
+   linked community only. New products and edits to approved products await
+   admin approval before becoming public. **Manage festivals** works the same
+   way for the community's calendar entries (see
+   [Festival calendar workflow](#festival-calendar-workflow)).
 
 ### Marketplace
 
