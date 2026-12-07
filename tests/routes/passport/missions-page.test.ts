@@ -72,6 +72,14 @@ describe('Passport missions page', () => {
 		expect(screen.getByRole('button', { name: 'Mark as in progress' })).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Mark as in progress', exact: false })).toBeTruthy();
 		expect(screen.getByText('Earned on 1 December 2026')).toBeTruthy();
+
+		// Filters collect the mission types and communities from the missions.
+		const typeFilter = screen.getByLabelText('Mission type') as HTMLSelectElement;
+		const typeOptions = [...typeFilter.options].map((option) => option.value).filter(Boolean);
+		expect(typeOptions).toEqual(['Arts and Crafts', 'Place Visit', 'Traditional Food']);
+		const communityFilter = screen.getByLabelText('Community') as HTMLSelectElement;
+		const communityOptions = [...communityFilter.options].map((option) => option.value).filter(Boolean);
+		expect(communityOptions).toEqual(['Mah Meri', 'Semai', 'Temuan']);
 	});
 
 	it('shows zero actions and an empty state without missions', () => {
