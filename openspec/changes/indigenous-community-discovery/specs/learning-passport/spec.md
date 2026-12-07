@@ -118,6 +118,46 @@ The system SHALL allow an admin to approve or reject a submitted mission; only a
 - **WHEN** it attempts to approve or reject a mission
 - **THEN** the system rejects the attempt and records no verification decision
 
+### Requirement: Admin mission editing and deletion
+
+The system SHALL allow an `admin` to edit the content of any mission and to delete any mission, regardless of which community the mission belongs to. An admin edit SHALL apply immediately and keep the mission's current verification status. Deleting a mission SHALL remove it from the passport catalog and the steward's submitted list, together with its progress records, earned stamps, and any pending suggestion on it.
+
+#### Scenario: Admin edits any mission
+
+- **GIVEN** a mission in any verification status belonging to any community
+- **WHEN** an `admin` edits its title, mission type, description, completion criteria, or stamp label
+- **THEN** the system saves the changes immediately and keeps the mission's current verification status
+
+#### Scenario: Admin edit discards a pending suggestion
+
+- **GIVEN** a mission with a pending steward edit or delete suggestion
+- **WHEN** an `admin` edits the mission directly
+- **THEN** the system applies the admin's changes, keeps the mission's current status, and discards the pending suggestion without applying it
+
+#### Scenario: Admin deletes a mission
+
+- **GIVEN** a mission in any verification status belonging to any community
+- **WHEN** an `admin` deletes it
+- **THEN** the system removes the mission so it no longer appears in the passport catalog or the steward's submitted list
+
+#### Scenario: Admin deletes a mission with progress and stamps
+
+- **GIVEN** a mission with self-reported progress records and earned stamps
+- **WHEN** an `admin` deletes it
+- **THEN** the system removes the mission together with those progress records and stamps, and passport progress counts update to exclude the deleted mission
+
+#### Scenario: Steward attempts to delete a mission
+
+- **GIVEN** a mission belonging to Community A
+- **WHEN** the steward linked to Community A attempts to delete it directly
+- **THEN** the system rejects the attempt and the mission remains unchanged
+
+#### Scenario: Non-admin deletes a mission
+
+- **GIVEN** a signed-in account without the `admin` role
+- **WHEN** it attempts to delete a mission
+- **THEN** the system rejects the attempt and the mission remains unchanged
+
 ### Requirement: Steward mission review feedback
 
 The system SHALL show a steward the review status and admin comment for missions they submitted for their linked community.
@@ -133,6 +173,98 @@ The system SHALL show a steward the review status and admin comment for missions
 - **GIVEN** a steward who submitted a mission
 - **WHEN** the steward opens the submitted missions page
 - **THEN** the system shows whether the mission is waiting for review or approved
+
+### Requirement: Steward mission edit and delete suggestions
+
+The system SHALL allow a `steward` to suggest an edit or the deletion of any mission that belongs to their linked community, regardless of which steward submitted it. A suggestion SHALL be stored as pending and SHALL NOT change the mission's published content, community, or verification status; it SHALL take effect only after an admin approves it.
+
+#### Scenario: Steward suggests an edit to a mission in their community
+
+- **GIVEN** a mission belonging to Community A, whether or not the steward submitted it
+- **WHEN** the steward linked to Community A suggests edited title, mission type, description, completion criteria, or stamp label
+- **THEN** the system stores the suggestion as pending and the mission's published content and verification status stay unchanged
+
+#### Scenario: Steward suggests deleting a mission in their community
+
+- **GIVEN** a mission belonging to Community A, whether or not the steward submitted it
+- **WHEN** the steward linked to Community A suggests deleting it
+- **THEN** the system stores the deletion suggestion as pending and the mission remains in the passport catalog unchanged
+
+#### Scenario: Steward views their suggestion status
+
+- **GIVEN** a steward who suggested an edit or deletion that an admin has since decided on
+- **WHEN** the steward opens the submitted missions page
+- **THEN** the system shows the suggestion as pending, approved, or rejected, and the admin's reason when it was rejected
+
+#### Scenario: Second suggestion while one is pending
+
+- **GIVEN** a mission with a pending steward suggestion
+- **WHEN** the steward attempts to submit another suggestion for the same mission
+- **THEN** the system rejects the attempt and keeps only the existing pending suggestion
+
+#### Scenario: Steward suggests for a mission of another community
+
+- **GIVEN** a mission belonging to Community B
+- **WHEN** the steward linked to Community A attempts to suggest an edit or deletion
+- **THEN** the system rejects the attempt and records no suggestion
+
+#### Scenario: Suggestion reassigns the mission to another community
+
+- **GIVEN** a mission belonging to Community A
+- **WHEN** the steward linked to Community A submits a suggestion that changes the mission's community to Community B
+- **THEN** the system rejects the suggestion and the mission keeps Community A
+
+#### Scenario: Suggestion with an unknown mission type
+
+- **GIVEN** a mission belonging to the steward's linked community
+- **WHEN** the steward submits an edit suggestion with a mission type outside the supported set
+- **THEN** the system rejects the attempt and records no suggestion
+
+#### Scenario: Non-steward account submits a suggestion
+
+- **GIVEN** a signed-in `user` or `ngo` account
+- **WHEN** it attempts to suggest an edit or deletion of a mission
+- **THEN** the system rejects the attempt and records no suggestion
+
+### Requirement: Admin review of mission suggestions
+
+The system SHALL allow an `admin` to approve or reject a pending mission suggestion. Approving an edit suggestion SHALL apply the suggested content to the mission and mark the mission as approved, because the admin has verified the edited content. Approving a deletion suggestion SHALL delete the mission together with its progress records and earned stamps. Rejecting a suggestion SHALL keep the mission unchanged and SHALL require a reason.
+
+#### Scenario: Admin approves an edit suggestion
+
+- **GIVEN** a pending edit suggestion for an approved mission
+- **WHEN** an `admin` approves the suggestion
+- **THEN** the system applies the suggested content and the mission stays in the passport catalog as approved
+
+#### Scenario: Admin approves an edit suggestion for a rejected mission
+
+- **GIVEN** a pending edit suggestion for a mission an admin previously rejected
+- **WHEN** an `admin` approves the suggestion
+- **THEN** the system applies the suggested content, marks the mission as approved, and it appears in the passport catalog
+
+#### Scenario: Admin approves a deletion suggestion
+
+- **GIVEN** a pending deletion suggestion for a mission with self-reported progress records and earned stamps
+- **WHEN** an `admin` approves the suggestion
+- **THEN** the system deletes the mission with its progress records and stamps, and passport progress counts update to exclude the deleted mission
+
+#### Scenario: Admin rejects a suggestion with a reason
+
+- **GIVEN** a pending mission suggestion
+- **WHEN** an `admin` rejects it and provides a reason
+- **THEN** the system keeps the mission unchanged, stores the rejection, and shows the reason to the suggesting steward
+
+#### Scenario: Admin rejects a suggestion without a reason
+
+- **GIVEN** a pending mission suggestion
+- **WHEN** an `admin` attempts to reject it without a reason
+- **THEN** the system rejects the attempt and records no decision
+
+#### Scenario: Non-admin reviews a suggestion
+
+- **GIVEN** a signed-in account without the `admin` role
+- **WHEN** it attempts to approve or reject a mission suggestion
+- **THEN** the system rejects the attempt and records no decision
 
 ### Requirement: Personal passport QR
 
