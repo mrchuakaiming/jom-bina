@@ -44,9 +44,12 @@
 		<p class="apply-message" class:apply-message--error={!form.ok} role="status">{form.message}</p>
 	{/if}
 
-	{#if data.applications.length > 0}
-		<section class="apply-status" aria-labelledby="apply-status-title">
-			<h2 id="apply-status-title">Your applications</h2>
+	<!-- Your applications ----------------------------------------------------- -->
+	<section class="apply-panel" aria-labelledby="apply-status-title">
+		<h2 id="apply-status-title">Your applications</h2>
+		{#if data.applications.length === 0}
+			<p class="apply-panel__empty">You have not applied yet. Submit your first application below.</p>
+		{:else}
 			<ul class="apply-status__list">
 				{#each data.applications as application (application.id)}
 					<li class="apply-status__item apply-status__item--{application.status}">
@@ -63,37 +66,41 @@
 					</li>
 				{/each}
 			</ul>
-		</section>
-	{/if}
+		{/if}
+	</section>
 
-	<form method="POST" use:enhance class="apply-form">
-		<label class="apply-form__field">
-			<span>Your name</span>
-			<input name="applicantName" type="text" required class="apply-form__input" />
-		</label>
-		<label class="apply-form__field">
-			<span>Community to represent</span>
-			<select name="communityId" required class="apply-form__input">
-				<option value="" disabled selected>Select a community</option>
-				{#each data.communities as community (community.id)}
-					<option value={community.id}>{community.name}</option>
-				{/each}
-			</select>
-		</label>
-		<label class="apply-form__field">
-			<span>Statement of connection</span>
-			<textarea
-				name="statement"
-				required
-				class="apply-form__input"
-				rows="5"
-				minlength="20"
-				maxlength="2000"
-				placeholder="Who are you, how are you connected to this community, and why should you represent it?"
-			></textarea>
-		</label>
-		<button type="submit" class="apply-form__button">Submit application</button>
-	</form>
+	<!-- New application ------------------------------------------------------- -->
+	<section class="apply-panel" aria-labelledby="new-application-title">
+		<h2 id="new-application-title">New application</h2>
+		<form method="POST" use:enhance class="apply-form">
+			<label class="apply-form__field">
+				<span>Your name</span>
+				<input name="applicantName" type="text" required class="apply-form__input" />
+			</label>
+			<label class="apply-form__field">
+				<span>Community to represent</span>
+				<select name="communityId" required class="apply-form__input">
+					<option value="" disabled selected>Select a community</option>
+					{#each data.communities as community (community.id)}
+						<option value={community.id}>{community.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="apply-form__field">
+				<span>Statement of connection</span>
+				<textarea
+					name="statement"
+					required
+					class="apply-form__input"
+					rows="5"
+					minlength="20"
+					maxlength="2000"
+					placeholder="Who are you, how are you connected to this community, and why should you represent it?"
+				></textarea>
+			</label>
+			<button type="submit" class="apply-form__button">Submit application</button>
+		</form>
+	</section>
 </section>
 
 <style>
@@ -102,6 +109,9 @@
 	.steward-page__intro { margin: 0; color: var(--color-muted); }
 	.apply-message { padding: 0.875rem 1rem; border-radius: 0.5rem; background: #ecfdf5; border: 1px solid #a7f3d0; }
 	.apply-message--error { background: #fef2f2; border-color: #fecaca; }
+	.apply-panel { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1.25rem; }
+	.apply-panel h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+	.apply-panel__empty { margin: 0; color: var(--color-muted); }
 	.apply-status { display: grid; gap: 0.75rem; }
 	.apply-status__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
 	.apply-status__item { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1rem; }
