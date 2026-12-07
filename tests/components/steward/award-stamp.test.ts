@@ -66,4 +66,39 @@ describe('/steward/award-stamp page', () => {
 			screen.getByText(/1cb60ed8-042e-407d-b15e-3acd22914c07/)
 		).toBeTruthy();
 	});
+
+	it('shows the success feedback returned by the award action', () => {
+		renderAwardPage();
+		// Re-render with a success form result.
+		cleanup();
+		render(AwardStampPage, {
+			props: {
+				data: {
+					missions: MISSIONS,
+					awardTokenPrefill: '',
+					communityName: 'Mah Meri'
+				},
+				form: { ok: true, message: 'Stamp awarded successfully.' }
+			}
+		});
+
+		expect(screen.getByRole('status', { name: '' }).textContent).toContain(
+			'Stamp awarded successfully.'
+		);
+	});
+
+	it('shows the failure feedback returned by the award action', () => {
+		render(AwardStampPage, {
+			props: {
+				data: {
+					missions: MISSIONS,
+					awardTokenPrefill: '',
+					communityName: 'Mah Meri'
+				},
+				form: { ok: false, message: 'This QR code is not valid. Please check and try again.' }
+			}
+		});
+
+		expect(screen.getByText('This QR code is not valid. Please check and try again.')).toBeTruthy();
+	});
 });
