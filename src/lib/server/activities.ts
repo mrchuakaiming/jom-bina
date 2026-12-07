@@ -10,6 +10,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { UserRole } from '#lib/domain/permissions.js';
 
+/** Name-only shape of an embedded organisation or community relation. */
+type RelationNameRow = { name: string };
+
 /** A donation drive joined with its NGO organisation and community names. */
 export type DonationDrive = {
 	id: string;
@@ -42,8 +45,8 @@ type ActivityRow = {
 	status: 'pending' | 'approved' | 'rejected';
 	community_id: string;
 	organisation_id: string | null;
-	organisations: { name: string }[] | null;
-	communities: { name: string }[] | null;
+	organisations: RelationNameRow | RelationNameRow[] | null;
+	communities: RelationNameRow | RelationNameRow[] | null;
 };
 
 /** Column list for drive queries, including the NGO and community relations. */
@@ -54,6 +57,27 @@ const DRIVE_COLUMNS = `
 	organisations ( name ),
 	communities ( name )
 `;
+
+/**
+ * Reads the name from an embedded relation in either shape it can arrive in.
+ *
+ * PostgREST returns many-to-one (foreign-key) embeds such as
+ * `organisations ( name )` as a single object, while other client configs and
+ * test mocks may produce an array. Both shapes must resolve to the same name;
+ * reading only the array shape silently turned every drive card into
+ * "unlisted organisation / unlisted community".
+ */
+function getRelationName(value: RelationNameRow | RelationNameRow[] | null): string | null {
+	if (!value) {
+		return null;
+	}
+
+	if (Array.isArray(value)) {
+		return value[0]?.name ?? null;
+	}
+
+	return value.name;
+}
 
 function toDonationDrive(row: ActivityRow): DonationDrive {
 	return {
@@ -69,8 +93,8 @@ function toDonationDrive(row: ActivityRow): DonationDrive {
 		status: row.status,
 		communityId: row.community_id,
 		organisationId: row.organisation_id,
-		organisationName: row.organisations?.[0]?.name ?? null,
-		communityName: row.communities?.[0]?.name ?? null
+		organisationName: getRelationName(row.organisations) ?? row.organizer,
+		communityName: getRelationName(row.communities)
 	};
 }
 
