@@ -1,42 +1,44 @@
 <script lang="ts">
 	/**
-	 * Admin page for reviewing pending mission submissions.
+	 * Admin page for managing missions: reviewing submissions, editing
+	 * any mission, and deleting missions with their stamps and progress.
 	 */
 	import { enhance } from '$app/forms';
-	import type { ActionData, PageData } from './$types';
+	import type { PageProps } from './$types';
 
-	/* -------------------------------------------------------------------------- */
-	/* Props                                                                      */
-	/* -------------------------------------------------------------------------- */
+	let { data, form }: PageProps = $props();
 
-	interface Props {
-		data: PageData;
-		form: ActionData;
-	}
-
-	let { data, form }: Props = $props();
+	const statusLabels: Record<string, string> = {
+		pending: 'Pending review',
+		approved: 'Approved',
+		rejected: 'Rejected',
+	};
 </script>
 
 <svelte:head>
-	<title>Warisan | Mission Approvals</title>
+	<title>Warisan | Mission Management</title>
 </svelte:head>
 
-<section class="admin-page" aria-labelledby="mission-approvals-title">
+<section class="admin-page" aria-labelledby="mission-management-title">
 	<p class="admin-page__back"><a href="/admin">Back to Admin Dashboard</a></p>
-	<h1 id="mission-approvals-title">Mission approvals</h1>
-	<p class="admin-page__intro">Approve or reject missions submitted by stewards. If you reject a mission, add a reason so the steward knows what to fix.</p>
+	<h1 id="mission-management-title">Mission management</h1>
+	<p class="admin-page__intro">
+		Review, edit, or delete missions from every community. Editing applies your changes immediately
+		and keeps the mission's current status; deleting removes the mission together with its earned
+		stamps and progress records. When rejecting a mission, add a reason so the steward knows what to fix.
+	</p>
 
 	{#if form?.message}
 		<p class="admin-message" class:admin-message--error={!form.ok} role="status">{form.message}</p>
 	{/if}
 
-	{#if data.pendingMissions.length === 0}
-		<p class="admin-empty">No missions are waiting for review.</p>
+	{#if data.missions.length === 0}
+		<p class="admin-empty">No missions have been submitted yet.</p>
 	{:else}
 		<ul class="review-list">
-			{#each data.pendingMissions as mission (mission.id)}
+			{#each data.missions as mission (mission.id)}
 				<li class="review-card">
-					<p class="review-card__kind">Mission</p>
+					<p class="review-card__kind">{statusLabels[mission.status] ?? mission.status}</p>
 					<p class="review-card__community">{mission.communityName}</p>
 					<h2 class="review-card__title">{mission.title}</h2>
 					<p class="review-card__description">{mission.description}</p>
@@ -54,16 +56,69 @@
 							<dd>{mission.stampLabel}</dd>
 						</div>
 					</dl>
-					<form method="POST" use:enhance class="review-card__form">
-						<input type="hidden" name="missionId" value={mission.id} />
-						<label class="review-card__field">
-							<span>Comment for steward (required if rejecting)</span>
-							<textarea name="reviewComment" class="review-card__input" rows="3" placeholder="Explain why this mission is rejected or what to improve"></textarea>
-						</label>
-						<div class="review-card__actions">
-							<button type="submit" name="decision" value="approved" class="admin-button">Approve</button>
-							<button type="submit" name="decision" value="rejected" class="admin-button admin-button--secondary">Reject</button>
-						</div>
+
+					{#if mission.status === 'pending'}
+						<form method="POST" action="?/review" use:enhance class="review-card__form">
+							<input type="hidden" name="missionId" value={mission.id} />
+							<label class="review-card__field">
+								<span>Comment for steward (required if rejecting)</span>
+								<textarea name="reviewComment" class="review-card__input" rows="3" placeholder="Explain why this mission is rejected or what to improve"></textarea>
+							</label>
+							<div class="review-card__actions">
+								<button type="submit" name="decision" value="approved" class="admin-button">Approve</button>
+								<button type="submit" name="decision" value="rejected" class="admin-button admin-button--secondary">Reject</button>
+							</div>
+						</form>
+					{/if}
+
+					<details class="review-card__edit">
+						<summary>Edit mission</summary>
+						<form method="POST" action="?/edit" use:enhance class="review-card__form">
+							<input type="hidden" name="missionId" value={mission.id} />
+							<label class="review-card__field">
+								<span>Title</span>
+								<input class="review-card__input" type="text" name="title" value={mission.title} required />
+							</label>
+							<label class="review-card__field">
+								<span>Mission type</span>
+								<select class="review-card__input" name="missionType" required>
+									{#each data.missionTypes as missionType (missionType.value)}
+										<option value={missionType.value} selected={missionType.value === mission.missionType}>
+											{missionType.label}
+										</option>
+									{/each}
+								</select>
+							</label>
+							<label class="review-card__field">
+								<span>Description</span>
+								<textarea class="review-card__input" name="description" rows="3" required>{mission.description}</textarea>
+							</label>
+							<label class="review-card__field">
+								<span>How to complete</span>
+								<textarea class="review-card__input" name="completionCriteria" rows="3" required>{mission.completionCriteria}</textarea>
+							</label>
+							<label class="review-card__field">
+								<span>Stamp label</span>
+								<input class="review-card__input" type="text" name="stampLabel" value={mission.stampLabel} required />
+							</label>
+							<div class="review-card__actions">
+								<button type="submit" class="admin-button admin-button--secondary">Save changes</button>
+							</div>
+						</form>
+					</details>
+
+					<form
+						method="POST"
+						action="?/delete&id={mission.id}"
+						use:enhance
+						class="review-card__delete-form"
+						onsubmit={(submitEvent) => {
+							if (!confirm('Delete this mission with its earned stamps and progress records?')) {
+								submitEvent.preventDefault();
+							}
+						}}
+					>
+						<button type="submit" class="admin-button admin-button--danger">Delete mission</button>
 					</form>
 				</li>
 			{/each}
@@ -92,6 +147,9 @@
 	.review-card__field span { font-weight: 600; font-size: 0.95rem; }
 	.review-card__input { width: 100%; padding: 0.75rem 0.875rem; border: 1px solid #9aa5b1; border-radius: 0.5rem; font: inherit; color: inherit; background: #fff; }
 	.review-card__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+	.review-card__edit { margin-top: 1rem; border-top: 1px solid var(--color-border); padding-top: 1rem; }
+	.review-card__delete-form { margin-top: 0.75rem; }
 	.admin-button { padding: 0.75rem 1rem; border: 0; border-radius: 0.5rem; background: var(--color-accent-strong); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 	.admin-button--secondary { background: #6b7280; }
+	.admin-button--danger { background: #b91c1c; }
 </style>
