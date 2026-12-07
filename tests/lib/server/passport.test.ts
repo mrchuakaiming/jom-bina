@@ -8,6 +8,7 @@ import {
 	createMissionForSteward,
 	loadPassportData,
 	loadPassportMissions,
+	loadStewardAwardableMissions,
 	MISSION_TYPES,
 	resetMissionProgress,
 	reviewMission,
@@ -435,5 +436,53 @@ describe('resetMissionProgress', () => {
 		const result = await resetMissionProgress(supabase as never, STEWARD_PROFILE, 'mission-2');
 
 		expect(result).toEqual({ ok: false, message: 'We could not update the mission. Please try again.' });
+	});
+});
+
+describe('loadStewardAwardableMissions', () => {
+	function createAwardableSupabaseMock() {
+		const missionData = Promise.resolve({
+			data: [
+				{
+					id: 'mission-1',
+					title: 'Visit a heritage site',
+					mission_type: 'place visit',
+					description: 'Learn about local heritage.',
+					completion_criteria: 'Visit with a steward.',
+					stamp_label: 'Heritage Explorer',
+					communities: { name: 'Mah Meri' },
+				},
+			],
+			error: null,
+		});
+		const eqCommunity = vi.fn().mockReturnValue({ order: () => missionData });
+		const eqStatus = vi.fn().mockReturnValue({ eq: eqCommunity });
+		const select = vi.fn().mockReturnValue({ eq: eqStatus });
+		const from = vi.fn().mockReturnValue({ select });
+		return { supabase: { from }, from, select, eqStatus, eqCommunity };
+	}
+
+	it('lists only the steward community approved missions', async () => {
+		const { supabase, from, eqStatus, eqCommunity } = createAwardableSupabaseMock();
+
+		const missions = await loadStewardAwardableMissions(supabase as never, STEWARD_PROFILE);
+
+		expect(from).toHaveBeenCalledWith('missions');
+		expect(eqStatus).toHaveBeenCalledWith('status', 'approved');
+		expect(eqCommunity).toHaveBeenCalledWith('community_id', STEWARD_PROFILE.communityId);
+		expect(missions).toHaveLength(1);
+		expect(missions[0]?.title).toBe('Visit a heritage site');
+		expect(missions[0]?.missionType).toBe('Place Visit');
+		expect(missions[0]?.communityName).toBe('Mah Meri');
+	});
+
+	it('throws for a steward without a linked community', async () => {
+		const { supabase, from } = createAwardableSupabaseMock();
+		const unlinkedSteward: UserProfile = { ...STEWARD_PROFILE, communityId: null };
+
+		await expect(
+			loadStewardAwardableMissions(supabase as never, unlinkedSteward),
+		).rejects.toThrow('Only a steward linked to a community can award stamps.');
+		expect(from).not.toHaveBeenCalled();
 	});
 });
