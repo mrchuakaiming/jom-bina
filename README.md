@@ -78,10 +78,11 @@ The current migrations are applied in this order:
    missions so admins can explain approve and reject decisions to stewards.
 10. `20261206171000_add_product_review_comment.sql` — adds a review comment to
    products so admins can explain approve and reject decisions to stewards.
-11. `20261206170000_add_festival_suggestion_review.sql` — adds the atomic
+11. `20261206170001_add_festival_suggestion_review.sql` — adds the atomic
    steward review step: only the community's linked steward can approve or
    reject a suggestion, and an approval applies the festival creation or edit
-   in the same database operation.
+   in the same database operation. (Renamed from timestamp 20261206170000,
+   which collided with the mission type migration.)
 12. `20261206173000_add_mission_type.sql` — adds a mission type, such as
    traditional games or traditional food, so missions describe the kind of
    cultural activity to complete.
