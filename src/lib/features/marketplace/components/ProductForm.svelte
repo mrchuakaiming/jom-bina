@@ -53,7 +53,9 @@
 		form?: ProductFormData | null;
 		/** Submit button label. */
 		submitLabel: string;
-	}	let {
+	}
+
+	let {
 		title,
 		actionName,
 		productId = undefined,
@@ -68,6 +70,17 @@
 		form = undefined,
 		submitLabel
 	}: Props = $props();
+
+	// True once the form has been submitted. The plain form POST navigates
+	// away (and a server validation failure re-renders the page), so the flag
+	// only needs to cover the window between the first click and the response:
+	// an impatient double-click otherwise submits the product twice, creating
+	// duplicate pending products for the admin to review.
+	let isSubmitting = $state(false);
+
+	function handleSubmit() {
+		isSubmitting = true;
+	}
 
 	/* ------------------------------------------------------------------------ */
 	/* UI data                                                                  */
@@ -109,6 +122,7 @@
 		method="POST"
 		enctype="multipart/form-data"
 		action="?/{actionName}"
+		onsubmit={handleSubmit}
 	>
 		{#if productId}
 			<input type="hidden" name="productId" value={productId} />
@@ -216,7 +230,14 @@
 			{/if}
 		</div>
 
-		<button class="product-form__submit" type="submit">{submitLabel}</button>
+		<button
+			class="product-form__submit"
+			type="submit"
+			disabled={isSubmitting}
+			aria-busy={isSubmitting}
+		>
+			{isSubmitting ? 'Submitting…' : submitLabel}
+		</button>
 	</form>
 
 	<p class="product-form__back">
@@ -302,6 +323,11 @@
 
 	.product-form__submit:hover {
 		background: var(--color-accent);
+	}
+
+	.product-form__submit:disabled {
+		opacity: 0.6;
+		cursor: progress;
 	}
 
 	.product-form__back {
