@@ -15,6 +15,7 @@ import {
 	MISSION_TYPES,
 	resetMissionProgress,
 	reviewMission,
+	reviewMissionSuggestion,
 	startMission,
 	submitMissionSuggestion,
 	updateMissionAsAdmin,
@@ -864,5 +865,215 @@ describe('submitMissionSuggestion', () => {
 			ok: false,
 			message: 'We could not submit your suggestion. Please try again.',
 		});
+	});
+});
+
+describe('reviewMissionSuggestion', () => {
+	const ADMIN_PROFILE: UserProfile = {
+		id: '40000000-0000-4000-8000-000000000001',
+		role: 'admin',
+		communityId: null,
+		organisationId: null,
+	};
+
+	function createReviewRpcMock(result: { error: unknown }) {
+		const rpc = vi.fn().mockResolvedValue(result);
+		return { supabase: { rpc }, rpc };
+	}
+
+	it('approves a pending suggestion through the database function', async () => {
+		const { supabase, rpc } = createReviewRpcMock({ error: null });
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			ADMIN_PROFILE,
+			'mission-1',
+			'approved',
+		);
+
+		expect(rpc).toHaveBeenCalledWith('review_mission_suggestion', {
+			mission_id: 'mission-1',
+			decision: 'approved',
+			rejection_reason: null,
+		});
+		expect(result).toEqual({ ok: true, message: 'Suggestion approved and applied.' });
+	});
+
+	it('passes the reason when rejecting a suggestion', async () => {
+		const { supabase, rpc } = createReviewRpcMock({ error: null });
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			ADMIN_PROFILE,
+			'mission-1',
+			'rejected',
+			'  The criteria are unclear.  ',
+		);
+
+		expect(rpc).toHaveBeenCalledWith('review_mission_suggestion', {
+			mission_id: 'mission-1',
+			decision: 'rejected',
+			rejection_reason: 'The criteria are unclear.',
+		});
+		expect(result).toEqual({ ok: true, message: 'Suggestion rejected.' });
+	});
+
+	it('rejects a rejection attempt without a reason', async () => {
+		const { supabase, rpc } = createReviewRpcMock({ error: null });
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			ADMIN_PROFILE,
+			'mission-1',
+			'rejected',
+			'   ',
+		);
+
+		expect(rpc).not.toHaveBeenCalled();
+		expect(result).toEqual({
+			ok: false,
+			message: 'Please add a reason when rejecting a suggestion.',
+		});
+	});
+
+	it('rejects a non-admin review attempt', async () => {
+		const { supabase, rpc } = createReviewRpcMock({ error: null });
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			STEWARD_PROFILE,
+			'mission-1',
+			'approved',
+		);
+
+		expect(rpc).not.toHaveBeenCalled();
+		expect(result).toEqual({
+			ok: false,
+			message: 'Only admins can review mission suggestions.',
+		});
+	});
+
+	it('reports a mission with no pending suggestion', async () => {
+		const { supabase } = createReviewRpcMock({
+			error: { message: 'This mission has no pending suggestion to review' },
+		});
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			ADMIN_PROFILE,
+			'mission-1',
+			'approved',
+		);
+
+		expect(result).toEqual({
+			ok: false,
+			message: 'This mission has no pending suggestion to review.',
+		});
+	});
+
+	it('reports a mission that no longer exists', async () => {
+		const { supabase } = createReviewRpcMock({
+			error: { message: 'This mission does not exist' },
+		});
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			ADMIN_PROFILE,
+			'missing-mission',
+			'approved',
+		);
+
+		expect(result).toEqual({ ok: false, message: 'That mission no longer exists.' });
+	});
+
+	it('returns a clear error for an unexpected failure', async () => {
+		const { supabase } = createReviewRpcMock({ error: { message: 'connection reset' } });
+
+		const result = await reviewMissionSuggestion(
+			supabase as never,
+			ADMIN_PROFILE,
+			'mission-1',
+			'approved',
+		);
+
+		expect(result).toEqual({
+			ok: false,
+			message: 'We could not record this review. Please try again.',
+		});
+	});
+});
+
+describe('loadAdminMissions', () => {
+	function createAdminMissionsMock(result: { data: unknown; error: unknown }) {
+		const order = vi.fn().mockResolvedValue(result);
+		const from = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ order }) });
+		return { supabase: { from }, from, order };
+	}
+
+	it('returns missions with their suggestion state for the review queue', async () => {
+		const { supabase } = createAdminMissionsMock({
+			data: [
+				{
+					id: 'mission-1',
+					title: 'Learn a dance',
+					mission_type: 'dance',
+					description: 'Learn about the dance.',
+					completion_criteria: 'Perform the steps with a steward.',
+					stamp_label: 'Dance Learner',
+					status: 'approved',
+					suggestion_kind: 'edit',
+					suggestion_status: 'pending',
+					suggested_title: 'Learn the Zapin dance',
+					suggested_mission_type: 'dance',
+					suggested_description: 'Learn about the dance.',
+					suggested_completion_criteria: 'Perform the steps with a steward.',
+					suggested_stamp_label: 'Dance Learner',
+					suggestion_review_comment: null,
+					communities: { name: 'Mah Meri' },
+				},
+				{
+					id: 'mission-2',
+					title: 'Try a traditional dish',
+					mission_type: 'traditional food',
+					description: 'Taste a traditional dish.',
+					completion_criteria: 'Try the dish with a steward.',
+					stamp_label: 'Food Taster',
+					status: 'approved',
+					suggestion_kind: null,
+					suggestion_status: null,
+					suggested_title: null,
+					suggested_mission_type: null,
+					suggested_description: null,
+					suggested_completion_criteria: null,
+					suggested_stamp_label: null,
+					suggestion_review_comment: null,
+					communities: { name: 'Temuan' },
+				},
+			],
+			error: null,
+		});
+
+		const missions = await loadAdminMissions(supabase as never);
+
+		expect(missions).toHaveLength(2);
+		expect(missions[0]?.suggestion).toEqual({
+			kind: 'edit',
+			status: 'pending',
+			title: 'Learn the Zapin dance',
+			missionType: 'dance',
+			description: 'Learn about the dance.',
+			completionCriteria: 'Perform the steps with a steward.',
+			stampLabel: 'Dance Learner',
+			reviewComment: null,
+		});
+		expect(missions[1]?.suggestion).toBeNull();
+	});
+
+	it('returns an empty list when the query fails', async () => {
+		const { supabase } = createAdminMissionsMock({ data: null, error: { message: 'db error' } });
+
+		const missions = await loadAdminMissions(supabase as never);
+
+		expect(missions).toEqual([]);
 	});
 });
