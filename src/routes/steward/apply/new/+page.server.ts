@@ -1,12 +1,9 @@
 /**
- * Server load and actions for the steward application page.
+ * Server load and actions for submitting a steward application.
  */
 import { error, fail } from '@sveltejs/kit';
 
-import {
-	loadMyStewardApplications,
-	submitStewardApplication,
-} from '#lib/server/steward-applications.js';
+import { submitStewardApplication } from '#lib/server/steward-applications.js';
 import { requireSession } from '#lib/server/protected-action.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -15,7 +12,7 @@ import type { Actions, PageServerLoad } from './$types';
 /* -------------------------------------------------------------------------- */
 
 /**
- * Loads communities and the signed-in user's applications; user accounts only.
+ * Loads communities for the application form; user accounts only.
  */
 export const load: PageServerLoad = async (event) => {
 	const { profile } = await requireSession(event);
@@ -24,22 +21,16 @@ export const load: PageServerLoad = async (event) => {
 		throw error(403, 'Only user accounts can apply to be a steward.');
 	}
 
-	const [applications, communitiesData] = await Promise.all([
-		loadMyStewardApplications(event.locals.supabase, profile.id),
-		event.locals.supabase
-			.from('communities')
-			.select('id, name')
-			.order('name', { ascending: true }),
-	]);
+	const communitiesData = await event.locals.supabase
+		.from('communities')
+		.select('id, name')
+		.order('name', { ascending: true });
 
 	if (communitiesData.error || !communitiesData.data) {
 		throw error(500, 'We could not load the communities right now. Please try again.');
 	}
 
-	return {
-		applications,
-		communities: communitiesData.data,
-	};
+	return { communities: communitiesData.data };
 };
 
 /* -------------------------------------------------------------------------- */
