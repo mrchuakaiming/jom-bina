@@ -14,6 +14,7 @@ Create awareness and appreciation of Malaysia’s indigenous cultures by giving 
 - Adds four-role sign-in and verification: `user`, `steward`, `ngo`, and `admin`.
 - Adds community, festival, passport, marketplace, and donation-drive discovery and management flows.
 - Requires admin approval before steward missions, NGO applications, and NGO donation drives become public.
+- Adds mission maintenance: admins edit or delete any mission immediately, and stewards suggest edits or deletions for missions in their own community that apply only after admin approval.
 - Adds in-app donation-drive participation, duplicate prevention, withdrawal, and persisted participation state.
 - Keeps the marketplace and donation-drive participation demo-oriented: no real payment or checkout.
 
@@ -22,18 +23,18 @@ Create awareness and appreciation of Malaysia’s indigenous cultures by giving 
 We will build a demo-ready web app in 7 days for four user groups:
 
 - **Users:** browse community profiles, view a festive seasons calendar, earn digital stamps in a learning passport, browse a mock marketplace, and join NGO donation drives.
-- **Stewards:** use all user features and manage only their own community’s profile, festivals, products, and learning-passport missions; they verify mission completion by scanning a user’s account QR code to award a digital stamp.
+- **Stewards:** use all user features and manage only their own community’s profile, festivals, products, and learning-passport missions, including suggesting edits or deletions for any mission in their community; they verify mission completion by scanning a user’s account QR code to award a digital stamp.
 - **NGO organisation accounts:** organisation accounts, not individual personal accounts, that create donation drives for their organisation.
-- **Admins:** verify steward applications, NGO applications, NGO donation drives, and steward-created missions, and keep public information accurate.
+- **Admins:** verify steward applications, NGO applications, NGO donation drives, and steward-created missions, review steward mission suggestions, edit or delete any mission, and keep public information accurate.
 
 ## User Groups and Roles
 
 | Role | User group | Main scope |
 |---|---|---|
 | `user` | Users | Browse public content; view their own learning passport; complete missions for stamps; join NGO donation drives; view the calendar and open festival details. |
-| `steward` | Stewards | All user features plus managing their own community’s content, creating missions, and scanning a user’s QR code to award a mission stamp. |
+| `steward` | Stewards | All user features plus managing their own community’s content, creating missions, suggesting edits or deletions for any mission in their community, and scanning a user’s QR code to award a mission stamp. |
 | `ngo` | NGO organisation accounts | Organisation-scoped accounts that create and manage donation drives for their organisation. They do not receive personal learning passports. |
-| `admin` | Admins | Verify steward applications, NGO applications, NGO donation drives, and steward-created missions; keep public information accurate. |
+| `admin` | Admins | Verify steward applications, NGO applications, NGO donation drives, and steward-created missions; review steward mission suggestions; edit or delete any mission; keep public information accurate. |
 
 **What is to be built:**
 
