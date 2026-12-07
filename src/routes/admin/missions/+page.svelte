@@ -36,10 +36,15 @@
 		<ul class="review-list">
 			{#each data.pendingMissions as mission (mission.id)}
 				<li class="review-card">
+					<p class="review-card__kind">Mission</p>
 					<p class="review-card__community">{mission.communityName}</p>
 					<h2 class="review-card__title">{mission.title}</h2>
 					<p class="review-card__description">{mission.description}</p>
 					<dl class="review-card__details">
+						<div>
+							<dt>Type</dt>
+							<dd>{mission.missionType}</dd>
+						</div>
 						<div>
 							<dt>How to complete</dt>
 							<dd>{mission.completionCriteria}</dd>
@@ -75,7 +80,8 @@
 	.admin-empty { color: var(--color-muted); }
 	.review-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 	.review-card { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1.25rem; }
-	.review-card__community { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
+	.review-card__kind { margin: 0; font-size: 0.85rem; font-weight: 600; color: #92400e; }
+	.review-card__community { margin: 0.25rem 0 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
 	.review-card__title { margin: 0.5rem 0; }
 	.review-card__description { margin: 0; color: var(--color-muted); }
 	.review-card__details { margin: 1rem 0 0; display: grid; gap: 0.75rem; }
