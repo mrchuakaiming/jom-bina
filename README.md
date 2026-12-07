@@ -110,6 +110,8 @@ The current migrations are applied in this order:
 19. `20261207100000_add_mission_progress_update_policy.sql` — adds the update
     policy for mission progress so re-marking a mission in progress works
     under Row Level Security.
+20. `20261207110000_add_mission_created_at.sql` — records when each mission
+    was submitted so stewards see their submissions newest first.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
