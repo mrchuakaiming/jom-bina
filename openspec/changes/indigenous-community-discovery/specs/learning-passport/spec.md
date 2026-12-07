@@ -184,6 +184,12 @@ The system SHALL award a mission stamp only when a signed-in steward verifies a 
 - **WHEN** a steward attempts to award its stamp
 - **THEN** the system rejects the award and records no stamp
 
+#### Scenario: Steward awards another community's mission
+
+- **GIVEN** a `steward` linked to Community A and a mission belonging to Community B
+- **WHEN** the steward attempts to award that mission's stamp
+- **THEN** the system rejects the award and records no stamp
+
 #### Scenario: Non-steward attempts to award a stamp
 
 - **GIVEN** a signed-in account without the `steward` role
