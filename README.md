@@ -107,6 +107,9 @@ The current migrations are applied in this order:
 18. `20261206180000_add_mission_progress.sql` — adds self-reported mission
     progress so users can mark missions as in progress; earned stamps still
     decide completion.
+19. `20261207100000_add_mission_progress_update_policy.sql` — adds the update
+    policy for mission progress so re-marking a mission in progress works
+    under Row Level Security.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
