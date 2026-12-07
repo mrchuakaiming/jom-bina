@@ -339,18 +339,26 @@ export type AwardStampResult =
 /**
  * Awards an approved mission stamp to a user identified by passport QR token.
  *
+ * The mission must belong to the steward's linked community; a steward can
+ * only award their own community's missions, and the check runs server-side
+ * against the trusted profile so a crafted request cannot bypass the UI list.
+ *
  * @param supabase - Cookie-aware server Supabase client.
- * @param stewardId - Authenticated steward user ID.
+ * @param profile - Trusted steward profile with a linked community.
  * @param qrToken - Passport QR token scanned or entered by the steward.
  * @param missionId - Approved mission ID to award.
  * @returns A success or failure result with a user-safe message.
  */
 export async function awardStampByQrToken(
 	supabase: SupabaseClient,
-	stewardId: string,
+	profile: UserProfile,
 	qrToken: string,
 	missionId: string,
 ): Promise<AwardStampResult> {
+	if (profile.role !== 'steward' || !profile.communityId) {
+		return { ok: false, message: 'Only a steward linked to a community can award stamps.' };
+	}
+
 	const { data: qrData, error: qrError } = await supabase.rpc('resolve_passport_qr', {
 		target_qr_token: qrToken,
 	});
@@ -363,7 +371,7 @@ export async function awardStampByQrToken(
 
 	const { data: mission, error: missionError } = await supabase
 		.from('missions')
-		.select('id, status')
+		.select('id, status, community_id')
 		.eq('id', missionId)
 		.maybeSingle();
 
@@ -371,15 +379,22 @@ export async function awardStampByQrToken(
 		return { ok: false, message: 'The selected mission could not be found.' };
 	}
 
-	const missionRow = mission as { id: string; status: string };
+	const missionRow = mission as { id: string; status: string; community_id: string };
 	if (missionRow.status !== 'approved') {
 		return { ok: false, message: 'This mission is not approved yet, so no stamp can be awarded.' };
+	}
+
+	if (missionRow.community_id !== profile.communityId) {
+		return {
+			ok: false,
+			message: 'You can only award stamps for missions belonging to your own community.',
+		};
 	}
 
 	const { error: insertError } = await supabase.from('mission_stamps').insert({
 		mission_id: missionId,
 		user_id: targetUserId,
-		awarded_by: stewardId,
+		awarded_by: profile.id,
 	});
 
 	if (insertError) {

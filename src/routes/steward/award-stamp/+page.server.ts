@@ -62,7 +62,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const result = await awardStampByQrToken(event.locals.supabase, profile.id, qrToken, missionId);
+		const result = await awardStampByQrToken(event.locals.supabase, profile, qrToken, missionId);
 		if (!result.ok) {
 			return fail(400, result);
 		}
