@@ -3,7 +3,10 @@
  */
 import { error, fail } from '@sveltejs/kit';
 
-import { awardStampByQrToken, loadPassportData } from '#lib/server/passport.js';
+import {
+	awardStampByQrToken,
+	loadStewardAwardableMissions,
+} from '#lib/server/passport.js';
 import { requireSession } from '#lib/server/protected-action.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,7 +15,7 @@ import type { Actions, PageServerLoad } from './$types';
 /* -------------------------------------------------------------------------- */
 
 /**
- * Loads approved missions for steward stamp awarding.
+ * Loads the steward's own community's approved missions for stamp awarding.
  */
 export const load: PageServerLoad = async (event) => {
 	const { profile } = await requireSession(event);
@@ -21,9 +24,9 @@ export const load: PageServerLoad = async (event) => {
 		throw error(403, 'Only steward accounts can access this page.');
 	}
 
-	let passport: Awaited<ReturnType<typeof loadPassportData>>;
+	let missions;
 	try {
-		passport = await loadPassportData(event.locals.supabase, profile);
+		missions = await loadStewardAwardableMissions(event.locals.supabase, profile);
 	} catch {
 		throw error(500, 'We could not load missions right now. Please try again.');
 	}
@@ -31,8 +34,9 @@ export const load: PageServerLoad = async (event) => {
 	const awardTokenPrefill = event.url.searchParams.get('awardToken')?.trim() ?? '';
 
 	return {
-		missions: passport.missions,
+		missions,
 		awardTokenPrefill,
+		communityName: missions[0]?.communityName ?? null,
 	};
 };
 
@@ -58,7 +62,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const result = await awardStampByQrToken(event.locals.supabase, profile.id, qrToken, missionId);
+		const result = await awardStampByQrToken(event.locals.supabase, profile, qrToken, missionId);
 		if (!result.ok) {
 			return fail(400, result);
 		}

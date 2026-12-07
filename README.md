@@ -76,16 +76,16 @@ The current migrations are applied in this order:
    edits, which stay pending until the community's steward reviews them.
 9. `20261206153000_add_mission_review_comment.sql` — adds a review comment to
    missions so admins can explain approve and reject decisions to stewards.
-10. `20261206170000_add_mission_type.sql` — adds a mission type, such as
-   traditional games or traditional food, so missions describe the kind of
-   cultural activity to complete.
+10. `20261206171000_add_product_review_comment.sql` — adds a review comment to
+   products so admins can explain approve and reject decisions to stewards.
 11. `20261206170001_add_festival_suggestion_review.sql` — adds the atomic
    steward review step: only the community's linked steward can approve or
    reject a suggestion, and an approval applies the festival creation or edit
    in the same database operation. (Renamed from timestamp 20261206170000,
    which collided with the mission type migration.)
-12. `20261206171000_add_product_review_comment.sql` — adds a review comment to
-   products so admins can explain approve and reject decisions to stewards.
+12. `20261206173000_add_mission_type.sql` — adds a mission type, such as
+   traditional games or traditional food, so missions describe the kind of
+   cultural activity to complete.
 13. `20261206190000_add_festival_delete.sql` — adds the policy that lets a
    community's linked steward delete their own community's festival; the
    deletion removes the calendar entry immediately and takes any pending
@@ -109,6 +109,26 @@ The current migrations are applied in this order:
    privilege on donation drives so the existing admin-only deletion policy
    can actually run; without this grant every admin delete failed with a
    database permission error.
+19. `20261206180000_add_mission_progress.sql` — adds self-reported mission
+    progress so users can mark missions as in progress; earned stamps still
+    decide completion.
+20. `20261207100000_add_mission_progress_update_policy.sql` — adds the update
+    policy for mission progress so re-marking a mission in progress works
+    under Row Level Security.
+21. `20261207110000_add_mission_created_at.sql` — records when each mission
+    was submitted so stewards see their submissions newest first.
+22. `20261207140000_add_mission_admin_delete.sql` — grants admins the delete
+    privilege and policy on missions so an admin can delete any mission;
+    the database cascade removes its earned stamps and progress records.
+23. `20261207150000_add_mission_suggestions.sql` — adds steward mission
+    suggestions: a steward proposes an edit or deletion for a mission in
+    their community, stored as pending fields on the mission itself and
+    applied only after an admin decision.
+24. `20261207160000_add_mission_suggestion_review.sql` — adds the atomic
+    admin review of steward mission suggestions: only an admin can approve
+    or reject, an approved edit replaces the mission content and marks it
+    approved, an approved deletion removes the mission with its stamps and
+    progress records, and a rejection requires a reason for the steward.
 
 The seed file runs after the migrations because `[db.seed]` is enabled in
 `supabase/config.toml` and points to `./seed.sql`.
@@ -206,10 +226,13 @@ original destination preserved in the address.
 3. Sign in from the **Sign-in** page with the same email address and password.
 4. The home page ("Discover Indigenous cultures in Malaysia") shows the
    signed-in app shell with navigation for **Communities**, **Calendar**,
-   **Passport**, **Marketplace**, and **Donation Drives**.
+   **Passport**, **Missions**, **Marketplace**, and **Donation Drives**.
 5. First sign-in creates a `user_profiles` record with the `user` role
    automatically; no community or organisation scope is assigned.
-6. Choose **Sign out** in the header to end the session.
+6. Open **Passport** to see the personal QR code and stamp progress, or
+   **Missions** to browse approved missions and mark one as **In Progress**.
+   Missions verified by a steward show as **Completed** with the earn date.
+7. Choose **Sign out** in the header to end the session.
 
 Demo account: `demo.user@jom-bina.test`.
 
@@ -285,15 +308,24 @@ Steward workflow: open the **Marketplace** page, choose **Manage products**
 
 ## Learning passport
 
-The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport.
+The Learning Passport is available at `/passport` for signed-in `user` and `steward` accounts. NGO and admin accounts do not have a personal passport. Every passport page requires a signed-in account: opening `/passport`, `/passport/missions`, or the scanned award URL without signing in redirects to **Sign in** and returns to the original page afterwards.
 
-- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, community, completion criteria, and stamp label.
-- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. A steward can scan the QR code or enter the token to verify mission completion.
-- **Stamp awarding:** stewards use the **Steward Dashboard** (`/steward`) and open **Award a stamp** to select an approved mission and submit the user's passport token. The system awards the stamp once and records the earn date.
+- **Missions:** only admin-approved missions appear in the passport catalog. Each mission shows the title, mission type, community, completion criteria, stamp label, and progress state. The **Missions** page offers **Mission type** and **Community** filters to search the listing.
+- **Mission criteria:** a mission's completion criteria describe exactly what a user must do (for example, "attend and check in with a steward"). Users read the criteria before starting; the steward confirms the criteria were met when awarding.
+- **Self-reported progress:** on the Missions page, users mark a mission as **In Progress** while working on it and back to **Not Started** if needed. A mission awarded by a steward always shows as **Completed** with the earn date, regardless of the self-reported state.
+- **Passport QR/token:** the passport page shows a personal QR code button and the passport token as a backup. The QR encodes the award page URL with the user's token.
+- **Verification flow (steward):**
+  1. The user completes a mission and opens their passport QR code.
+  2. The steward scans the QR code (or opens the encoded link, or enters the token manually at `/steward/award-stamp`). Scanning requires a signed-in steward; an unsigned-in scanner is asked to sign in first and lands back on the award page with the token pre-filled.
+  3. The award page shows a scan confirmation with the token and lists **only the steward's own community's** approved missions; the steward selects the one the user completed.
+  4. Submitting awards the stamp with the earn date and awarding steward. The server re-checks that the mission belongs to the steward's community, so stamps can only be awarded from the steward's representative community.
 - **No duplicates:** if the same mission is awarded again to the same user, the system keeps one stamp and shows a clear message.
 - **Steward mission creation:** stewards use **Create a mission** in the Steward Dashboard to submit new missions for their linked community. New missions stay pending until an admin reviews them.
 - **Admin review:** admins use the **Admin Dashboard** (`/admin`) and open **Mission approvals** to approve or reject pending missions. When rejecting a mission, the admin must add a reason so the steward can see what to fix.
+- **Admin editing and deletion:** the admin missions page lists missions in every status from every community. An admin can edit a mission's title, mission type, description, completion criteria, and stamp label; the edit applies immediately and keeps the mission's current status. **Delete mission** removes the mission together with its earned stamps and progress records after a confirmation prompt. Only admins can edit or delete missions directly; steward edits and deletions go through suggestions that an admin must approve.
 - **Steward feedback:** stewards can open **Submitted missions** in the Steward Dashboard to see review status and the admin's comment.
+- **Steward suggestions:** stewards cannot edit or delete a mission directly. From **Submitted missions**, a steward of the mission's community can suggest an **edit** (with proposed title, mission type, description, completion criteria, and stamp label) or a **deletion** for any mission in their community, regardless of who submitted it. A suggestion is stored as pending and changes nothing publicly; only one suggestion can be pending per mission, and a suggestion can never move a mission to another community. The steward sees the suggestion's status there, including the admin's reason when it is rejected.
+- **Admin review of suggestions:** admins review pending steward suggestions in the **Pending mission suggestions** queue on the mission management page (`/admin/missions`). Approving an **edit** suggestion replaces the mission's content with the suggested values and marks the mission approved — the admin decision is itself verification, so this is also how a rejected mission returns to the catalog. Approving a **deletion** suggestion removes the mission together with its progress records and earned stamps, and passport progress counts update accordingly. **Reject suggestion** keeps the mission unchanged and requires a reason, which is shown to the suggesting steward on **Submitted missions**. Only admins can decide suggestions; steward, user, NGO, and anonymous attempts are rejected by server validation and Row Level Security.
 
 ## Authentication setup
 
@@ -570,4 +602,3 @@ A fresh setup should not require editing tracked files, installing global
 packages, or creating missing project configuration by hand. If setup fails,
 check that the supported Node.js version is active, the Docker-compatible
 runtime is running, `.env` contains both public Supabase values, and the
-Supabase services have started successfully.

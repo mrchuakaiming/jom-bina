@@ -25,26 +25,6 @@
 	/* -------------------------------------------------------------------------- */
 
 	/**
-	 * Formats an ISO date string for display.
-	 */
-	function formatEarnedDate(value: string | null): string {
-		if (!value) {
-			return '';
-		}
-
-		const date = new Date(value);
-		if (Number.isNaN(date.getTime())) {
-			return value;
-		}
-
-		return date.toLocaleDateString('en-MY', {
-			year: 'numeric',
-			month: 'long',
-			day: 'numeric',
-		});
-	}
-
-	/**
 	 * Opens the personal passport QR code dialog.
 	 */
 	function openQrCode(): void {
@@ -162,59 +142,17 @@
 			</p>
 		</section>
 
-		<!-- Missions ----------------------------------------------------------- -->
-		<section class="passport-missions" aria-labelledby="missions-title">
-			<h2 id="missions-title">Missions</h2>
-
-			{#if data.passport.missions.length === 0}
-				<p class="passport-empty">No missions are available yet. Please check back later.</p>
-			{:else}
-				<ul class="mission-list">
-					{#each data.passport.missions as mission (mission.id)}
-						<li class="mission-card" class:mission-card--earned={mission.isEarned}>
-							<div class="mission-card__header">
-								<p class="mission-card__community">{mission.communityName}</p>
-								<p class="mission-card__type">{mission.missionType}</p>
-								<p class="mission-card__status">
-									{mission.isEarned ? 'Stamp earned' : 'Not earned yet'}
-								</p>
-							</div>
-
-							<h3 class="mission-card__title">{mission.title}</h3>
-							<p class="mission-card__description">{mission.description}</p>
-
-							<dl class="mission-card__details">
-								<div>
-									<dt>Type</dt>
-									<dd>{mission.missionType}</dd>
-								</div>
-								<div>
-									<dt>How to complete</dt>
-									<dd>{mission.completionCriteria}</dd>
-								</div>
-								<div>
-									<dt>Stamp</dt>
-									<dd>{mission.stampLabel}</dd>
-								</div>
-							</dl>
-
-							{#if mission.isEarned}
-								<p class="mission-card__earned-date">
-									Earned on {formatEarnedDate(mission.earnedAt)}
-								</p>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
+		<p class="passport-page__link">
+			Ready to work on a mission? <a href="/passport/missions">Go to your missions</a>.
+		</p>
 	{/if}
 </section>
 
 <style>
 	.passport-page { display: grid; gap: 1.5rem; }
 	.passport-page__intro { margin: 0; color: var(--color-muted); max-width: 42rem; }
-	.passport-card, .passport-notice, .mission-card { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1.25rem; }
+	.passport-page__link { margin: 0; color: var(--color-muted); }
+	.passport-card, .passport-notice { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1.25rem; }
 	.passport-card__text, .passport-notice__text { color: var(--color-muted); }
 	.passport-qr-button { margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border: 0; border-radius: 0.5rem; background: var(--color-accent-strong); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 	.passport-qr-button:hover { background: var(--color-accent); }
@@ -234,17 +172,4 @@
 	.passport-progress { margin: 0; display: flex; align-items: baseline; gap: 0.5rem; }
 	.passport-progress__count { font-size: 2rem; font-weight: 700; color: var(--color-accent-strong); }
 	.passport-progress__label { color: var(--color-muted); }
-	.passport-empty { color: var(--color-muted); }
-	.mission-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
-	.mission-card__header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
-	.mission-card__community { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
-	.mission-card__type { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
-	.mission-card__status { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
-	.mission-card--earned .mission-card__status { color: #166534; }
-	.mission-card__title { margin: 0.5rem 0; }
-	.mission-card__description { margin: 0; color: var(--color-muted); }
-	.mission-card__details { margin: 1rem 0 0; display: grid; gap: 0.75rem; }
-	.mission-card__details dt { font-weight: 600; }
-	.mission-card__details dd { margin: 0.25rem 0 0; }
-	.mission-card__earned-date { margin: 1rem 0 0; font-weight: 600; color: #166534; }
 </style>

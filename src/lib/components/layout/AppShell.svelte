@@ -45,6 +45,7 @@
 		// Personal passport is only for user and steward accounts.
 		if (role === 'user' || role === 'steward') {
 			links.push({ href: '/passport', label: 'Passport' });
+			links.push({ href: '/passport/missions', label: 'Missions' });
 		}
 
 		links.push({ href: '/marketplace', label: 'Marketplace' });
