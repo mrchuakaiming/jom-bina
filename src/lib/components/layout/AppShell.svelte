@@ -38,7 +38,6 @@
 		}
 
 		const links: NavLink[] = [
-			{ href: '/communities', label: 'Communities' },
 			{ href: '/calendar', label: 'Calendar' }
 		];
 
