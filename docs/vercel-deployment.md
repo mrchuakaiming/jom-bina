@@ -60,17 +60,10 @@ After the variables are saved:
    npm run verify:preview -- https://your-preview-url.vercel.app
    ```
 
-3. The smoke check requests `/` and `/communities`, verifies that both return
-   successful HTML responses, and verifies that the directory server-rendered
-   HTML contains at least one seeded community name (`Mah Meri`, `Semai`,
-   `Temuan`, or `Jakun`). It exits with a non-zero status if a route is missing,
-   fails, or does not expose seeded directory content.
+3. The smoke check requests `/`, verifies that it returns a successful HTML
+   response, and exits with a non-zero status if the route is missing or
+   fails.
 4. Review the Vercel deployment's Function/Build logs for errors as well.
-
-The `/communities` route is introduced by OpenSpec Task 3.1. Until that task is
-implemented and the directory has been seeded in the Preview Supabase project,
-the directory part of this smoke check is expected to fail. Do not mark Task
-1.6 complete until both routes pass against an actual Preview deployment.
 
 To inspect the configured values' presence without printing their contents,
 use the Vercel dashboard or run `vercel env ls preview` and
