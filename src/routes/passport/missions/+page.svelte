@@ -80,7 +80,10 @@
 	{:else}
 		<ul class="mission-list">
 			{#each data.missions as mission (mission.id)}
-				<li class="mission-card" class:mission-card--completed={mission.progressStatus === 'completed'}>
+				<li
+					class="mission-card mission-card--{mission.progressStatus}"
+					class:mission-card--completed={mission.progressStatus === 'completed'}
+				>
 					<div class="mission-card__header">
 						<p class="mission-card__community">{mission.communityName}</p>
 						<p class="mission-card__type">{mission.missionType}</p>
@@ -137,15 +140,20 @@
 	.missions-message { padding: 0.875rem 1rem; border-radius: 0.5rem; background: #ecfdf5; border: 1px solid #a7f3d0; }
 	.missions-message--error { background: #fef2f2; border-color: #fecaca; }
 	.missions-notice, .mission-card { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1.25rem; }
+	/* Whole-card colour labelling: light grey for not started, amber for in progress,
+	   green for completed; text stays dark enough to read on every background. */
+	.mission-card--not_started { background: #f5f5f4; border-color: #d6d3d1; }
+	.mission-card--in_progress { background: #fff7ed; border-color: #fdba74; }
+	.mission-card--completed { background: #f0fdf4; border-color: #86efac; }
 	.missions-notice__text { color: var(--color-muted); }
 	.missions-empty { color: var(--color-muted); }
 	.mission-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 	.mission-card__header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
 	.mission-card__community { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
 	.mission-card__type { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
-	.mission-card__status { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
+	.mission-card__status { margin: 0; font-size: 0.9rem; font-weight: 600; color: #57534e; }
 	.mission-card__status--completed { color: #166534; }
-	.mission-card__status--in_progress { color: #92400e; }
+	.mission-card__status--in_progress { color: #9a3412; }
 	.mission-card--completed .mission-card__status { color: #166534; }
 	.mission-card__title { margin: 0.5rem 0; font-size: 1.15rem; }
 	.mission-card__description { margin: 0; color: var(--color-muted); }
