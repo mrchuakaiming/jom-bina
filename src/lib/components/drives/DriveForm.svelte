@@ -33,6 +33,17 @@
 		submitLabel,
 		formAction
 	}: Props = $props();
+
+	// True once the form has been submitted. The plain form POST navigates
+	// away (and a server validation failure re-renders the page), so the flag
+	// only needs to cover the window between the first click and the response:
+	// an impatient double-click otherwise submits the drive twice, creating
+	// duplicate pending submissions for the NGO to clean up.
+	let isSubmitting = $state(false);
+
+	function handleSubmit() {
+		isSubmitting = true;
+	}
 </script>
 
 <!-- UI --------------------------------------------------------------------- -->
@@ -47,7 +58,12 @@
 		<p class="drive-form__message drive-form__message--error" role="alert">{error}</p>
 	{/if}
 
-	<form class="drive-form__fields" method="POST" action={formAction}>
+	<form
+		class="drive-form__fields"
+		method="POST"
+		action={formAction}
+		onsubmit={handleSubmit}
+	>
 		<div class="drive-form__field">
 			<label class="drive-form__label" for="communityId">Community</label>
 			<select class="drive-form__input" id="communityId" name="communityId" required>
@@ -160,7 +176,14 @@
 			{/if}
 		</div>
 
-		<button class="drive-form__button" type="submit">{submitLabel}</button>
+		<button
+			class="drive-form__button"
+			type="submit"
+			disabled={isSubmitting}
+			aria-busy={isSubmitting}
+		>
+			{isSubmitting ? 'Submitting…' : submitLabel}
+		</button>
 	</form>
 </section>
 
@@ -225,5 +248,10 @@
 
 	.drive-form__button:hover {
 		background: var(--color-accent);
+	}
+
+	.drive-form__button:disabled {
+		opacity: 0.6;
+		cursor: progress;
 	}
 </style>
