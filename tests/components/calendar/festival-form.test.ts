@@ -2,6 +2,7 @@
  * Tests for the shared steward festival form component.
  */
 import { cleanup, render, screen } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import FestivalForm from '../../../src/lib/features/festival-calendar/components/FestivalForm.svelte';
@@ -149,5 +150,29 @@ describe('FestivalForm', () => {
 		});
 
 		expect(screen.getByRole('alert')).toBeTruthy();
+	});
+
+	it('disables the submit button after the first submission so a double-click cannot resubmit', async () => {
+		render(FestivalForm, {
+			props: { title: 'Add a festival', actionName: 'create', submitLabel: 'Publish festival' }
+		});
+		const user = userEvent.setup();
+
+		// The required fields must pass constraint validation before jsdom
+		// fires the submit event at all.
+		await user.type(screen.getByLabelText('Festival name'), 'River Blessing Ceremony');
+		await user.type(screen.getByLabelText('Exact date'), '2027-05-22');
+		await user.type(screen.getByLabelText('Description'), 'A proposed description.');
+		await user.type(screen.getByLabelText('How it is celebrated'), 'With offerings.');
+
+		await user.click(screen.getByRole('button', { name: 'Publish festival' }));
+
+		const submit = screen.getByRole('button', { name: 'Submitting…' }) as HTMLButtonElement;
+		expect(submit.disabled).toBe(true);
+		expect(submit.getAttribute('aria-busy')).toBe('true');
+
+		// A second click on the disabled button does nothing further.
+		await user.click(submit);
+		expect(submit.disabled).toBe(true);
 	});
 });
