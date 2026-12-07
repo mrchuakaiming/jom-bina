@@ -138,6 +138,9 @@ The current migrations are applied in this order:
     under Row Level Security.
 21. `20261207110000_add_mission_created_at.sql` — records when each mission
     was submitted so stewards see their submissions newest first.
+22. `20261207120000_ensure_public_images_bucket.sql` — recreates the
+    public-images bucket when a database rebuild lost it, so product and
+    festival images resolve again.
 22. `20261207140000_add_mission_admin_delete.sql` — grants admins the delete
     privilege and policy on missions so an admin can delete any mission;
     the database cascade removes its earned stamps and progress records.
