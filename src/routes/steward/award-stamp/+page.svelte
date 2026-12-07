@@ -33,9 +33,11 @@
 
 		isSubmitting = true;
 
-		// The default enhance behaviour submits the form; the returned callback
-		// runs when the action result arrives and re-enables the button.
-		return async () => {
+		// A custom submit callback replaces enhance's default result handling,
+		// so update() must be called to apply the action result (which renders
+		// the form feedback) and reset the in-flight state.
+		return async ({ update }: { update: (opts?: { reset?: boolean }) => Promise<void> }) => {
+			await update({ reset: false });
 			isSubmitting = false;
 		};
 	}
@@ -52,6 +54,10 @@
 		Scan or enter a user's passport token, then select the approved mission from your community
 		they completed.
 	</p>
+
+	{#if form?.message}
+		<p class="steward-message" class:steward-message--error={!form.ok} role="status">{form.message}</p>
+	{/if}
 
 	{#if data.awardTokenPrefill}
 		<div class="award-scan" role="status">
@@ -111,5 +117,7 @@
 	.award-scan__title { margin: 0 0 0.25rem; font-weight: 600; }
 	.award-scan__text { margin: 0; color: var(--color-muted); }
 	.award-scan__token { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--color-muted); word-break: break-all; }
+	.steward-message { padding: 0.875rem 1rem; border-radius: 0.5rem; background: #ecfdf5; border: 1px solid #a7f3d0; }
+	.steward-message--error { background: #fef2f2; border-color: #fecaca; }
 	.steward-page__empty { margin: 0; color: var(--color-muted); }
 </style>
