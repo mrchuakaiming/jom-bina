@@ -36,13 +36,31 @@ The system SHALL support exactly four roles: `user`, `steward`, `ngo`, and `admi
 
 ### Requirement: Steward applications
 
-The system SHALL allow a `user` to apply to become a steward for one community and SHALL keep the application pending until an `admin` approves or rejects it.
+The system SHALL allow a signed-in `user` to apply to become a steward for one community by submitting a statement of connection, and SHALL keep the application pending until an `admin` approves or rejects it. The application page SHALL be available to `user` accounts only; steward, NGO, and admin accounts do not apply. When rejecting an application, the admin SHALL provide a reason so the applicant understands what to improve.
 
 #### Scenario: User applies to become a steward
 
 - **GIVEN** a signed-in `user`
-- **WHEN** they submit a steward application for a community
-- **THEN** the system records the application as pending and keeps the account's role as `user`
+- **WHEN** they submit a steward application selecting one community and writing a statement of their connection to that community
+- **THEN** the system records the application as pending with the chosen community and statement, and keeps the account's role as `user`
+
+#### Scenario: User submits an application without a statement
+
+- **GIVEN** a signed-in `user`
+- **WHEN** they submit a steward application without a statement of connection
+- **THEN** the system rejects the submission and records no application
+
+#### Scenario: User applies while already a steward
+
+- **GIVEN** a signed-in `steward`, `ngo`, or `admin` account
+- **WHEN** they attempt to open or submit the steward application page
+- **THEN** the system refuses the attempt and records no application
+
+#### Scenario: User with a pending application sees its status
+
+- **GIVEN** a signed-in `user` with a pending steward application
+- **WHEN** they open the application page
+- **THEN** the system shows the application as waiting for review with the submitted community and statement
 
 #### Scenario: Admin approves a steward application
 
@@ -50,11 +68,17 @@ The system SHALL allow a `user` to apply to become a steward for one community a
 - **WHEN** an `admin` approves it
 - **THEN** the system changes the account to `steward` and links it to the applied-for community
 
-#### Scenario: Admin rejects a steward application
+#### Scenario: Admin rejects a steward application with a reason
 
 - **GIVEN** a pending steward application
-- **WHEN** an `admin` rejects it
-- **THEN** the system keeps the account as `user` with no community scope
+- **WHEN** an `admin` rejects it and provides a reason
+- **THEN** the system keeps the account as `user` with no community scope and stores the reason on the application
+
+#### Scenario: Admin rejects a steward application without a reason
+
+- **GIVEN** a pending steward application
+- **WHEN** an `admin` attempts to reject it without a reason
+- **THEN** the system rejects the attempt and records no review decision
 
 #### Scenario: Non-admin reviews a steward application
 

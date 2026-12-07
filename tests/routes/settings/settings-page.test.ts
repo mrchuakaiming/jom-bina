@@ -60,6 +60,8 @@ describe('load /settings', () => {
 			email: 'admin@example.com',
 			name: 'Admin Person',
 			accountType: 'Admin',
+			communityName: null,
+			organisationName: null,
 		});
 	});
 
@@ -87,6 +89,86 @@ describe('load /settings', () => {
 			email: 'person@example.com',
 			name: '',
 			accountType: 'Personal',
+			communityName: null,
+			organisationName: null,
+		});
+	});
+
+	it('shows the represented community for a steward', async () => {
+		const safeGetSession = vi.fn().mockResolvedValue({
+			session: { user: { id: 'steward-1' } },
+			user: {
+				id: 'steward-1',
+				email: 'steward@example.com',
+				user_metadata: { full_name: 'Mah Meri Steward' },
+			},
+		});
+		vi.mocked(ensureUserProfile).mockResolvedValue({
+			userId: 'steward-1',
+			role: 'steward',
+			communityId: '10000000-0000-4000-8000-000000000001',
+		});
+
+		const maybeSingle = vi.fn().mockResolvedValue({ data: { name: 'Mah Meri' }, error: null });
+		const eq = vi.fn().mockReturnValue({ maybeSingle });
+		const from = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ eq }) });
+		const event = {
+			locals: {
+				safeGetSession,
+				supabase: { from },
+			},
+		};
+
+		const result = await load(event as never);
+
+		expect(from).toHaveBeenCalledWith('communities');
+		expect(result).toEqual({
+			email: 'steward@example.com',
+			name: 'Mah Meri Steward',
+			accountType: 'Steward',
+			communityName: 'Mah Meri',
+			organisationName: null,
+		});
+	});
+
+	it('shows the represented organisation for an ngo account', async () => {
+		const safeGetSession = vi.fn().mockResolvedValue({
+			session: { user: { id: 'ngo-1' } },
+			user: {
+				id: 'ngo-1',
+				email: 'ngo@example.com',
+				user_metadata: {},
+			},
+		});
+		vi.mocked(ensureUserProfile).mockResolvedValue({
+			userId: 'ngo-1',
+			role: 'ngo',
+			communityId: null,
+			organisationId: '70000000-0000-4000-8000-000000000001',
+		});
+
+		const maybeSingle = vi.fn().mockResolvedValue({
+			data: { name: 'Jom Bina Demo NGO' },
+			error: null,
+		});
+		const eq = vi.fn().mockReturnValue({ maybeSingle });
+		const from = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ eq }) });
+		const event = {
+			locals: {
+				safeGetSession,
+				supabase: { from },
+			},
+		};
+
+		const result = await load(event as never);
+
+		expect(from).toHaveBeenCalledWith('organisations');
+		expect(result).toEqual({
+			email: 'ngo@example.com',
+			name: '',
+			accountType: 'NGO',
+			communityName: null,
+			organisationName: 'Jom Bina Demo NGO',
 		});
 	});
 });

@@ -47,6 +47,11 @@
 			links.push({ href: '/passport/missions', label: 'Missions' });
 		}
 
+		// Applying to be a steward is a user-account step; stewards are already one.
+		if (role === 'user') {
+			links.push({ href: '/steward/apply', label: 'Apply to be a steward' });
+		}
+
 		links.push({ href: '/marketplace', label: 'Marketplace' });
 		links.push({ href: '/activities', label: 'Donation Drives' });
 
