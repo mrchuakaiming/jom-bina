@@ -5,7 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { load, actions } from '../../../src/routes/admin/missions/+page.server';
 import { requireSession, type AuthenticatedContext } from '../../../src/lib/server/protected-action';
-import { loadPendingMissions, reviewMission } from '../../../src/lib/server/passport';
+import {
+	deleteMissionAsAdmin,
+	loadAdminMissions,
+	reviewMission,
+	updateMissionAsAdmin,
+} from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
 /* -------------------------------------------------------------------------- */
@@ -17,10 +22,14 @@ vi.mock('../../../src/lib/server/protected-action', () => ({
 	requireSession: () => requireSessionMock()
 }));
 
-const loadPendingMissionsMock = vi.fn();
+const loadAdminMissionsMock = vi.fn();
 vi.mock('../../../src/lib/server/passport', () => ({
-	loadPendingMissions: (...args: unknown[]) => loadPendingMissionsMock(...args),
-	reviewMission: vi.fn()
+	loadAdminMissions: (...args: unknown[]) => loadAdminMissionsMock(...args),
+	deleteMissionAsAdmin: vi.fn(),
+	reviewMission: vi.fn(),
+	updateMissionAsAdmin: vi.fn(),
+	MISSION_TYPES: ['place visit', 'dance'],
+	MISSION_TYPE_LABELS: { 'place visit': 'Place Visit', dance: 'Dance' },
 }));
 
 /* -------------------------------------------------------------------------- */
@@ -94,17 +103,22 @@ describe('admin missions load', () => {
 		await expect(load(createEvent({ profile: stewardProfile }) as never)).rejects.toMatchObject({
 			status: 403
 		});
-		expect(loadPendingMissionsMock).not.toHaveBeenCalled();
+		expect(loadAdminMissionsMock).not.toHaveBeenCalled();
 	});
 
-	it('loads pending missions for an admin', async () => {
-		loadPendingMissionsMock.mockResolvedValue([]);
+	it('loads missions in every verification status for an admin', async () => {
+		loadAdminMissionsMock.mockResolvedValue([]);
 		const result = (await load(createEvent({ profile: adminProfile }) as never)) as {
-			pendingMissions: unknown[];
+			missions: unknown[];
+			missionTypes: Array<{ value: string; label: string }>;
 		};
 
-		expect(loadPendingMissionsMock).toHaveBeenCalledTimes(1);
-		expect(result.pendingMissions).toEqual([]);
+		expect(loadAdminMissionsMock).toHaveBeenCalledTimes(1);
+		expect(result.missions).toEqual([]);
+		expect(result.missionTypes).toEqual([
+			{ value: 'place visit', label: 'Place Visit' },
+			{ value: 'dance', label: 'Dance' }
+		]);
 	});
 });
 
@@ -115,7 +129,7 @@ describe('admin mission review action', () => {
 	});
 
 	it('approves a pending mission through the server module', async () => {
-		const result = await actions.default(createEvent({ profile: adminProfile }) as never);
+		const result = await actions.review(createEvent({ profile: adminProfile }) as never);
 
 		expect(reviewMission).toHaveBeenCalledWith(
 			expect.anything(),
@@ -130,7 +144,7 @@ describe('admin mission review action', () => {
 	it('passes the review comment when rejecting', async () => {
 		vi.mocked(reviewMission).mockResolvedValue({ ok: true, message: 'Mission rejected.' });
 
-		await actions.default(
+		await actions.review(
 			createEvent({
 				profile: adminProfile,
 				body: { missionId: MISSION_ID, decision: 'rejected', reviewComment: 'Add clearer steps.' }
@@ -154,7 +168,7 @@ describe('admin mission review action', () => {
 			organisationId: null
 		};
 
-		const result = await actions.default(createEvent({ profile: userProfile }) as never);
+		const result = await actions.review(createEvent({ profile: userProfile }) as never);
 
 		expect(reviewMission).not.toHaveBeenCalled();
 		expect(result).toMatchObject({ status: 403 });
@@ -162,13 +176,13 @@ describe('admin mission review action', () => {
 
 	it('rejects an unauthenticated review attempt', async () => {
 		await expect(
-			actions.default(createEvent({ profile: null }) as never)
+			actions.review(createEvent({ profile: null }) as never)
 		).rejects.toMatchObject({ status: 303 });
 		expect(reviewMission).not.toHaveBeenCalled();
 	});
 
 	it('fails with 400 when the mission ID is missing', async () => {
-		const result = await actions.default(
+		const result = await actions.review(
 			createEvent({ profile: adminProfile, body: { decision: 'approved' } }) as never
 		);
 
@@ -177,7 +191,7 @@ describe('admin mission review action', () => {
 	});
 
 	it('fails with 400 when the decision is not approved or rejected', async () => {
-		const result = await actions.default(
+		const result = await actions.review(
 			createEvent({
 				profile: adminProfile,
 				body: { missionId: MISSION_ID, decision: 'maybe' }
@@ -185,6 +199,152 @@ describe('admin mission review action', () => {
 		);
 
 		expect(reviewMission).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 400 });
+	});
+});
+
+describe('admin mission edit action', () => {
+	const EDIT_BODY: Record<string, string> = {
+		missionId: MISSION_ID,
+		title: 'Visit a heritage site',
+		missionType: 'place visit',
+		description: 'Learn about local heritage.',
+		completionCriteria: 'Visit with a steward.',
+		stampLabel: 'Heritage Explorer'
+	};
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.mocked(updateMissionAsAdmin).mockResolvedValue({ ok: true, message: 'Mission updated.' });
+	});
+
+	it('edits a mission through the server module', async () => {
+		const result = await actions.edit(
+			createEvent({ profile: adminProfile, body: EDIT_BODY }) as never
+		);
+
+		expect(updateMissionAsAdmin).toHaveBeenCalledWith(
+			expect.anything(),
+			adminProfile,
+			MISSION_ID,
+			{
+				title: 'Visit a heritage site',
+				missionType: 'place visit',
+				description: 'Learn about local heritage.',
+				completionCriteria: 'Visit with a steward.',
+				stampLabel: 'Heritage Explorer'
+			}
+		);
+		expect(result).toEqual({ ok: true, message: 'Mission updated.' });
+	});
+
+	it('rejects a non-admin edit attempt', async () => {
+		const userProfile: UserProfile = {
+			id: '20000000-0000-4000-8000-000000000001',
+			role: 'user',
+			communityId: null,
+			organisationId: null
+		};
+
+		const result = await actions.edit(
+			createEvent({ profile: userProfile, body: EDIT_BODY }) as never
+		);
+
+		expect(updateMissionAsAdmin).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 403 });
+	});
+
+	it('rejects an unauthenticated edit attempt', async () => {
+		await expect(
+			actions.edit(createEvent({ profile: null, body: EDIT_BODY }) as never)
+		).rejects.toMatchObject({ status: 303 });
+		expect(updateMissionAsAdmin).not.toHaveBeenCalled();
+	});
+
+	it('fails with 400 when a mission field is missing', async () => {
+		const result = await actions.edit(
+			createEvent({
+				profile: adminProfile,
+				body: { ...EDIT_BODY, title: '' }
+			}) as never
+		);
+
+		expect(updateMissionAsAdmin).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 400 });
+	});
+
+	it('fails with 400 when the mission type is not in the supported set', async () => {
+		const result = await actions.edit(
+			createEvent({
+				profile: adminProfile,
+				body: { ...EDIT_BODY, missionType: 'extreme sports' }
+			}) as never
+		);
+
+		expect(updateMissionAsAdmin).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 400 });
+	});
+});
+
+describe('admin mission delete action', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.mocked(deleteMissionAsAdmin).mockResolvedValue({ ok: true, message: 'Mission deleted.' });
+	});
+
+	it('deletes a mission through the server module using the id query parameter', async () => {
+		const result = await actions.delete(
+			createEvent({
+				profile: adminProfile,
+				url: `http://localhost/admin/missions?/delete&id=${MISSION_ID}`
+			}) as never
+		);
+
+		expect(deleteMissionAsAdmin).toHaveBeenCalledWith(
+			expect.anything(),
+			adminProfile,
+			MISSION_ID
+		);
+		expect(result).toEqual({ ok: true, message: 'Mission deleted.' });
+	});
+
+	it('rejects a non-admin delete attempt', async () => {
+		const userProfile: UserProfile = {
+			id: '20000000-0000-4000-8000-000000000001',
+			role: 'user',
+			communityId: null,
+			organisationId: null
+		};
+
+		const result = await actions.delete(
+			createEvent({
+				profile: userProfile,
+				url: `http://localhost/admin/missions?/delete&id=${MISSION_ID}`
+			}) as never
+		);
+
+		expect(deleteMissionAsAdmin).not.toHaveBeenCalled();
+		expect(result).toMatchObject({ status: 403 });
+	});
+
+	it('rejects an unauthenticated delete attempt', async () => {
+		await expect(
+			actions.delete(
+				createEvent({
+					profile: null,
+					url: `http://localhost/admin/missions?/delete&id=${MISSION_ID}`
+				}) as never
+			)
+		).rejects.toMatchObject({ status: 303 });
+		expect(deleteMissionAsAdmin).not.toHaveBeenCalled();
+	});
+
+	it('fails with 400 when the mission id is missing', async () => {
+		const result = await actions.delete(
+			createEvent({ profile: adminProfile }) as never
+		);
+
+		expect(deleteMissionAsAdmin).not.toHaveBeenCalled();
 		expect(result).toMatchObject({ status: 400 });
 	});
 });
