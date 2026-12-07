@@ -122,4 +122,104 @@ describe('/admin/missions page', () => {
 
 		expect(screen.getByText('No missions have been submitted yet.')).toBeTruthy();
 	});
+
+	it('shows the suggestion queue empty state when no suggestions are pending', () => {
+		render(MissionsPage, {
+			data: { missions: [createMission()], missionTypes: MISSION_TYPES },
+			form: null,
+		});
+
+		expect(screen.getByText('No mission suggestions are waiting for review.')).toBeTruthy();
+	});
+
+	it('lists a pending edit suggestion with the proposed content and review controls', () => {
+		render(MissionsPage, {
+			data: {
+				missions: [
+					createMission({
+						id: 'mission-suggestion',
+						suggestion: {
+							kind: 'edit',
+							status: 'pending',
+							title: 'Learn the Zapin dance',
+							missionType: 'dance',
+							description: 'Learn about the dance.',
+							completionCriteria: 'Perform the steps with a steward.',
+							stampLabel: 'Dance Learner',
+							reviewComment: null,
+						},
+					}),
+				],
+				missionTypes: MISSION_TYPES,
+			},
+			form: null,
+		});
+
+		expect(screen.getByText('Suggested edit')).toBeTruthy();
+		expect(screen.getByText('Learn the Zapin dance')).toBeTruthy();
+		expect(screen.getByText('Perform the steps with a steward.')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Approve edit' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Reject suggestion' })).toBeTruthy();
+	});
+
+	it('lists a pending deletion suggestion without proposed content fields', () => {
+		render(MissionsPage, {
+			data: {
+				missions: [
+					createMission({
+						id: 'mission-deletion',
+						status: 'approved',
+						suggestion: {
+							kind: 'delete',
+							status: 'pending',
+							title: null,
+							missionType: null,
+							description: null,
+							completionCriteria: null,
+							stampLabel: null,
+							reviewComment: null,
+						},
+					}),
+				],
+				missionTypes: MISSION_TYPES,
+			},
+			form: null,
+		});
+
+		expect(screen.getByText('Suggested deletion')).toBeTruthy();
+		expect(
+			screen.getByText(
+				'The steward suggests removing this mission together with its progress records and stamps.'
+			)
+		).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Approve deletion' })).toBeTruthy();
+		expect(screen.queryByText('Suggested title')).toBeNull();
+	});
+
+	it('shows no suggestion review controls when no suggestion is pending', () => {
+		render(MissionsPage, {
+			data: {
+				missions: [
+					createMission({
+						id: 'mission-decided',
+						suggestion: {
+							kind: 'edit',
+							status: 'rejected',
+							title: 'Learn the Zapin dance',
+							missionType: 'dance',
+							description: 'Learn about the dance.',
+							completionCriteria: 'Perform the steps with a steward.',
+							stampLabel: 'Dance Learner',
+							reviewComment: 'The criteria are unclear.',
+						},
+					}),
+				],
+				missionTypes: MISSION_TYPES,
+			},
+			form: null,
+		});
+
+		expect(screen.queryByRole('button', { name: 'Approve edit' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Reject suggestion' })).toBeNull();
+	});
 });
