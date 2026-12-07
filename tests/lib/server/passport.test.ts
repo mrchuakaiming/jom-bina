@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
 	awardStampByQrToken,
 	createMissionForSteward,
+	deleteMissionAsAdmin,
+	loadAdminMissions,
 	loadPassportData,
 	loadPassportMissions,
 	loadStewardMissions,
@@ -14,6 +16,7 @@ import {
 	resetMissionProgress,
 	reviewMission,
 	startMission,
+	updateMissionAsAdmin,
 } from '../../../src/lib/server/passport';
 import type { UserProfile } from '../../../src/lib/server/user-profile';
 
@@ -202,6 +205,150 @@ describe('reviewMission', () => {
 
 		expect(from).not.toHaveBeenCalled();
 		expect(result).toEqual({ ok: false, message: 'Only admins can review missions.' });
+	});
+	function createAdminUpdateCountMock(result: { error: unknown; count: number }) {
+		const eq = vi.fn().mockResolvedValue(result);
+		const update = vi.fn().mockReturnValue({ eq });
+		const from = vi.fn().mockReturnValue({ update });
+		return { supabase: { from }, from, update, eq };
+	}
+
+	describe('updateMissionAsAdmin', () => {
+		it('edits a mission immediately without changing its verification status', async () => {
+			const { supabase, from, update, eq } = createAdminUpdateCountMock({ error: null, count: 1 });
+
+			const result = await updateMissionAsAdmin(supabase as never, adminProfile, 'mission-1', {
+				title: 'Visit a heritage site',
+				missionType: 'place visit',
+				description: 'Learn about local heritage.',
+				completionCriteria: 'Visit with a steward.',
+				stampLabel: 'Heritage Explorer',
+			});
+
+			expect(from).toHaveBeenCalledWith('missions');
+			expect(update).toHaveBeenCalledWith(
+				{
+					title: 'Visit a heritage site',
+					mission_type: 'place visit',
+					description: 'Learn about local heritage.',
+					completion_criteria: 'Visit with a steward.',
+					required_action: 'Visit with a steward.',
+					stamp_label: 'Heritage Explorer',
+				},
+				{ count: 'exact' },
+			);
+			expect(eq).toHaveBeenCalledWith('id', 'mission-1');
+			expect(result).toEqual({ ok: true, message: 'Mission updated.' });
+		});
+
+		it('rejects a steward trying to edit a mission directly', async () => {
+			const { supabase, from } = createAdminUpdateCountMock({ error: null, count: 1 });
+
+			const result = await updateMissionAsAdmin(supabase as never, STEWARD_PROFILE, 'mission-1', {
+				title: 'Visit a heritage site',
+				missionType: 'place visit',
+				description: 'Learn about local heritage.',
+				completionCriteria: 'Visit with a steward.',
+				stampLabel: 'Heritage Explorer',
+			});
+
+			expect(from).not.toHaveBeenCalled();
+			expect(result).toEqual({ ok: false, message: 'Only admins can edit missions.' });
+		});
+
+		it('rejects a mission type outside the supported set', async () => {
+			const { supabase, from } = createAdminUpdateCountMock({ error: null, count: 1 });
+
+			const result = await updateMissionAsAdmin(supabase as never, adminProfile, 'mission-1', {
+				title: 'Visit a heritage site',
+				missionType: 'extreme sports' as (typeof MISSION_TYPES)[number],
+				description: 'Learn about local heritage.',
+				completionCriteria: 'Visit with a steward.',
+				stampLabel: 'Heritage Explorer',
+			});
+
+			expect(from).not.toHaveBeenCalled();
+			expect(result).toEqual({ ok: false, message: 'Please choose a mission type from the list.' });
+		});
+
+		it('reports a mission that no longer exists', async () => {
+			const { supabase } = createAdminUpdateCountMock({ error: null, count: 0 });
+
+			const result = await updateMissionAsAdmin(supabase as never, adminProfile, 'missing-mission', {
+				title: 'Visit a heritage site',
+				missionType: 'place visit',
+				description: 'Learn about local heritage.',
+				completionCriteria: 'Visit with a steward.',
+				stampLabel: 'Heritage Explorer',
+			});
+
+			expect(result).toEqual({ ok: false, message: 'That mission no longer exists.' });
+		});
+
+		it('returns a clear error when the mission cannot be updated', async () => {
+			const { supabase } = createAdminUpdateCountMock({ error: { message: 'db error' }, count: 0 });
+
+			const result = await updateMissionAsAdmin(supabase as never, adminProfile, 'mission-1', {
+				title: 'Visit a heritage site',
+				missionType: 'place visit',
+				description: 'Learn about local heritage.',
+				completionCriteria: 'Visit with a steward.',
+				stampLabel: 'Heritage Explorer',
+			});
+
+			expect(result).toEqual({
+				ok: false,
+				message: 'We could not update the mission. Please try again.',
+			});
+		});
+	});
+
+	describe('deleteMissionAsAdmin', () => {
+		function createSupabaseDeleteMock(result: { error: unknown; count: number }) {
+			const eq = vi.fn().mockResolvedValue(result);
+			const del = vi.fn().mockReturnValue({ eq });
+			const from = vi.fn().mockReturnValue({ delete: del });
+			return { supabase: { from }, from, del, eq };
+		}
+
+		it('deletes a mission regardless of community or status', async () => {
+			const { supabase, from, del, eq } = createSupabaseDeleteMock({ error: null, count: 1 });
+
+			const result = await deleteMissionAsAdmin(supabase as never, adminProfile, 'mission-1');
+
+			expect(from).toHaveBeenCalledWith('missions');
+			expect(del).toHaveBeenCalledWith({ count: 'exact' });
+			expect(eq).toHaveBeenCalledWith('id', 'mission-1');
+			expect(result).toEqual({ ok: true, message: 'Mission deleted.' });
+		});
+
+		it('rejects a steward trying to delete a mission directly', async () => {
+			const { supabase, from } = createSupabaseDeleteMock({ error: null, count: 1 });
+
+			const result = await deleteMissionAsAdmin(supabase as never, STEWARD_PROFILE, 'mission-1');
+
+			expect(from).not.toHaveBeenCalled();
+			expect(result).toEqual({ ok: false, message: 'Only admins can delete missions.' });
+		});
+
+		it('reports a mission that no longer exists', async () => {
+			const { supabase } = createSupabaseDeleteMock({ error: null, count: 0 });
+
+			const result = await deleteMissionAsAdmin(supabase as never, adminProfile, 'missing-mission');
+
+			expect(result).toEqual({ ok: false, message: 'That mission no longer exists.' });
+		});
+
+		it('returns a clear error when the mission cannot be deleted', async () => {
+			const { supabase } = createSupabaseDeleteMock({ error: { message: 'db error' }, count: 0 });
+
+			const result = await deleteMissionAsAdmin(supabase as never, adminProfile, 'mission-1');
+
+			expect(result).toEqual({
+				ok: false,
+				message: 'We could not delete the mission. Please try again.',
+			});
+		});
 	});
 });
 describe('awardStampByQrToken', () => {
