@@ -8,6 +8,7 @@ import {
 	createMissionForSteward,
 	loadPassportData,
 	loadPassportMissions,
+	loadStewardMissions,
 	loadStewardAwardableMissions,
 	MISSION_TYPES,
 	resetMissionProgress,
@@ -515,5 +516,56 @@ describe('loadStewardAwardableMissions', () => {
 			loadStewardAwardableMissions(supabase as never, unlinkedSteward),
 		).rejects.toThrow('Only a steward linked to a community can award stamps.');
 		expect(from).not.toHaveBeenCalled();
+	});
+});
+
+describe('loadStewardMissions', () => {
+	function createStewardMissionsMock(result: { data: unknown; error: unknown }) {
+		const order = vi.fn().mockResolvedValue(result);
+		const eqCommunity = vi.fn().mockReturnValue({ order });
+		const from = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ eq: eqCommunity }) });
+		return { supabase: { from }, from, eqCommunity };
+	}
+
+	it('returns submitted missions with review status for the steward community', async () => {
+		const { supabase, eqCommunity } = createStewardMissionsMock({
+			data: [
+				{
+					id: 'mission-1',
+					title: 'Learn a dance',
+					status: 'pending',
+					review_comment: null,
+					created_at: '2026-12-07T09:00:00.000Z',
+				},
+			],
+			error: null,
+		});
+
+		const missions = await loadStewardMissions(supabase as never, STEWARD_PROFILE);
+
+		expect(eqCommunity).toHaveBeenCalledWith('community_id', STEWARD_PROFILE.communityId);
+		expect(missions).toHaveLength(1);
+		expect(missions[0]?.status).toBe('pending');
+		expect(missions[0]?.reviewComment).toBeNull();
+	});
+
+	it('throws instead of returning an empty list when the query fails', async () => {
+		const { supabase } = createStewardMissionsMock({
+			data: null,
+			error: { message: 'column does not exist' },
+		});
+
+		await expect(loadStewardMissions(supabase as never, STEWARD_PROFILE)).rejects.toThrow(
+			'Unable to load submitted missions.'
+		);
+	});
+
+	it('returns an empty list for a steward without a linked community', async () => {
+		const { supabase } = createStewardMissionsMock({ data: [], error: null });
+		const unlinkedSteward: UserProfile = { ...STEWARD_PROFILE, communityId: null };
+
+		const missions = await loadStewardMissions(supabase as never, unlinkedSteward);
+
+		expect(missions).toEqual([]);
 	});
 });
