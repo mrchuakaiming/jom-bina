@@ -7,7 +7,7 @@
 - [x] 1.3 Create the initial SQL migration for `communities`, `user_profiles`, `festivals`, `products`, `activities`, `activity_joins`, `missions`, and `mission_stamps`; verify it applies cleanly to a fresh Supabase project
 - [x] 1.4 Add enums, indexes, public-image Storage bucket, and RLS policies for visitor reads, steward-scoped writes, and owner-only joins/stamps; verify the migration contains all policies and authorization helper unit tests pass
 - [x] 1.5 Write seed SQL for 3–5 Malaysian communities, festivals, products, activities, missions, and demo visitor/steward accounts; verify every public route renders seeded content after seeding
-- [x] 1.6 Configure the Vercel project and preview/production environment variables for Supabase; verify a preview deployment loads the home page and directory
+- [x] 1.6 Configure the Vercel project and preview/production environment variables for Supabase; verify a preview deployment loads the home page
 - [x] 1.7 Document local setup, env vars, migration/seed commands, and demo credentials in README; verify a fresh-clone run follows the instructions without manual fixes
 - [x] 1.8 Reconcile schema, RLS policies, seed data, and setup docs for the four-role model (`user`, `steward`, `ngo`, `admin`), including role applications, organisation scope, mission/drive verification states, and user QR verification support; verify migrations, seeds, and authorization tests cover the updated model
 
@@ -20,14 +20,9 @@
 - [x] 2.5 Add Vitest coverage for role and scope predicates, including `isSteward`, `canEditCommunity(profile, communityId)`, NGO organisation scope, and admin-only verification checks; verify cross-scope denial cases pass
 - [x] 2.6 Document the four user journeys and demo credentials in README; verify the documented flows match the implemented UI labels
 
-## 3. Community directory (community-directory)
+## 3. Community directory (community-directory) — removed from scope
 
-- [ ] 3.1 Implement `/communities` with a Supabase server load and cards showing name, state/region, short description, and image; verify seeded communities render with those fields
-- [ ] 3.2 Implement text search across name, state, language, and cultural keywords; verify unit tests cover matching, non-matching, and cleared-search cases
-- [ ] 3.3 Implement state/region filtering combined with search plus an empty state and reset control; verify component tests cover combined filters and no results
-- [ ] 3.4 Implement `/communities/[slug]` with full description, language, location, cultural notes, and contact/visit guidance, omitting absent optional sections; verify a seeded profile page and component test
-- [ ] 3.5 Implement a steward profile edit form that saves only the linked community's content; verify an own-community save succeeds and a cross-community save is rejected by RLS and UI
-- [ ] 3.6 Document directory search/filter behavior and profile fields in README; verify the docs match the rendered directory and detail page
+The community directory capability was dropped from the product scope before implementation. There is no `/communities` route, navigation link, or directory feature; communities remain as underlying data used by the calendar, missions, marketplace, and donation drives.
 
 ## 4. Festival calendar (festival-calendar)
 
@@ -78,7 +73,7 @@
 - [ ] 8.3 Smoke-test user sign-in, QR-based stamp awarding, donation drive joining, and persistence after sign-out/sign-in; verify each action succeeds on the preview deployment
 - [ ] 8.4 Smoke-test steward, NGO, and admin role flows, including own-scope saves, cross-scope rejection, and admin verification; verify expected accepts/rejects on the preview deployment
 - [ ] 8.5 Verify README setup steps, seed data, and demo credentials for all four roles match the deployed preview
-- [ ] 8.6 Record a short demo walkthrough covering directory, calendar, passport, marketplace, and donation drives; verify the recording plays without errors
+- [ ] 8.6 Record a short demo walkthrough covering calendar, passport, marketplace, and donation drives; verify the recording plays without errors
 
 ## Workflow follow-up
 
